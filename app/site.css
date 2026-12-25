@@ -60,6 +60,56 @@
 }
 
 /*
+ * The search grows out of the button that opened it and goes back into it, with the
+ * same movement as the menus. search-dialog.tsx writes down where that button is.
+ */
+@keyframes search-in {
+  from {
+    top: var(--from-top);
+    left: var(--from-left);
+    width: var(--from-width);
+    height: var(--from-height);
+    border-radius: 18px;
+  }
+}
+@keyframes search-out {
+  70% {
+    opacity: 1;
+  }
+  to {
+    top: var(--from-top);
+    left: var(--from-left);
+    width: var(--from-width);
+    height: var(--from-height);
+    border-radius: 18px;
+    opacity: 0;
+  }
+}
+.search-box[data-state="open"] {
+  animation: search-in var(--motion-slow) var(--motion-out);
+}
+.search-box[data-state="open"] > * {
+  animation: phone-menu-show var(--motion-base) 30ms ease-out backwards;
+}
+.search-box[data-state="closed"] {
+  animation: search-out var(--motion-base) var(--motion-out) forwards;
+}
+.search-box[data-state="closed"] > * {
+  animation: phone-menu-hide 110ms forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-box[data-state="open"] {
+    animation: phone-menu-show var(--motion-base);
+  }
+  .search-box[data-state="closed"] {
+    animation: phone-menu-hide var(--motion-base) forwards;
+  }
+  .search-box[data-state] > * {
+    animation: none;
+  }
+}
+
+/*
  * The drawings in the library at the top move for as long as their tile is
  * pointed at (main-nav.tsx). A round takes as long as a swing of the icons and
  * has their curve. It starts and ends at rest: it goes round without a jump, and

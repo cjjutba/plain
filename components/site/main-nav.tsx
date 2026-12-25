@@ -171,12 +171,12 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
         <ChevronDownIcon play="none" aria-hidden className={cn("size-3.5 text-ink-3 transition-transform duration-(--motion-slow) ease-plain motion-reduce:transition-none", open && "-rotate-180")} />
       </button>
 
-      {/* The bar and the panel are this one shape. Only it changes size: what is in it is placed from the middle, which never moves, so no letter does either. */}
+      {/* The bar and the panel are this one shape. Only it changes size: what is in it is placed from the middle, which never moves, so no letter does either. It clips and does not hide: a small panel that hides can still be scrolled, and a link that gets the focus then shifts the others. */}
       <div
         data-panel
         className={cn(
           BAR,
-          "absolute z-0 overflow-hidden rounded-[22px] ease-plain transition-[inset,box-shadow] motion-reduce:transition-none",
+          "absolute z-0 overflow-clip rounded-[22px] ease-plain transition-[inset,box-shadow] motion-reduce:transition-none",
           open ? "top-0 right-(--side) bottom-[-164px] xl:bottom-[-176px] left-(--side) shadow-pop duration-(--motion-slow)" : "inset-0 duration-(--motion-base)",
         )}
       >
