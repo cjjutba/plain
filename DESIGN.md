@@ -362,11 +362,15 @@ the same rules, plus a few of its own:
   links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
   the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
   mouse the dots turn into characters. It fades out under
-  the last row, which has the copyright and the legal links. It is the only drawing of
+  the last row, which has the copyright and the legal links.
+- Behind the headline of the home page is water made of small round dots, in `ink`
+  (`components/site/hero-water.ts`). Slow rings run out from the words. The mouse lifts
+  the dots around it in `brand` and leaves small rings, and so does a tap. The dots fade
+  out before every word, button and picture. They are for computers: a touch screen or a window under 1024px has none. This and the footer are the only drawings of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
   `ink-2`, in one sentence run.
-- No textures but the one in the footer. A component preview sits on plain `page`, so nothing competes
+- No textures but the ones in the footer and behind the headline of the home page. A component preview sits on plain `page`, so nothing competes
   with the component. No gradients, glows, grids, dots or blurred blobs.
 - Live components, not mock-ups. The cards on the components page and the preview
   on every page of something free are the real thing, and respond to the mode and
@@ -403,7 +407,7 @@ the same rules, plus a few of its own:
   A visitor sees the top of the same library in a window under the headline, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
-  finds. The icon and the small screen in the headline turn over, and so do the tiles. One small
+  finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
   button stops all of it, because everything that moves for more than five seconds needs one. It
   waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
