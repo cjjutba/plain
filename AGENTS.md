@@ -86,7 +86,12 @@ when a task leaves you a choice.
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
   Plain Pro shows up with no page to edit, but a product needs its line in
-  `lib/showcase.ts`.
+  `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
+  product are, so its preview can be clicked through.
+- `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
+  one place that decides between a picture and the real app with "Try it".
+- `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
+  product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
   search asks for it at `/api/library`.
 - `components/site/search-dialog.tsx`: the site search. `lib/find.ts` ranks the list
@@ -276,13 +281,13 @@ when a task leaves you a choice.
 - Every component, block and screen in this repository is free. Don't put one
   behind Pro.
 - Never put anything from Plain Pro here but its names, descriptions, search
-  words and pictures: no source, props, usage, registry file or compiled code, on
+  words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
   group that is all Pro has it once, on its name. What is free has no badge and no
   "Free" label. Only the filter on Screens and Blocks says Free.
-- A Pro preview is a picture on the public site. It is live only when Plain Pro
-  runs on the same computer (`pnpm dev:pro`).
+- A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
+  runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
 - A new docs or design system page is a folder under `app/(docs)/` plus one
   line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
   result and previous and next links come from that line.

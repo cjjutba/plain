@@ -12,7 +12,7 @@ import sitemap from "@/app/sitemap";
 import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
-import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf } from "@/lib/pro";
+import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { SHOWCASE } from "@/lib/showcase";
 import { NextRequest } from "next/server";
@@ -33,7 +33,31 @@ test("the catalogue holds names and descriptions, and nothing else of Plain Pro"
       }
   };
   walk(catalogue);
-  expect(readdirSync("content/pro").sort()).toEqual(["catalogue.json", "pictures.json"]);
+  expect(readdirSync("content/pro").sort()).toEqual(["catalogue.json", "links", "pictures.json"]);
+});
+
+test("the links on the pictures of a product stay inside them, and lead to its other pages", () => {
+  expect(readdirSync("content/pro/links").sort()).toEqual(PRO_PRODUCTS.map((product) => `${product.name}.json`).sort());
+  const size = { wide: [1440, 900], phone: [390, 780] };
+  for (const product of PRO_PRODUCTS) {
+    const links: ProLinks = JSON.parse(readFileSync(`content/pro/links/${product.name}.json`, "utf8"));
+    const pages = new Set(piecesOf(product).filter(({ kind }) => kind === "flow" || kind === "screen").map((piece) => piece.picture));
+    expect(Object.keys(links).length, product.name).toBeGreaterThan(pages.size / 2);
+    const { start } = SHOWCASE[product.slug];
+    expect(links[start ? `${product.name}-flow-${start}` : product.cover]?.wide, `the preview of ${product.name} starts on a page with links`).toBeDefined();
+    for (const [name, spots] of Object.entries(links)) {
+      expect(pages).toContain(name);
+      for (const kind of ["wide", "phone"] as const)
+        for (const [x, y, width, height, to, ...rest] of spots[kind] ?? []) {
+          expect(pages).toContain(to);
+          expect(to).not.toBe(name);
+          expect(rest).toEqual([]);
+          expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+          expect(x + width).toBeLessThanOrEqual(size[kind][0] + 1);
+          expect(y + height).toBeLessThanOrEqual(size[kind][1] + 1);
+        }
+    }
+  }
 });
 
 test("only pictures of Pro are public, and no Pro name is in the registry", () => {

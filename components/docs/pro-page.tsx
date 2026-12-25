@@ -6,7 +6,7 @@ import { PRICE } from "@/lib/pricing";
 import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 
 /** What a page says in the place where a free one has its install command. */
-function HowToGet() {
+export function HowToGet() {
   return (
     <p>
       It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>. Pro is not on sale yet.
@@ -16,6 +16,8 @@ function HowToGet() {
 
 /** A page of a product in Plain Pro, opened with a sample person signed in. */
 export const inApp = (href: string) => `/preview?to=${encodeURIComponent(href)}`;
+
+export const liveOf = (piece: ProPiece) => (piece.kind === "flow" ? inApp(piece.flow.href) : `/view/${piece.part.name}`);
 
 /** The address of every view a screen has in Plain Pro, the pictured ones with their picture. */
 export function viewsOf(screen: ProScreen): ProView[] {
@@ -57,8 +59,6 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
   const at = all.findIndex((one) => one.slug === piece.slug);
   const step = (one?: ProPiece) => one && { href: `${home}/${one.slug}`, title: one.title };
   const parts = product.groups.flatMap((group) => group.parts);
-  const live =
-    piece.kind === "flow" ? inApp(piece.flow.href) : `/view/${piece.part.name}`;
   const flows = piece.kind === "flow" ? [] : product.flows.filter((flow) => flow.parts.includes(piece.part.name));
   const made = piece.kind === "flow" ? piece.flow.parts.flatMap((name) => parts.find((part) => part.name === name) ?? []) : [];
 
@@ -74,7 +74,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
         </>
       }
       text={piece.description}
-      top={<ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} views={[{ id: piece.slug, label: piece.title, live, pictures: picturesOf(piece.picture) }]} />}
+      top={<ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} views={[{ id: piece.slug, label: piece.title, live: liveOf(piece), pictures: picturesOf(piece.picture) }]} />}
       sections={[
         ...(made.length
           ? [

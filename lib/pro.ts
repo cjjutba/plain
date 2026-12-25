@@ -3,6 +3,7 @@
  * content/pro/catalogue.json and the sizes of the pictures from
  * content/pro/pictures.json. Two scripts write those files from Plain Pro
  * (scripts/pro-sync.ts and scripts/pro-pictures.ts), so never edit them by hand.
+ * The second one also writes content/pro/links, which the preview loads itself.
  *
  * There is no Pro code in this repository, because it is public.
  */
@@ -30,6 +31,11 @@ export type ProGroup = { id: string; title: string; text: string; kind: "compone
 export type ProFlow = { id: string; title: string; text: string; words: string; /** Names of parts, the one that shows it best first. */ parts: string[]; /** Where it starts in the app. */ href: string };
 export type ProProduct = { name: string; slug: string; title: string; description: string; href: string; /** The part whose picture stands for all of it. */ cover: string; flows: ProFlow[]; groups: ProGroup[] };
 export type ProCatalogue = { products: ProProduct[]; sets: ProSet[] };
+
+/** A link on the picture of a page: where it is, in pixels of the page, and the picture of the page it opens. */
+export type ProLink = [x: number, y: number, width: number, height: number, to: string];
+/** The links on the pictures of one product, by the name of the picture. */
+export type ProLinks = Record<string, { wide?: ProLink[]; phone?: ProLink[] }>;
 
 export type Picture = { src: string; width: number; height: number; /** The addresses with their widths in pixels, when there is a small copy. */ srcSet?: string };
 /** One thing in the modes it was taken in. */

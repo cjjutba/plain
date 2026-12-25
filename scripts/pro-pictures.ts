@@ -6,24 +6,30 @@
  *   pnpm pro:pictures                       the missing ones, from localhost:3001
  *   pnpm pro:pictures claret-checkout-screen loft     these again: names, sets or products
  *   pnpm pro:pictures --url http://localhost:4000
+ *   pnpm pro:pictures --links                no pictures, only where the links are
  *
  * Pictures land in public/pro and their sizes in content/pro/pictures.json.
  * A screen gets one in each mode, one at phone width, and up to three of its
  * other views. The ones in CLOSE_UPS get a part of a view too, cut out large
  * enough to read. A wide one in a mode also gets a small copy for the cards,
  * made from the file, so a missing copy needs no Plain Pro.
+ *
+ * It also writes down where the links on each page of a product are, and which
+ * picture shows the page they open. With that the preview on the site can be
+ * clicked through. A run for a whole product, or for everything, does this.
  */
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { SCALE, SMALL, hasSmall, type ProCatalogue, type ProProduct, type ProScreen } from "@/lib/pro";
+import { SCALE, SMALL, hasSmall, type ProCatalogue, type ProLink, type ProLinks, type ProProduct, type ProScreen } from "@/lib/pro";
 import type { Mode } from "@/lib/look";
 
 const FOLDER = "public/pro";
 const SIZES = "content/pro/pictures.json";
+const LINKS = "content/pro/links";
 const WIDE = { width: 1440, height: 900 };
 /* Tall enough to hold every close-up. */
 const CLOSE = { width: 1440, height: 1000 };
@@ -33,6 +39,8 @@ const AT_ONCE = 4;
 const args = process.argv.slice(2);
 const at = args.indexOf("--url");
 const URL = at < 0 ? "http://localhost:3001" : args.splice(at, 2)[1];
+const only = args.indexOf("--links");
+const onlyLinks = only >= 0 && args.splice(only, 1).length > 0;
 const asked = new Set(args);
 
 /** The files this run took. */
@@ -321,6 +329,51 @@ async function cutOut(shot: Buffer) {
   return { png: await sharp(shot).extract({ left, top, width, height }).toBuffer(), width: width / SCALE, height: height / SCALE };
 }
 
+/** A page of an app. Its links are where they are in both modes, so one is enough. */
+const hasLinks = (shot: Shot) => Boolean(shot.signIn) && shot.mode === "light";
+
+/** Where each page is, and the links someone sees on it, by the file of its picture. */
+const pages = new Map<string, { at: string; /** Something was opened over the page, so no link leads to what the picture shows. */ over: boolean; links: { href: string; box: [number, number, number, number] }[] }>();
+
+/** The links that can be pressed in the picture. One under a menu or a dialog can't. */
+const linksOn = (page: Page) =>
+  page.locator("a[href^='/']").evaluateAll((all) =>
+    all.flatMap((link) => {
+      const box = link.getBoundingClientRect();
+      const [left, top, right, bottom] = [Math.max(0, box.left), Math.max(0, box.top), Math.min(innerWidth, box.right), Math.min(innerHeight, box.bottom)];
+      if (right - left < 8 || bottom - top < 8) return [];
+      if (!link.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))) return [];
+      return [{ href: link.getAttribute("href")!, box: [left, top, right - left, bottom - top].map(Math.round) as [number, number, number, number] }];
+    }),
+  );
+
+/** An address without what only says how a page is shown. */
+const bare = (address: string) => address.split(/[?#]/)[0];
+
+/**
+ * Links each picture of a product to the pictures of the pages it leads to, and
+ * writes that down. A page can be in two pictures, one of a flow and one of a
+ * screen, and then the first is it. A link to a page without a picture is left out.
+ */
+function connect(product: ProProduct) {
+  const shots = shotsOfProduct(product).filter(hasLinks);
+  if (!shots.every((shot) => pages.has(shot.file))) return;
+  const links: ProLinks = {};
+  for (const phone of [false, true]) {
+    const own = shots.filter((shot) => Boolean(shot.phone) === phone).map((shot) => ({ name: shot.file.replace(/-(light|phone)$/, ""), ...pages.get(shot.file)! }));
+    const goals = own.filter((one) => !one.over);
+    for (const { name, at, links: found } of own) {
+      const spots = found.flatMap(({ href, box }): ProLink[] => {
+        const to = goals.find((one) => one.at === href) ?? goals.find((one) => bare(one.at) === bare(href));
+        return to && to.name !== name && to.at !== at ? [[...box, to.name]] : [];
+      });
+      if (spots.length) (links[name] ??= {})[phone ? "phone" : "wide"] = spots;
+    }
+  }
+  const lines = Object.entries(links).map(([name, spots]) => ` ${JSON.stringify(name)}: ${JSON.stringify(spots)}`);
+  writeFileSync(join(LINKS, `${product.name}.json`), `{\n${lines.join(",\n")}\n}\n`);
+}
+
 async function take(browser: Browser, shot: Shot) {
   const context: BrowserContext = await browser.newContext({ viewport: shot.phone ? PHONE : shot.clip ? CLOSE : WIDE, deviceScaleFactor: shot.phone || shot.clip ? 2 : SCALE, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/New_York" });
   try {
@@ -336,9 +389,15 @@ async function take(browser: Browser, shot: Shot) {
     } else await page.goto(URL + shot.path);
     await page.evaluate(() => document.fonts.ready.then(() => {}));
     await page.waitForTimeout(shot.wait ?? 1800);
+    const before = page.url();
     const element = await shot.act?.(page);
     await page.addStyleTag({ content: HIDE });
     if (shot.act) await page.waitForTimeout(600);
+    if (hasLinks(shot)) {
+      const { pathname, search } = new globalThis.URL(page.url());
+      pages.set(shot.file, { at: pathname + search, over: Boolean(shot.act) && page.url() === before, links: await linksOn(page) });
+    }
+    if (onlyLinks) return;
     await page.evaluate(() => {
       if (!document.querySelector("[role=dialog], [role=menu], [role=listbox]")) (document.activeElement as HTMLElement | null)?.blur();
     });
@@ -379,8 +438,8 @@ async function shrink(files: string[]) {
 
 async function run() {
   const all = [...catalogue.products.flatMap(shotsOfProduct), ...catalogue.sets.flatMap((set) => set.screens.flatMap((screen) => shotsOfScreen(set.id, screen)))];
-  const queue = all.filter((shot) => (asked.size ? shot.of.some((name) => asked.has(name)) || asked.has(shot.file) : !sizes[shot.file] || !existsSync(join(FOLDER, `${shot.file}.avif`))));
-  console.log(`${queue.length} of ${all.length} pictures to take`);
+  const queue = all.filter((shot) => !onlyLinks || hasLinks(shot)).filter((shot) => (onlyLinks && !asked.size) || (asked.size ? shot.of.some((name) => asked.has(name)) || asked.has(shot.file) : !sizes[shot.file] || !existsSync(join(FOLDER, `${shot.file}.avif`))));
+  console.log(`${queue.length} of ${all.length} pictures to ${onlyLinks ? "read the links of" : "take"}`);
   const browser = await chromium.launch();
   const failed: string[] = [];
   await Promise.all(
@@ -389,6 +448,9 @@ async function run() {
     }),
   );
   await browser.close();
+  mkdirSync(LINKS, { recursive: true });
+  for (const product of catalogue.products) connect(product);
+  for (const file of readdirSync(LINKS)) if (!catalogue.products.some((product) => file === `${product.name}.json`)) rmSync(join(LINKS, file));
   const known = new Set(all.map((shot) => shot.file));
   const lines = Object.keys(sizes).filter((file) => known.has(file)).sort().map((file) => ` ${JSON.stringify(file)}: [${sizes[file].join(", ")}]`);
   const small = Object.keys(sizes).filter((file) => known.has(file) && hasSmall(file, sizes[file][0]));
