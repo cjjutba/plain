@@ -5108,7 +5108,7 @@ function StatePill({ issue }: { issue: ThreadIssue }) {
 
 type MarkProps = { size?: number; className?: string }
 const Mark = ({ size = 16, className, label, children }: MarkProps & { label?: string; children: React.ReactNode }) => (
-  <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("shrink-0", className)}>
+  <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("shrink-0", className)}>
     {children}
   </svg>
 )

@@ -4662,7 +4662,7 @@ function Caret({ open, still }: { open: boolean; still?: boolean }) {
 
 function Corners({ small }: { small: boolean }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {small ? <path d="M13.5 2.5 9.75 6.25M9.75 3v3.25H13M2.5 13.5l3.75-3.75M6.25 13V9.75H3" /> : <path d="M9.5 6.5l4-4M10 2.25h3.75V6M6.5 9.5l-4 4M6 13.75H2.25V10" />}
     </svg>
   )
@@ -4697,7 +4697,7 @@ function Face({ person, size = "size-[18px] text-[8px]" }: { person?: FocusPerso
   if (!person)
     return (
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden className="size-[18px] shrink-0 text-ink-3">
-        <circle cx="9" cy="9" r="7.25" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.6 1.96" />
+        <circle cx="9" cy="9" r="7.25" stroke="currentColor" strokeWidth="1.12" strokeDasharray="2.6 1.96" />
         <circle cx="9" cy="7.4" r="2" fill="currentColor" />
         <path d="M5.4 12.6c.5-1.6 1.9-2.4 3.6-2.4s3.1.8 3.6 2.4a5.2 5.2 0 0 1-7.2 0Z" fill="currentColor" />
       </svg>
@@ -4768,7 +4768,7 @@ function PriorityMark({ level, plain }: { level: FocusPriority; plain?: boolean 
 function DueMark({ state }: { state?: "late" | "soon" | null }) {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="size-3.5 shrink-0 text-ink-2" style={state ? { color: state === "late" ? "var(--late)" : "var(--hot)" } : undefined}>
-      <rect x="1.25" y="1.25" width="11.5" height="11.5" rx="2.6" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.25" y="1.25" width="11.5" height="11.5" rx="2.6" stroke="currentColor" strokeWidth="0.88" />
       <path d="M1.4 3.9A2.6 2.6 0 0 1 4 1.3h6a2.6 2.6 0 0 1 2.6 2.6v.9H1.4Z" fill="currentColor" />
       {state === "late" && <path d="m5.4 7.2 3.2 3.2m0-3.2-3.2 3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
     </svg>

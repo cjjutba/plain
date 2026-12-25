@@ -1737,7 +1737,7 @@ function Toolbar({
       </Popover>
       <Popover {...opens("filter")}>
         <PopoverTrigger data-on={chosen ? "" : undefined} className={plain}>
-          <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 fill-none stroke-current stroke-[1.4] [stroke-linejoin:round]">
+          <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 fill-none stroke-current stroke-[1] [stroke-linejoin:round]">
             <path d="M2 2.8h12L9.5 8.4v3.9l-3 1.5V8.4L2 2.8Z" />
           </svg>
           Filter{chosen ? ` / ${chosen}` : ""}
@@ -5323,12 +5323,12 @@ function Deadline({ state }: { state: Due }) {
   if (state === "later")
     return (
       <svg aria-hidden viewBox="0 0 16 16" className="size-4 text-ink-2/60">
-        <circle cx="8" cy="8" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="8" cy="8" r="7.2" fill="none" stroke="currentColor" strokeWidth="1" />
       </svg>
     )
   return (
     <svg aria-hidden viewBox="0 0 16 16" className={cn("size-4", { done: "text-(--ok)", late: "text-(--late)", now: "text-ink" }[state])}>
-      <circle cx="8" cy="8" r={state === "now" ? 7.2 : 8} fill={state === "now" ? "none" : "currentColor"} stroke={state === "now" ? "currentColor" : "none"} strokeWidth="1.2" />
+      <circle cx="8" cy="8" r={state === "now" ? 7.2 : 8} fill={state === "now" ? "none" : "currentColor"} stroke={state === "now" ? "currentColor" : "none"} strokeWidth="1" />
       {state === "now" && <path d="M8 2.500a5.5 5.5 0 1 1-5.5 5.500H8Z" fill="currentColor" />}
       {state === "done" && <path d="m4.8 8.3 2.2 2.2 4.3-4.7" fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="stroke-page" />}
       {state === "late" && <path d="M8 4.200v4.600M8 11.500v.1" fill="none" strokeWidth="1.7" strokeLinecap="round" className="stroke-page" />}

@@ -1886,7 +1886,7 @@ const Fold = ({ open, children }: { open: boolean; children: React.ReactNode }) 
 )
 
 const BlocksMark = ({ solid: filled }: { solid: boolean }) => (
-  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={filled ? 0 : 1.4} className="shrink-0">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={filled ? 0 : 1} className="shrink-0">
     <path d="M2.5 3H7.5V8.5H2.5ZM2.5 11H7.5V13.5H2.5ZM10 3H13.5V5H10ZM10 7.5H13.5V13.5H10Z" />
   </svg>
 )
@@ -2493,7 +2493,7 @@ function Tools({
 
 const SideMark = ({ open }: { open: boolean }) => (
   <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden className="rtl:-scale-x-100">
-    <path d="M1.8 2.5H14.2V13.5H1.8Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M1.8 2.5H14.2V13.5H1.8Z" fill="none" stroke="currentColor" strokeWidth="1" />
     <path d={open ? "M9.5 2.5H14.2V13.5H9.5Z" : "M8 2.5H14.2V13.5H8Z"} fill="currentColor" />
   </svg>
 )
@@ -3789,13 +3789,13 @@ function VideoStage({ item, film }: { item: StoneFilesItem; film: React.RefObjec
 }
 
 const LoaderMark = () => (
-  <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.12" strokeLinecap="round" strokeLinejoin="round">
     <path d="M2.5 8V6.5a2 2 0 0 1 2-2H14m-2.5-2.5L14 4.5 11.5 7M15.5 10v1.5a2 2 0 0 1-2 2H4m2.5 2.5L4 13.5 6.5 11" />
   </svg>
 )
 
 const SkipMark = ({ back }: { back: boolean }) => (
-  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
     <g transform={back ? undefined : "matrix(-1 0 0 1 20 0)"}>
       <path d="M3.5 10.5a6.5 6.5 0 0 1 11.8-3.8M3.5 10.5a6.5 6.5 0 0 0 1.3 3.9M7.8 7H3.6V2.8" />
     </g>
@@ -4455,7 +4455,7 @@ function useActions(ids: string[], sections: StoneFilesSection[], onSections?: (
 }
 
 const MoveMark = () => (
-  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
     <path d="M8 1.5v13M1.5 8h13M6 3.3 8 1.5l2 1.8M6 12.7l2 1.8 2-1.8M3.3 6 1.5 8l1.8 2M12.7 6l1.8 2-1.8 2" />
   </svg>
 )
