@@ -13,9 +13,6 @@ export const shotModes = (mode?: Mode): Mode[] => (mode ? [mode] : ["light", "da
 
 export const shotFile = (name: string, mode: Mode, size: keyof typeof SHOT_SIZES) => `/shots/${name}-${mode}${size === "phone" ? "-phone" : ""}.avif`;
 
-/** How large a block is on its card, and when its picture is taken: as wide as lib/blocks.ts says, in the shape of the card. */
-export const blockSize = (thumb: number) => ({ width: thumb, height: Math.round(thumb * 0.62) });
-
 /** A wide picture of a screen, with its small copy. */
 const wideShot = (name: string, mode: Mode): Picture => {
   const src = shotFile(name, mode, "wide");
@@ -23,9 +20,9 @@ const wideShot = (name: string, mode: Mode): Picture => {
 };
 export const smallFile = (src: string) => src.replace(/\.avif$/, "-small.avif");
 
-/** The wide pictures of a free screen or a block for a card, by mode. tests/shots.test.ts checks that they are there. */
-export function cardShots(name: string, { mode, size }: { mode?: Mode; /** For a block, which has no small copy. */ size?: { width: number; height: number } } = {}): Pictures {
-  return Object.fromEntries(shotModes(mode).map((look) => [look, size ? { src: shotFile(name, look, "wide"), ...size } : wideShot(name, look)]));
+/** The wide pictures of a free screen for a card, by mode. tests/shots.test.ts checks that they are there. */
+export function cardShots(name: string, { mode }: { mode?: Mode } = {}): Pictures {
+  return Object.fromEntries(shotModes(mode).map((look) => [look, wideShot(name, look)]));
 }
 
 /** The pictures of a free screen in one mode, its own unless you say. Read on the server, so a missing one stops the build. */

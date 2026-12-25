@@ -96,8 +96,8 @@ don't run all of it here. Read GitHub's result once, and only the log of what fa
 fails. If you changed a flow the tests walk, or fixed a bug they could have caught, change
 `e2e/` with it.
 
-Open what you changed: `/components/<name>`, `/blocks/<name>`, `/screens/<name>`,
-`/icons/<name>`, or the page itself. `/view/<name>` shows a block or a screen alone. If
+Open what you changed: `/components/<name>`, `/screens/<name>`,
+`/icons/<name>`, or the page itself. `/view/<name>` shows a screen alone. If
 you changed a shared part, a token or an icon, open two or three things that use
 it as well.
 

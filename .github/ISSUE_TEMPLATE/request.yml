@@ -1,19 +1,18 @@
 name: Component, block or screen request
-description: Ask for a new component, block, screen or icon, or a change to one.
+description: Ask for a new component, screen or icon, or a change to one.
 labels: ["request"]
 body:
   - type: markdown
     attributes:
       value: |
         Plain grows from patterns real products share. Tell us what you need it for, not only what it looks like.
-        Blocks and screens are free and built from Plain's own components.
+        Screens are free and built from Plain's own components.
   - type: dropdown
     id: kind
     attributes:
       label: What kind
       options:
         - Component
-        - Block
         - Screen
         - Icon
         - A change to an existing one

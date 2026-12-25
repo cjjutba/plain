@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 
-import { BLOCK_VIEWS, SCREEN_VIEWS, SITE } from "./pages";
+import { SCREEN_VIEWS, SITE } from "./pages";
 import { SIZES, expect, open, pick, settled, test } from "./test";
 
 /*
@@ -26,7 +26,7 @@ const KNOWN: Record<string, string[]> = {
 for (const mode of ["light", "dark"]) {
   test.describe(mode, () => {
     test.use({ viewport: SIZES.desktop, contextOptions: { reducedMotion: "reduce" } });
-    for (const { name, path } of [...SITE, ...BLOCK_VIEWS, ...SCREEN_VIEWS.filter((one) => !one.later)]) {
+    for (const { name, path } of [...SITE, ...SCREEN_VIEWS.filter((one) => !one.later)]) {
       test(name, async ({ page }) => {
         await pick(page, mode);
         await open(page, path.startsWith("/view/") ? `${path}${path.includes("?") ? "&" : "?"}mode=${mode}` : path);

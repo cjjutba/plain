@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-text-columns",
+  "title": "Text columns icon",
+  "description": "The columns fill up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/text-columns.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M1.5 3H6.5M1.5 6.35H6.5M1.5 9.7H6.5M1.5 13H5\" },\n  { part: \"mark\", as: \"line\", d: \"M9.5 3h5M9.5 6.35h5M9.5 9.7h5M9.5 13H13\", stone: true },\n]\n\n/* The columns fill up. */\nconst motion: IconMotion = {\n  one: nudge(-0.6, 0),\n  mark: nudge(0.6, 0),\n}\n\nfunction TextColumnsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TextColumnsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/text-columns.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

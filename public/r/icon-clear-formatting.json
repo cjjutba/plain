@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-clear-formatting",
+  "title": "Clear formatting icon",
+  "description": "The style is taken off.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/clear-formatting.tsx",
+      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M2.5 4.5V4c0-1 .5-1.5 1.5-1.5h7.5c1 0 1.5.5 1.5 1.5v.5M7.75 2.5l-2 11M4 13.5h3.5\" },\n  { part: \"mark\", as: \"line\", d: \"M10.35 9.6l3.8 3.8M14.15 9.6l-3.8 3.8\", stone: true },\n]\n\n/* The style is taken off. */\nconst motion: IconMotion = {\n  letter: settle(0.4),\n  mark: jiggle(10, \"12.25px 11.5px\"),\n}\n\nfunction ClearFormattingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClearFormattingIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/clear-formatting.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

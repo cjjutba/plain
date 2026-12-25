@@ -15,7 +15,6 @@ import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, PROTOCOL_VERSION_ME
 import { describe, expect, test } from "vitest";
 
 import { GET, OPTIONS, POST } from "@/app/mcp/route.server";
-import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
@@ -276,11 +275,10 @@ describe("components", () => {
   test.each([
     ["sign in", "pill-auth-screen", "screen"],
     ["login page", "pill-auth-screen", "screen"],
-    ["kanban board", "board", "block"],
-    ["chart", "analytics", "block"],
-    ["pricing", "plan-picker", "block"],
-    ["typing indicator", "chat-thread", "block"],
-    ["dashboard", "analytics", "block"],
+    ["kanban board", "wallpaper-board-screen", "screen"],
+    ["typing indicator", "plum-chat-screen", "screen"],
+    ["chart", "violet-analytics-screen", "screen"],
+    ["dashboard", "stat", "component"],
     ["not found", "empty-state", "component"],
     ["trash icon", "icon-trash", "icon"],
     ["toast message", "toast", "component"],
@@ -288,16 +286,15 @@ describe("components", () => {
     ["uploading", "file-upload", "component"],
     ["expandable", "accordion", "component"],
     ["pop up", "popover", "component"],
-    ["message input", "chat-composer", "block"],
+    ["message input", "composer", "component"],
     ["load more", "pagination", "component"],
-    ["scheduling", "event-calendar", "block"],
+    ["scheduling", "date-picker", "component"],
     ["email input", "input", "component"],
     ["an email input", "input", "component"],
     ["email input component", "input", "component"],
     ["the password input component", "input", "component"],
     ["sign up form with email input and password input", "pill-auth-screen", "screen"],
     ["file picker", "file-upload", "component"],
-    ["sign out", "app-shell", "block"],
     ["gear", "icon-settings", "icon"],
     ["bin", "icon-trash", "icon"],
   ])("search_components finds what the kit already ships for %s", async (query, name, kind) => {
@@ -307,7 +304,7 @@ describe("components", () => {
   test("search_components adds what an everyday word also means", async () => {
     const names = async (query: string) => (await search(query)).items.map((i) => i.name);
     expect((await names("status")).slice(0, 3)).toContain("badge");
-    expect(await names("logout")).toEqual(expect.arrayContaining(["app-shell", "icon-log-out"]));
+    expect(await names("logout")).toContain("icon-log-out");
   });
 
   test("search_components matches whole words", async () => {
@@ -339,22 +336,22 @@ describe("components", () => {
     expect(short).not.toContain(source.trim());
   });
 
-  test("get_component points blocks and screens to their tools, and suggests names", async () => {
-    expect(await failed("get_component", { name: "app-shell" })).toContain("get_block");
+  test("get_component points screens to their tool, and suggests names", async () => {
     expect(await failed("get_component", { name: "meadow-home-screen" })).toContain("get_screen");
     expect(await failed("get_component", { name: "nope" })).toContain('Nothing in Plain is named "nope"');
     expect(await failed("get_component", { name: "modal" })).toMatch(/Did you mean .*dialog/);
-    expect(await failed("get_component", { name: "kanban" })).toMatch(/Did you mean board \(block\)/);
+    expect(await failed("get_component", { name: "kanban" })).toMatch(/Did you mean .*\(screen\)/);
     expect(await failed("get_component", { name: "tokens" })).toContain("get_tokens");
   });
 
-  test("get_component gives every file a component ships, and the helpers the blocks share", async () => {
+  test("get_component gives every file a component ships, and what the screens share", async () => {
     const button = textOf(await ok("get_component", { name: "button" }));
     for (const file of ["button", "ripple"]) {
       expect(button).toContain(`components/ui/${file}.tsx`);
       expect(button).toContain(readFileSync(join(process.cwd(), `components/ui/${file}.tsx`), "utf8").trim());
     }
     expect(textOf(await ok("get_component", { name: "block-utils" }))).toContain(readFileSync(join(process.cwd(), "lib/block-utils.ts"), "utf8").trim());
+    expect(textOf(await ok("get_component", { name: "provider-buttons" }))).toContain(readFileSync(join(process.cwd(), "components/blocks/provider-buttons.tsx"), "utf8").trim());
   });
 
   test("every component in the catalog has a page", async () => {
@@ -362,18 +359,7 @@ describe("components", () => {
   });
 });
 
-describe("blocks and screens", () => {
-  test("list_blocks and get_block", async () => {
-    const list = await ok("list_blocks");
-    expect(list.structuredContent).toMatchObject({ count: BLOCKS.length });
-    expect((list.structuredContent!.blocks as Json[]).map((b) => b.name)).toEqual(BLOCKS.map((b) => b.name));
-
-    const source = readFileSync(join(process.cwd(), "components/blocks/app-shell.tsx"), "utf8");
-    expect(textOf(await ok("get_block", { name: "app-shell" }))).toContain(source.trim());
-    expect(textOf(await ok("get_block", { name: "@plain/app-shell", include_source: false }))).not.toContain(source.trim());
-    expect(await failed("get_block", { name: "nope" })).toContain('No block named "nope"');
-  });
-
+describe("screens", () => {
   test("list_screens and get_screen", async () => {
     const list = await ok("list_screens");
     expect(list.structuredContent).toMatchObject({ count: SCREENS.length });
@@ -447,9 +433,9 @@ describe("get_install_command", () => {
   });
 
   test("installs several items in one command", async () => {
-    const r = await ok("get_install_command", { names: ["select", "app-shell", "meadow-home-screen"], package_manager: "bun" });
+    const r = await ok("get_install_command", { names: ["select", "provider-buttons", "meadow-home-screen"], package_manager: "bun" });
     const command = r.structuredContent!.command as string;
-    for (const name of ["select", "app-shell", "meadow-home-screen"]) expect(command).toContain(`@plain/${name}`);
+    for (const name of ["select", "provider-buttons", "meadow-home-screen"]) expect(command).toContain(`@plain/${name}`);
     expect(r.structuredContent!.files).toContain("components/screens/meadow-home-screen.tsx");
   });
 

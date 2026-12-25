@@ -32,7 +32,7 @@ export default function ProductLayout({ params, children }: Props) {
   );
 }
 
-const NONE: NavIndex = { docs: [], design: [], groups: [], count: 0, blocks: [], screens: [], icons: 0 };
+const NONE: NavIndex = { docs: [], design: [], groups: [], count: 0, screens: [], icons: 0 };
 
 async function ProductSidebar({ params, menu }: Pick<Props, "params"> & { menu?: boolean }) {
   return <DocsSidebar menu={menu} index={NONE} pro={productNav((await params).product)} icons={[]} aliases={{}} />;

@@ -22,22 +22,16 @@ contributions are welcome: see [Contributing](#contributing).
   block, log view, diff view, code editor, JSON tree, data grid, skeleton,
   separator, scroll area, table, data table, spinner, progress, meter, empty
   state, stat, timeline, tree view, carousel, resizable.
-- **Blocks.** Parts of an app built from the components: app shell, page
-  header, detail panel, notification panel, provider buttons, verify code,
-  settings group, team members, billing, plan picker, API keys, danger
-  zone, create workspace, setup checklist, issue table, activity feed,
-  comments, board, event calendar, analytics, chat composer, chat thread,
-  agent steps and approval card. Free, and installed the same way.
 - **Screens.** Whole pages, each with a look of its own: ten sign in and sign
   up flows, fifteen onboarding flows and sixteen workspace screens (issues,
   boards, projects, a calendar, documents, a CRM, team chat, mail, support,
   files, analytics, tables, orders and a home page). Free too. Installing one
   brings every part it uses.
-- **1115 icons.** Drawn for Plain in six styles, and they move when they are
+- **1345 icons.** Drawn for Plain in six styles, and they move when they are
   used. Install one with `@plain/icon-<name>`, or all of them with `@plain/icons`.
 - **Two densities.** `data-density="compact"` on `<html>` or any container.
 - **An MCP server.** `https://plain.cjjutba.dev/mcp` gives a coding agent
-  every component, block, screen and icon: search, props, usage, source and
+  every component, screen and icon: search, props, usage, source and
   the install command. No key. There is also `/llms.txt`, and each page as
   markdown, for example `/components/<name>.md` and `/screens/<name>.md`.
 
@@ -163,14 +157,14 @@ The site's pages:
 | `/components` | Every component on a card you can use it in, grouped by category |
 | `/components/<name>` | One component: preview, code, open in an AI tool, install command, usage, props, source |
 | `/components/<name>.md` | The same page as markdown, for agents |
-| `/blocks` | Every block as a picture, grouped by category, with a link to try it |
-| `/blocks/<name>` | One block at desktop, tablet and phone width, with code, install command, usage and props. Also at `/blocks/<name>.md` |
+| `/blocks` | Every block of the Pro products as a picture, grouped by product |
+| `/blocks/<name>` | The blocks of one product |
 | `/screens` | Every screen by category, as a picture, with a link to try it |
-| `/screens/<name>` | One screen, laid out like a block page. Also at `/screens/<name>.md` |
+| `/screens/<name>` | One screen at desktop, tablet and phone width, with code, install command, usage and props. Also at `/screens/<name>.md` |
 | `/icons` | Every icon by category, with search and style, size and trigger switches |
 | `/icons/<name>` | One icon in every style and size, with its install command, usage, SVG files, props, where Plain uses it and its source. The same as markdown at `/icons/<name>.md` |
-| `/try/<name>` | One free block or screen to use, in the whole window |
-| `/view/<name>` | One block or screen alone, for the preview frames |
+| `/try/<name>` | One free screen to use, in the whole window |
+| `/view/<name>` | One screen alone, for the preview frames |
 | `/mcp` | The MCP server (Streamable HTTP, stateless, read only) |
 | any other address | A 404 page with the main sections |
 | `/llms.txt` | The index for language models |
@@ -215,7 +209,7 @@ To test an install against your local registry, set
 ```
 registry/plain/tokens.css   the token file (ships as styles/plain.css)
 components/ui/              the components (ship through the registry)
-components/blocks/          the blocks (ship through the registry)
+components/blocks/          what several screens share (ships through the registry)
 components/screens/         the screens (ship through the registry)
 components/icons/           the animated icons that ship, one file each
 registry.json               registry items; pnpm registry:build writes public/r/
@@ -225,7 +219,6 @@ app/(product)/              the parts of each product, with a sidebar of their o
 components/site/            parts the pages share (nav, footer, search, look)
 components/docs/            the docs shell, the sidebar and the live demos, one file each
 lib/catalog.ts              every component, the docs pages, the design system pages
-lib/blocks.ts               every block
 lib/screens.ts              every screen
 lib/icons.ts                every icon
 lib/pro.ts                  what is in Plain Pro, read from content/pro
@@ -255,7 +248,7 @@ scripts/                    the checks, the Pro commands, the install test and t
 tests/                      the vitest tests
 e2e/                        the browser tests
 .claude/skills/             the steps for work that comes back often, for coding agents
-proxy.ts                    a real 404 for an unknown component, block or screen name
+proxy.ts                    a real 404 for an unknown component or screen name
 DESIGN.md                   the visual rules
 AGENTS.md                   rules for coding agents (CLAUDE.md points here)
 docs/PRODUCT.md             who it is for and what matters most
@@ -293,12 +286,12 @@ test until the domain moves: `docs/CLOUDFLARE.md`.
 Bug reports, requests and pull requests are welcome.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, the checks, how to add a
-  component, block, screen or icon, and the pull request flow.
+  component, screen or icon, and the pull request flow.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): the Contributor Covenant 2.1.
 - [SECURITY.md](SECURITY.md): report security problems privately, not in an
   issue.
 - [Issues](https://github.com/cjjutba/plain/issues/new/choose): bug reports,
-  component, block and screen requests, and MCP server problems.
+  component and screen requests, and MCP server problems.
 
 ## License
 

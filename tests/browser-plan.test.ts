@@ -17,9 +17,9 @@ async function plan(...changed: string[]) {
   vi.stubEnv("E2E_STEPS", "changed");
   vi.resetModules();
   const { risks, visible } = await import("../e2e/changed");
-  const { BLOCK_VIEWS, COMPONENT_PAGES, SCREEN_VIEWS, SITE } = await import("../e2e/pages");
+  const { COMPONENT_PAGES, SCREEN_VIEWS, SITE } = await import("../e2e/pages");
   const names = (list: { path: string }[]) => list.map(({ path }) => path);
-  return { risks, visible, site: names(SITE), blocks: names(BLOCK_VIEWS), screens: names(SCREEN_VIEWS), components: names(COMPONENT_PAGES) };
+  return { risks, visible, site: names(SITE), screens: names(SCREEN_VIEWS), components: names(COMPONENT_PAGES) };
 }
 
 test("a change nobody can see opens nothing", async () => {
@@ -33,10 +33,10 @@ test("a file in a folder nobody named is tested", async () => {
 });
 
 test("a screen opens on every step, and nothing else opens", async () => {
-  const { screens, blocks, components, risks } = await plan("components/screens/wave-auth-screen.tsx");
+  const { screens, components, risks } = await plan("components/screens/wave-auth-screen.tsx");
   expect(screens.length).toBeGreaterThan(3);
   expect(screens.every((path) => path.startsWith("/view/wave-auth-screen"))).toBe(true);
-  expect([...blocks, ...components, ...risks]).toEqual([]);
+  expect([...components, ...risks]).toEqual([]);
 });
 
 test("a part under many screens opens each on its first step, and is risky", async () => {

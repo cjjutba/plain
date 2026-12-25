@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-gap",
+  "title": "Gap icon",
+  "description": "The items move apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/gap.tsx",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M2.9 2.5h1.2c.87 0 1.4 .53 1.4 1.4v8.2c0 .87-.53 1.4-1.4 1.4h-1.2c-.87 0-1.4-.53-1.4-1.4v-8.2c0-.87 .53-1.4 1.4-1.4Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M11.9 2.5h1.2c.87 0 1.4 .53 1.4 1.4v8.2c0 .87-.53 1.4-1.4 1.4h-1.2c-.87 0-1.4-.53-1.4-1.4v-8.2c0-.87 .53-1.4 1.4-1.4Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 5v6\", stone: true },\n]\n\n/* The items move apart. */\nconst motion: IconMotion = {\n  left: nudge(-0.6, 0),\n  right: nudge(0.6, 0),\n  mark: stretchY(0.6),\n}\n\nfunction GapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GapIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/gap.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -7,7 +7,6 @@ import { Inside } from "@/components/site/inside";
 import { PlanTable, PricingCards } from "@/components/site/pricing";
 import { Section } from "@/components/site/section";
 import { ACCOUNTS_ON } from "@/lib/accounts";
-import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
@@ -46,7 +45,7 @@ const ROWS = [
   { need: "Sign up and onboarding", free: true, pro: true },
   { need: "Workspace screens", free: true, pro: true },
   { need: "Screens", free: SCREEN_COUNT, pro: SCREEN_COUNT + PRO_COUNT.screens },
-  { need: "Blocks", free: BLOCK_COUNT, pro: BLOCK_COUNT + PRO_COUNT.blocks },
+  { need: "Blocks", free: false, pro: PRO_COUNT.blocks },
   { need: "Components", free: COUNT, pro: COUNT + PRO_COUNT.components },
   { need: "Animated icons", free: ICONS.length, pro: ICONS.length },
   { need: "MCP server", free: true, pro: true },

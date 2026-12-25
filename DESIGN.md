@@ -4,7 +4,7 @@ Plain is a white and black UI kit for web apps, with one accent. These rules wer
 preset page (`docs/reference/kit-presets.html`, preset "Blend"). Every value
 lives in `registry/plain/tokens.css`. Use the token, never a raw hex.
 
-They cover the components, the blocks and the site. Some screens
+They cover the components and the site. Some screens
 have a look of their own, set at the top of the file, and there that look
 wins over the rules on colour, shape and type below. The rules on focus,
 errors, motion and contrast still hold. How to make one is in `AGENTS.md`.
@@ -328,18 +328,18 @@ the same rules, plus a few of its own:
   docs are lines. A filter for each kind has its count. On the Screens and Blocks
   pages the veil is light and the page follows the words; anywhere else the page
   behind stays as it is, under a blur.
-- Resting the pointer on a block or a screen in the sidebar shows it live
+- Resting the pointer on a screen in the sidebar shows it live
   beside the list, after 350ms. It is a picture: `inert`, hidden from screen
   readers, one frame at a time, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
-- A list shows blocks and screens as pictures, so it stays quick. A free one has a
+- A list shows screens and blocks as pictures, so it stays quick. A free one has a
   small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
   its page. A page never runs more than one live frame.
-- A block or screen preview is a window of its own (`/view/<name>`), laid out at 1280,
-  768 or 390px and scaled down to fit, so its breakpoints are real. A block
+- A screen preview is a window of its own (`/view/<name>`), laid out at 1280,
+  768 or 390px and scaled down to fit, so its breakpoints are real. A screen
   page is wider than a component page and has no "On this page".
 - The bar above a component preview: Preview and Code, then the Claude,
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
@@ -358,8 +358,9 @@ the same rules, plus a few of its own:
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
-  links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
-  on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under
+  links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
+  the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
+  mouse the dots turn into characters. It fades out under
   the last row, which has the copyright and the legal links. It is the only drawing of
   this kind on the site.
 - Section headings are two-tone: the claim in `ink`, the detail after it in
@@ -371,7 +372,7 @@ the same rules, plus a few of its own:
   density switches. No mock app windows. A whole app only shows up as one of the
   screens the kit ships.
 - A list of blocks or screens shows pictures, taken from the real thing. A live
-  frame is a whole page to load, so there is one at a time: on the block's or
+  frame is a whole page to load, so there is one at a time: on the
   screen's own page, or beside the sidebar.
 - Plain Pro is the exception: it shows as pictures, because a live preview would
   send its code to everyone. A picture is AVIF, follows the site's mode or keeps
@@ -404,8 +405,8 @@ the same rules, plus a few of its own:
   and it waits while the keyboard is on a link in it. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
   An animated icon moves when its control is used. Overlays keep the kit's own
-  open and close. The light on the drawing in the footer comes up once, in two seconds,
-  and then follows the mouse. Nothing bounces, and nothing else moves on a loop.
+  open and close. The drawing in the footer is still. Its dots turn into characters near the
+  mouse, and back in a second and a half. Nothing bounces, and nothing else moves on a loop.
 - The home page ends like it starts: one short column in the middle. Over it is a fan of
   five free screens, which opens once when it comes into view.
 - A link in "On this page" scrolls to its section, and the line beside the

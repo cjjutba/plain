@@ -1,7 +1,7 @@
 ---
 name: kit-review
-description: "Look for bugs in the parts of Plain that already ship: components, blocks, screens, their docs and the MCP server. Use when CJ asks to review, audit or check the kit or a part of it. For a change you just made, use verify."
-argument-hint: "[component, block, screen or category]"
+description: "Look for bugs in the parts of Plain that already ship: components, screens, their docs and the MCP server. Use when CJ asks to review, audit or check the kit or a part of it. For a change you just made, use verify."
+argument-hint: "[component, screen or category]"
 ---
 
 # Review the kit
@@ -12,7 +12,7 @@ three reviews so far, in pull requests #16, #24 and #28.
 ## 1. Set the scope
 
 - Review what CJ named. If he named nothing, suggest one category from
-  `lib/catalog.ts`, `lib/blocks.ts` or `lib/screens.ts`, starting with the parts that
+  `lib/catalog.ts` or `lib/screens.ts`, starting with the parts that
   most others use, and ask.
 - Only go through the whole kit if he asks for that. Then use a workflow, with one
   agent for each category.
@@ -67,7 +67,7 @@ real key press found.
 **Docs and MCP**
 - The props, defaults and keys in the catalog and the guide match the source.
 - The usage code runs as it stands.
-- `search_components` finds the part by everyday words. `get_component`, `get_block`
+- `search_components` finds the part by everyday words. `get_component`
   or `get_screen` says what is true.
 
 ## 3. Prove each one

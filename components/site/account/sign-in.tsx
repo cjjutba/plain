@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { OrDivider, ProviderButtons } from "@/components/blocks/provider-buttons";
-import { VerifyCode } from "@/components/blocks/verify-code";
 import { PlainMark } from "@/components/site/logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { arrive, call, keepWish, ownPage, readWish, type Wish } from "./api";
 import { LINK, TextButton } from "./box";
 import { AskForm } from "./email-form";
+import { VerifyCode } from "./verify-code";
 
 const enter = (email: string, otp: string) => call("auth/sign-in/email-otp", "POST", { email, otp });
 const sendCode = async (email: string) => {

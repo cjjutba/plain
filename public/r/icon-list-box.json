@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-list-box",
+  "title": "Listbox icon",
+  "description": "An option is chosen.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/list-box.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M4 1.5h8c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M3.5 5.51l1.01 1.01 1.99 -2.25\", cut: true, stone: true },\n  { part: \"text\", as: \"line\", d: \"M8 5h3.75M8 8.35h3.75M8 11.5h2.25\", cut: true },\n]\n\n/* An option is chosen. */\nconst motion: IconMotion = {\n  box: settle(0.2),\n  mark: draw(),\n  text: settle(0.3),\n}\n\nfunction ListBoxIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ListBoxIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/list-box.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

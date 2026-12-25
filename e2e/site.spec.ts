@@ -219,12 +219,12 @@ test.describe("desktop", () => {
   });
 
   test("what was opened last is in the search until it is cleared", async ({ page }) => {
-    await open(page, "/blocks/board");
+    await open(page, "/components/button");
     await open(page, "/icons/bell");
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
     const recent = search.getByRole("group", { name: "Recently viewed" });
-    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Board/]);
+    await expect(recent.getByRole("option")).toHaveText([/^Bell/, /^Button/]);
     await search.getByRole("button", { name: /^Clear recently viewed/ }).click();
     await expect(recent).toHaveCount(0);
     await expect(search.getByRole("combobox")).toBeFocused();
@@ -397,30 +397,43 @@ test("the filter in the address wins over what a browser puts back", async ({ pa
   await expect(page).toHaveURL(/\?show=pro$/);
 });
 
+test("the screens page shows only what is free or only Pro", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/screens");
+  const main = page.getByRole("main");
+  const free = main.getByRole("heading", { level: 2, name: "Auth" });
+  const pro = main.getByRole("heading", { level: 2, name: "Billing and upgrades" });
+  await main.getByRole("radio", { name: /^All/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
+  await expect(free).toBeVisible();
+  await expect(pro).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(free).toBeHidden();
+  await expect(pro).toBeVisible();
+  /* The address has it, so a link can open the page filtered. */
+  await expect(page).toHaveURL(/\/screens\?show=pro$/);
+  await page.reload();
+  await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
+  await expect(free).toBeHidden();
+});
+
+test("the blocks are all Pro, so they have no filter, and an old address opens the list", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/blocks/data");
+  await expect(page).toHaveURL(/\/blocks$/);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 2, name: "AI assistant app" })).toBeVisible();
+  await expect(main.getByRole("radio")).toHaveCount(0);
+});
+
 for (const [kind, title, group, inside, href] of [
   ["screens", "Screens", "Billing and upgrades", "Till checkout Pro", "/screens/billing"],
   ["blocks", "Blocks", "AI assistant app", "Composer Pro", "/blocks/ai-assistant-app"],
 ]) {
-  test(`the ${kind} page shows only what is free or only Pro, and a group opens its page`, async ({ page }) => {
+  test(`a group of the ${kind} unfolds in the sidebar, and its name opens its page`, async ({ page }) => {
     await page.setViewportSize(SIZES.desktop);
     await open(page, `/${kind}`);
-    const main = page.getByRole("main");
-    const free = main.getByRole("heading", { level: 2, name: "Auth" });
-    const pro = main.getByRole("heading", { level: 2, name: group });
-    await main.getByRole("radio", { name: /^All/ }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(main.getByRole("radio", { name: /^Free/ })).toBeChecked();
-    await expect(free).toBeVisible();
-    await expect(pro).toBeHidden();
-    await page.keyboard.press("ArrowRight");
-    await expect(free).toBeHidden();
-    await expect(pro).toBeVisible();
-    /* The address has it, so a link can open the page filtered. */
-    await expect(page).toHaveURL(new RegExp(`/${kind}\\?show=pro$`));
-    await page.reload();
-    await expect(main.getByRole("radio", { name: /^Pro/ })).toBeChecked();
-    await expect(free).toBeHidden();
-
     const list = page.getByRole("navigation", { name: title, exact: true });
     const item = list.getByRole("link", { name: inside, exact: true });
     const name = list.getByRole("link", { name: new RegExp(`^${group}`) });
@@ -816,7 +829,8 @@ for (const width of [1024, 768, 320])
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-test("the drawing in the footer is only decoration, and follows the mouse and the mode", async ({ page }) => {
+/** Goes to the footer, where the drawing shows. Answers a place on the left hill, for the mouse. */
+async function hill(page: Page) {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/pricing");
   const art = page.locator("[data-footer-art]");
@@ -824,35 +838,29 @@ test("the drawing in the footer is only decoration, and follows the mouse and th
   const blank = await drawing(page);
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
-  /* The light has come up when two looks at it are the same. */
-  const settled = async () => {
-    let last = "";
-    await expect.poll(async () => { const before = last; last = await drawing(page); return last === before; }, { intervals: [300] }).toBe(true);
-    return last;
-  };
-  const rest = await settled();
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
   const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
+  return { x: box.x + box.width / 2 - 200, y: box.y + box.height - 160 };
+}
+
+test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
   await expect.poll(() => drawing(page)).not.toBe(rest);
-  const lit = await settled();
+  await page.mouse.move(x, 10);
+  await expect.poll(() => drawing(page)).toBe(rest);
   await page.keyboard.press("d");
-  await expect.poll(() => drawing(page)).not.toBe(lit);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
 });
 
 test("the drawing in the footer stands still for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize(SIZES.desktop);
-  await open(page, "/pricing");
-  const art = page.locator("[data-footer-art]");
-  const blank = await drawing(page);
-  await art.scrollIntoViewIfNeeded();
-  await expect.poll(() => drawing(page)).not.toBe(blank);
-  const first = await drawing(page);
-  /* The links lie over it, so the light follows the mouse anywhere in the footer. */
-  const box = (await art.boundingBox())!;
-  await page.mouse.move(box.x + 1200, box.y + 60);
-  expect(await drawing(page)).toBe(first);
+  const { x, y } = await hill(page);
+  const rest = await drawing(page);
+  await page.mouse.move(x, y);
+  /* Two frames later it would have started. */
+  await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(next)))));
+  expect(await drawing(page)).toBe(rest);
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -874,7 +882,7 @@ const CARDS = [
   ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
   ["/pro", "/screens#billing"],
   ["/screens/auth", "/screens/wave-auth-screen"],
-  ["/blocks/data", "/blocks/issue-table"],
+  ["/blocks/ai-assistant-app", "/products/ai-assistant-app/composer"],
   ["/components", "/components/button"],
   ["/docs", "/docs/installation"],
   ["/design-system", "/design-system/colour"],

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-layout-list",
+  "title": "List layout icon",
+  "description": "The rows slide in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/layout-list.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M2.75 2h2c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-2c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\", stone: true },\n  { part: \"text\", as: \"line\", d: \"M9 3h5.5M9 5.75h3.5\" },\n  { part: \"two\", as: \"body\", d: \"M2.75 9.5h2c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-2c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\", low: true },\n  { part: \"text\", as: \"line\", d: \"M9 10.5h5.5M9 13.25h3.5\" },\n]\n\n/* The rows slide in. */\nconst motion: IconMotion = {\n  one: settle(0.3),\n  two: settle(0.3),\n  text: nudge(0.8, 0),\n}\n\nfunction LayoutListIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LayoutListIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/layout-list.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

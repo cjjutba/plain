@@ -147,7 +147,7 @@ export default function Page() {
                   Pick a <A href="/screens/auth">different login</A>. They take the same kind of functions.
                 </>,
                 <>
-                  Fill the page with <A href="/blocks">blocks</A>.
+                  Fill the page with <A href="/components">components</A>.
                 </>,
               ]}
             />

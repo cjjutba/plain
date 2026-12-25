@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-heartbeat",
+  "title": "Heartbeat icon",
+  "description": "It beats.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/heartbeat.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M3.75 8.25h1.5L6.6 5l2.4 6 1.4-2.75h1.85\", cut: true, stone: true },\n]\n\n/* It beats. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: draw(),\n}\n\nfunction HeartbeatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeartbeatIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/heartbeat.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -17,7 +17,7 @@ export default function TermsPage() {
         [
           "The free kit",
           <>
-            The components, blocks, screens and icons without a Pro badge have the{" "}
+            The components, screens and icons without a Pro badge have the{" "}
             <a href={LICENSE} className={LEGAL_LINK}>
               MIT license
             </a>

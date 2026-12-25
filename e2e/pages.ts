@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 
-import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { SCREENS } from "@/lib/screens";
 
@@ -9,7 +8,7 @@ import { ownChange, touched, touchedDemo } from "./changed";
 /** `later` is a page that opens twice on a pull request and not four times, such as a step after the first one. */
 export type Opened = { name: string; path: string; later?: boolean };
 
-/** The pages of the site itself that the change reaches. One component, block and screen page stand for the rest, which are built the same way. */
+/** The pages of the site itself that the change reaches. One component and screen page stand for the rest, which are built the same way. */
 export const SITE: Opened[] = [
   "/",
   "/pricing",
@@ -32,8 +31,7 @@ export const SITE: Opened[] = [
   "/components/button",
   "/components/data-table",
   "/blocks",
-  "/blocks/board",
-  "/blocks/data",
+  "/blocks/ai-assistant-app",
   "/screens",
   "/screens/pill-auth-screen",
   "/screens/auth",
@@ -70,5 +68,3 @@ export const SCREEN_VIEWS: Opened[] = SCREENS.filter(({ name }) => touched(`/vie
   const [first = "", ...rest] = views(name);
   return [first, ...(ownChange(name) ? rest : [])].map((query) => ({ name: name + query, path: `/view/${name}${query}`, later: query !== first }));
 });
-
-export const BLOCK_VIEWS: Opened[] = BLOCKS.filter(({ name }) => touched(`/view/${name}`)).map(({ name }) => ({ name, path: `/view/${name}` }));
