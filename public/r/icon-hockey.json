@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-hockey",
+  "title": "Ice hockey icon",
+  "description": "The puck is hit.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/hockey.tsx",
+      "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"stick\", as: \"line\", d: \"M12.75 1.5L8.6 11.6c-.35.85-.95 1.25-1.85 1.25H3\" },\n  { part: \"puck\", as: \"body\", d: \"M10.75 12h3c.62 0 1 .38 1 1v.5c0 .62-.38 1-1 1h-3c-.62 0-1-.38-1-1v-.5c0-.62 .38-1 1-1Z\", stone: true },\n]\n\n/* The puck is hit. */\nconst motion: IconMotion = {\n  stick: swing(8, \"12.75px 1.5px\"),\n  puck: nudge(0.7, 0),\n}\n\nfunction HockeyIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HockeyIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/hockey.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
