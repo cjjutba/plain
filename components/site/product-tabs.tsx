@@ -48,7 +48,7 @@ export function ProductTabs({ home, label, tabs }: { /** The address of the prod
   return (
     <Tabs value={open.id} onValueChange={show} className="gap-4 sm:gap-5">
       {/* The room around the row is for the focus outline, which a box that scrolls would cut. */}
-      <div ref={row} className="-mx-5 overflow-x-auto px-5 pt-1 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:-mx-14 lg:px-14 [&::-webkit-scrollbar]:hidden">
+      <div ref={row} className="-mx-5 overflow-x-auto px-5 pt-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden">
         <TabsList variant="line" aria-label={label} className="flex w-max gap-6 border-b-0">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="h-11 text-[15px]">

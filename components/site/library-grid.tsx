@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
+import { PICTURES, PICTURE_SIZES } from "./frame";
 import { PagePicture } from "./page-picture";
 import { ProBadge } from "./pro-badge";
 import { PartPicture } from "./pro-picture";
@@ -36,11 +37,10 @@ const STEP = 12;
 const shownPictures = (pictures: Pictures, mode: LibraryCard["mode"]): Pictures => (mode && pictures[mode] ? { [mode]: pictures[mode], phone: pictures.phone } : pictures);
 
 const WIDE = "aspect-[1/0.62]";
-const SIZES = "(min-width: 1024px) 352px, 50vw";
 
 function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: LibraryCard; eager?: boolean }) {
-  if (pictures && kind === "block") return <PartPicture pictures={pictures} alt="" eager={eager} sizes={SIZES} className={cn(WIDE, "rounded-card p-5")} imageClassName="max-h-full" />;
-  if (pictures) return <PagePicture pictures={shownPictures(pictures, mode)} eager={eager} sizes={SIZES} className={cn(!pictures.phone && WIDE)} />;
+  if (pictures && kind === "block") return <PartPicture pictures={pictures} alt="" eager={eager} sizes={PICTURE_SIZES} className={cn(WIDE, "rounded-card p-5")} imageClassName="max-h-full" />;
+  if (pictures) return <PagePicture pictures={shownPictures(pictures, mode)} eager={eager} sizes={PICTURE_SIZES} className={cn(!pictures.phone && WIDE)} />;
   /* A part that someone saved, which has only the small picture of the search. */
   return <span className={cn(WIDE, "relative block overflow-hidden rounded-card bg-fill after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line")}>{thumb && <Thumb {...thumb} />}</span>;
 }
@@ -147,7 +147,7 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
 
       {cards && cards.length > 0 ? (
         /* A visitor sees the first row, which the window cuts. */
-        <ul role="list" className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-3 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:[&>li:nth-child(n+4)]:hidden">
+        <ul role="list" className={cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:max-4xl:[&>li:nth-child(n+5)]:hidden visitor:4xl:[&>li:nth-child(n+7)]:hidden")}>
           {cards.slice(0, count).map((card, n) => (
             <Card key={card.href} card={card} eager={tab === "latest" && n < 3} />
           ))}

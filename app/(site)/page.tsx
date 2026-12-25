@@ -19,6 +19,7 @@ import { StarIcon } from "@/components/icons/star";
 import { UserIcon } from "@/components/icons/user";
 import { WalletIcon } from "@/components/icons/wallet";
 import { AgentLine, AgentTalk } from "@/components/site/home-agent";
+import { COLUMN, GUTTER } from "@/components/site/frame";
 import { HomeFan } from "@/components/site/home-fan";
 import { HomeKind } from "@/components/site/home-kinds";
 import { HomeParts } from "@/components/site/home-parts";
@@ -89,8 +90,8 @@ const BIG = "text-[clamp(28px,3.4vw,42px)] leading-[1.12] font-medium tracking-[
 
 function Hero() {
   return (
-    <section className="relative isolate px-5 pt-16 pb-14 text-center sm:px-10 sm:pt-28 sm:pb-20">
-      <HeroDots className="absolute top-0 left-1/2 -z-10 h-full w-screen -translate-x-1/2" />
+    <section className="relative isolate px-5 pt-16 pb-14 text-center sm:px-8 sm:pt-28 sm:pb-20">
+      <HeroDots className="absolute top-0 left-0 -z-10 h-full w-full" />
       <div data-words>
         <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
           Launch your <HomeSwap className="mx-[0.06em] size-[0.92em] rounded-[0.24em] align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[0.24em]" />)} /> app. <br />
@@ -113,15 +114,15 @@ function Hero() {
 }
 
 function Kinds() {
-  const tile = "h-[280px] sm:h-[340px]";
+  const tile = "h-[280px] sm:h-[340px] 3xl:h-[400px]";
   return (
     <Section id="library" className={GAP}>
       <h2 className={`${BIG} mb-10 text-center sm:mb-14`}>
         One library, <br />
         from icons to whole apps.
       </h2>
-      <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5">
-        <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3`}>
+      <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5 4xl:grid-cols-5">
+        <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3 4xl:col-span-1`}>
           <span className="absolute inset-0 flex items-center justify-center">
             {[0, 3, 6].map((from, n) => (
               <HomeSwap
@@ -133,7 +134,7 @@ function Kinds() {
             ))}
           </span>
         </HomeKind>
-        <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3`}>
+        <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3 4xl:col-span-1`}>
           <span className="absolute inset-x-0 top-7 flex justify-center gap-4">
             {[0, 1].map((from) => (
               <HomeSwap
@@ -149,13 +150,13 @@ function Kinds() {
             ))}
           </span>
         </HomeKind>
-        <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2`}>
+        <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2 4xl:col-span-1`}>
           <HomeSwap every={3000} className="absolute inset-x-6 top-1/2 aspect-[1.6] -translate-y-1/2 rounded-[18px] border border-line" items={BLOCKS.map((name) => <Thumb key={name} name={name} />)} />
         </HomeKind>
-        <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2`}>
+        <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2 4xl:col-span-1`}>
           <HomeParts />
         </HomeKind>
-        <HomeKind title="Icons" href="/icons" className={`${tile} sm:col-span-2`}>
+        <HomeKind title="Icons" href="/icons" className={`${tile} sm:col-span-2 4xl:col-span-1`}>
           <span className="grid h-full grid-cols-4 place-content-center justify-items-center gap-y-7 px-8 [&_svg]:size-[22px]">
             {ICONS.map((Icon, n) => (
               <Icon key={n} play="none" />
@@ -208,14 +209,14 @@ export default function Home() {
       <LibraryHome />
       <div className="member:hidden">
         <Section id="search" className={`${GAP} px-0 sm:px-0 lg:px-0`}>
-          <h2 className={`${BIG} px-5 pb-12 sm:px-10 sm:pb-16 lg:px-14`}>
+          <h2 className={`${BIG} ${GUTTER} pb-12 sm:pb-16`}>
             Every app needs a sign in page. <br />
             <span className="text-ink-2">Yours is already built.</span>
           </h2>
           <HomeSearch queries={QUERIES} />
         </Section>
         <Kinds />
-        <Section id="agent" className={GAP} inner="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-20">
+        <Section id="agent" className={GAP} inner={`${COLUMN} grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-20`}>
           <div>
             <h2 className={BIG}>Give your AI agent access to Plain.</h2>
             <p className="mt-4 mb-8 text-[17px] text-balance text-ink-2">It finds the right part and adds the code.</p>
@@ -223,7 +224,7 @@ export default function Home() {
           </div>
           <AgentTalk ask="Add a sign in page to my app" found={FOUND} line={`npx shadcn@latest add @plain/${ITEM}`} file={`components/screens/${ITEM}.tsx`} />
         </Section>
-        <Section id="price" className={GAP}>
+        <Section id="price" className={GAP} inner={COLUMN}>
           <div className="mb-10 text-center sm:mb-14">
             <h2 className={BIG}>Start free. Pay once.</h2>
             <p className="mt-3 text-[17px] leading-snug text-balance text-ink-2">The free screens are yours. Pro adds whole apps.</p>

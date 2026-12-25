@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function BlocksPage() {
-  return <Overview title="Blocks" text="Parts of a page, ready to put together." kind="block" href="/blocks" groups={blockGroups()} first={4} />;
+  return <Overview title="Blocks" text="Parts of a page, ready to put together." kind="block" href="/blocks" groups={blockGroups()} rows={2} />;
 }

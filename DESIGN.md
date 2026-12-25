@@ -293,7 +293,12 @@ the same rules, plus a few of its own:
 
 - Dark first. The site opens dark, and the visitor's choice of mode and
   density is saved (see `lib/look.ts`).
-- Marketing pages sit in a 1200px column with no rails, rules or grid behind
+- The bar, the lists, the home page and the footer run across the whole window, with a small gutter
+  at the sides (`GUTTER` in `components/site/frame.tsx`). From 1800px and again from
+  2400px (`3xl` and `4xl`) a list has more in a row, so a picture never gets huge.
+  What is read or compared stays in a 1200px column in the middle (`COLUMN`): prices, Pro,
+  the account and the talk with an agent. Docs prose keeps its own width.
+- Marketing pages have no rails, rules or grid behind
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.
 - Docs, design system and component pages are full width: the nav on top, a

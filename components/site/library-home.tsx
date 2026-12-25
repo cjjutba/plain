@@ -52,8 +52,8 @@ export function LibraryHome({ className }: { className?: string }) {
     <section
       aria-label="The library"
       className={cn(
-        "member:px-5 member:pt-8 member:pb-24 sm:member:px-10 sm:member:pt-12 lg:member:px-14",
-        "visitor:mx-3 visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:mx-8 sm:visitor:px-8 lg:visitor:mx-12",
+        "member:px-5 member:pt-8 member:pb-24 sm:member:px-8 sm:member:pt-12 lg:member:px-6",
+        "visitor:mx-3 visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:mx-8 sm:visitor:px-8 lg:visitor:mx-6",
         className,
       )}
     >

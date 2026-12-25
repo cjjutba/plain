@@ -8,6 +8,12 @@
 @custom-variant member (html[data-member] &);
 @custom-variant visitor (html:not([data-member]) &);
 
+@theme {
+  /* Large desktop screens, 1800 and 2400 pixels, where the lists of the site get more columns. In rem like the others, or Tailwind sorts them wrong. */
+  --breakpoint-3xl: 112.5rem;
+  --breakpoint-4xl: 150rem;
+}
+
 @theme inline {
   /* fonts */
   --font-sans: var(--font-instrument), system-ui, sans-serif;

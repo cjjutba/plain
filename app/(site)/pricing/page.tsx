@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { BuyNotice } from "@/components/site/account/buy";
 import { Faq, type QA } from "@/components/site/faq";
+import { COLUMN } from "@/components/site/frame";
 import { Inside } from "@/components/site/inside";
 import { PlanTable, PricingCards } from "@/components/site/pricing";
 import { Section } from "@/components/site/section";
@@ -71,7 +72,7 @@ export default function PricingPage() {
         <h1 className="mx-auto text-[clamp(38px,5.4vw,64px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">Start free. Pay once.</h1>
         <p className="mt-4 text-[17px] text-balance text-ink-2">Or go yearly and pay less today.</p>
       </header>
-      <Section first className="pt-0 sm:pt-0">
+      <Section first className="pt-0 sm:pt-0" inner={COLUMN}>
         {ACCOUNTS_ON && (
           <Suspense>
             <BuyNotice />
@@ -79,7 +80,7 @@ export default function PricingPage() {
         )}
         <PricingCards />
       </Section>
-      <Section id="inside">
+      <Section id="inside" inner={COLUMN}>
         <h2 className={TITLE}>See what you get</h2>
         <div className="mt-10 sm:mt-12">
           <Inside product={PRODUCT} clients={CLIENTS} sets={SETS} screens={PRO_COUNT.screens} />

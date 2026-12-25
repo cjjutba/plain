@@ -21,7 +21,7 @@ const FIRST = { ...drawingsOf(ICON_CATEGORIES[0].id), ...Object.fromEntries(IN_U
 
 export default function IconsPage() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
+    <div className="px-5 pt-10 pb-20 sm:px-8 lg:pt-12 xl:px-12">
       <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end xl:gap-10">
         <div>
           <h1 className="text-[clamp(30px,4vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">Icons</h1>

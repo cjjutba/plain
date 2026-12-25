@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
+import { GUTTER } from "./frame";
 import { ProBadge } from "./pro-badge";
 import { OPEN_SEARCH } from "./search";
 import { setStopped, useLessMotion, useSeen, useStopped } from "./seen";
@@ -123,7 +124,7 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
   const { words, finds } = queries[at];
   return (
     <div ref={ref}>
-      <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 sm:px-10 lg:px-14">
+      <div className={cn("flex items-center justify-between gap-3", GUTTER)}>
         <button
           type="button"
           aria-label={`Search for ${words}`}

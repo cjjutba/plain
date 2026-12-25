@@ -17,7 +17,7 @@ export function ProGroupSection({ id, title, all, columns, children }: { id: str
           </p>
         )}
       </div>
-      <div className={cn("mt-5 grid gap-4", columns === 2 ? "xl:grid-cols-2" : "md:grid-cols-2 2xl:grid-cols-3")}>{children}</div>
+      <div className={cn("mt-5 grid gap-4", columns === 2 ? "xl:grid-cols-2" : "md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5")}>{children}</div>
     </section>
   );
 }
