@@ -1,5 +1,6 @@
 import { DocsSidebar } from "@/components/docs/sidebar";
 import { Footer } from "@/components/site/footer";
+import { libraryPages } from "@/components/site/library-pages";
 import { ModeHotkey } from "@/components/site/look";
 import { Nav } from "@/components/site/nav";
 import { SkipLink } from "@/components/site/skip-link";
@@ -19,7 +20,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <SkipLink />
       <ModeHotkey />
       <div className="min-h-dvh bg-page text-ink">
-        <Nav wide menu={<DocsSidebar menu index={index} pro={pro} icons={icons} aliases={ALIASES} />} />
+        <Nav wide library={libraryPages()} menu={<DocsSidebar menu index={index} pro={pro} icons={icons} aliases={ALIASES} />} />
         <div className="lg:flex">
           <DocsSidebar index={index} pro={pro} icons={icons} aliases={ALIASES} />
           {/* As tall as the window under the bar, so the footer rests at the bottom of a short page. */}

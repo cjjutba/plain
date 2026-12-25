@@ -342,10 +342,13 @@ the same rules, plus a few of its own:
   ChatGPT, Grok Build, Gemini and v0 logos in their own colours as ghost icon
   buttons, MCP, Copy, a menu with the rest, and the sun and moon pair.
   Below 768px the marks, MCP and Copy fold into the menu.
-- The nav holds the eight pages in one pill group in the middle of the bar,
+- The nav holds Library, Pro, Pricing and Docs in one pill group in the middle of the bar,
   with the logo on the left and search, the sun and moon pair and Get started
   on the right. The active page is a `raised` pill, placed from the link's
-  own place in the bar, so it only moves when the page changes.
+  own place in the bar, so it only moves when the page changes. Library opens a
+  list of what Plain has: products, screens, blocks, components and icons, each with
+  how many there are and a few words. It opens with a press, never by pointing at it. The
+  menu on a phone has the same two groups.
 - The footer rests at the bottom of the window when a page is short. Behind its
   links is the mark, drawn with characters: the body in `ink` and the stone in `brand`,
   on rings as wide as the page (`components/site/footer-art.tsx`). It fades out under

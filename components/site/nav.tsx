@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { NavAccount } from "./account/nav-account";
 import { FRAME } from "./frame";
+import { LibraryMenu, type LibraryPage } from "./library-menu";
 import { Logo } from "./logo";
 import { ModePair } from "./look";
 import { useCallOff, useOnDemand } from "./on-demand";
@@ -19,12 +20,7 @@ import { Search } from "./search";
 
 type Page = { href: string; label: string; /** Another section that counts as this page. */ also?: string };
 
-export const PAGES: Page[] = [
-  { href: "/products", label: "Products" },
-  { href: "/screens", label: "Screens" },
-  { href: "/blocks", label: "Blocks" },
-  { href: "/components", label: "Components" },
-  { href: "/icons", label: "Icons" },
+const PAGES: Page[] = [
   { href: "/pro", label: "Pro" },
   { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs", also: "/design-system" },
@@ -48,7 +44,7 @@ function usePill(path: string) {
     if (!nav) return;
     /* Runs once on observe, and again when a font load or a resize moves the links. */
     const watch = new ResizeObserver(() => {
-      const on = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      const on = nav.querySelector<HTMLElement>("[data-pill]");
       if (!on) return setPill(null);
       /* Measured against the bar itself, so page scroll never enters into it. */
       const a = on.getBoundingClientRect();
@@ -61,22 +57,28 @@ function usePill(path: string) {
   return [ref, pill] as const;
 }
 
+const LINK = "relative rounded-pill px-3 py-1.5 text-[13.5px] text-ink-2 transition-colors hover:text-ink focus-ring";
+
 type NavProps = {
+  /** What Plain has, from library-pages.tsx. */
+  library: LibraryPage[];
   /** Full width with a search field, for the docs and components pages. */
   wide?: boolean;
-  /** The pages of the section you are in, for the phone menu. The page links above them then take two columns. */
+  /** The pages of the section you are in, for the phone menu. The library above them then takes two columns. */
   menu?: React.ReactNode;
 };
 
 /* The phone menu comes when someone reaches for it. A wide screen never needs it. */
 const loadMenu = () => import("./phone-menu").then((m) => m.PhoneMenu);
 
-function Bar({ path, wide = false, menu }: NavProps & { path: string }) {
+function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [Menu, want] = useOnDemand(loadMenu, close);
   useCallOff(open && !Menu, close);
   const [links, pill] = usePill(path);
+  const library = kinds.map((p) => ({ ...p, on: under(path, p.href) }));
+  const look = (on: boolean) => cn(LINK, on && "text-ink", on && !pill && "bg-raised shadow-raised");
   /* The search shows what was opened last. */
   useEffect(() => addRecent(path), [path]);
   return (
@@ -97,18 +99,16 @@ function Bar({ path, wide = false, menu }: NavProps & { path: string }) {
               style={{ translate: `${pill.left}px 0`, width: pill.width }}
             />
           )}
+          <LibraryMenu path={path} pages={library} className={look(library.some((p) => p.on))} />
           {PAGES.map((p) => {
             const on = isOn(path, p);
             return (
               <Link
                 key={p.href}
                 href={p.href}
+                data-pill={on || undefined}
                 aria-current={on ? "page" : undefined}
-                className={cn(
-                  "relative rounded-pill px-2 py-1.5 text-[13.5px] xl:px-2.5 2xl:px-3 text-ink-2 transition-colors hover:text-ink focus-ring",
-                  on && "text-ink",
-                  on && !pill && "bg-raised shadow-raised",
-                )}
+                className={look(on)}
               >
                 {p.label}
               </Link>
@@ -143,7 +143,7 @@ function Bar({ path, wide = false, menu }: NavProps & { path: string }) {
             <MenuIcon />
           </Button>
           {Menu && (
-            <Menu open={open} onOpenChange={setOpen} pages={PAGES.map((p) => ({ ...p, on: isOn(path, p) }))}>
+            <Menu open={open} onOpenChange={setOpen} library={library} pages={PAGES.map((p) => ({ ...p, on: isOn(path, p) }))}>
               {menu}
             </Menu>
           )}

@@ -9,16 +9,42 @@ import { cn } from "@/lib/utils";
 
 import { ModePair } from "./look";
 
+type Page = { href: string; label: string; count?: number; badge?: React.ReactNode; /** The page you are on. */ on: boolean };
+
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pages: { href: string; label: string; /** The page you are on. */ on: boolean }[];
-  /** The pages of the section you are in. The page links above them then take two columns. */
+  /** What Plain has, with how many of each. */
+  library: Page[];
+  pages: Page[];
+  /** The pages of the section you are in. The library above them then takes two columns. */
   children?: React.ReactNode;
 };
 
+function Pages({ pages, className, ...props }: { pages: Page[]; className?: string; "aria-labelledby"?: string }) {
+  return (
+    <ul className={cn("grid gap-0.5", className)} {...props}>
+      {pages.map((p) => (
+        <li key={p.href}>
+          <Link
+            href={p.href}
+            aria-current={p.on ? "page" : undefined}
+            className={cn(
+              "flex h-10 items-center gap-2 rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
+              p.on && "bg-raised text-ink shadow-raised",
+            )}
+          >
+            {p.label} {p.count !== undefined && <span className="text-[13px] text-ink-3 tabular-nums">{p.count}</span>}
+            {p.badge}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The menu on a small screen. nav.tsx loads it when it is needed. */
-export function PhoneMenu({ open, onOpenChange, pages, children }: Props) {
+export function PhoneMenu({ open, onOpenChange, library, pages, children }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -39,22 +65,13 @@ export function PhoneMenu({ open, onOpenChange, pages, children }: Props) {
             if ((e.target as HTMLElement).closest("a, [data-closes-menu]")) onOpenChange(false);
           }}
         >
-          <ul className={cn("grid gap-0.5 p-3", children && "grid-cols-2")}>
-            {pages.map((p) => (
-              <li key={p.href}>
-                <Link
-                  href={p.href}
-                  aria-current={p.on ? "page" : undefined}
-                  className={cn(
-                    "flex h-10 items-center rounded-lg px-3 text-[15px] text-ink-2 hover:bg-hover hover:text-ink focus-ring",
-                    p.on && "bg-raised text-ink shadow-raised",
-                  )}
-                >
-                  {p.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="p-3">
+            <h3 id="menu-library" className="px-3 pt-1 pb-1.5 text-[13px] text-ink-3">
+              Library
+            </h3>
+            <Pages pages={library} aria-labelledby="menu-library" className={cn(children && "grid-cols-2")} />
+          </div>
+          <Pages pages={pages} className={cn("border-t border-line p-3", children && "grid-cols-3")} />
           {children}
           {ACCOUNTS_ON && (
             <div className="flex items-center justify-between border-t border-line px-5 py-4 text-[15px] text-ink-2 min-[401px]:hidden">

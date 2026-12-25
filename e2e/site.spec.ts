@@ -11,15 +11,77 @@ test.describe("desktop", () => {
 
   test("the links at the top open their pages", async ({ page }) => {
     await open(page, "/");
-    for (const name of ["Products", "Screens", "Blocks", "Components", "Icons", "Pro", "Pricing", "Docs"]) {
-      const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    for (const name of [/^Products/, /^Screens/, /^Blocks/, /^Components/, /^Icons/, "Pro", "Pricing", "Docs"]) {
+      const listed = typeof name !== "string";
+      if (listed) await library.click();
+      const link = nav.getByRole("link", { name, exact: true });
       const href = (await link.getAttribute("href"))!;
       await link.click();
       await page.waitForURL(`**${href}`);
       await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
+      await expect(library).toHaveAttribute("aria-expanded", "false");
+      if (listed) await expect(library).toHaveAttribute("aria-current", "true");
+      else await expect(library).not.toHaveAttribute("aria-current");
     }
     await page.goBack();
     await page.waitForURL("**/pricing");
+  });
+
+  test("the library opens, moves and closes with the keyboard", async ({ page }) => {
+    await open(page, "/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    const list = nav.getByRole("list", { name: "Library" });
+    await expect(list).toBeHidden();
+    await library.focus();
+    await page.keyboard.press("Enter");
+    await expect(list).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(list.getByRole("link").last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(library).toBeFocused();
+
+    /* The arrow opens it too, and it closes when the focus goes on to the next link. */
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await nav.getByRole("link", { name: "Pricing" }).focus();
+    await expect(list).toBeHidden();
+
+    await library.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(list.getByRole("link").nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/screens");
+    await expect(list).toBeHidden();
+  });
+
+  test("the library closes with a press beside it and when the page changes", async ({ page }) => {
+    await open(page, "/pricing");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const library = nav.getByRole("button", { name: "Library" });
+    const list = nav.getByRole("list", { name: "Library" });
+    await library.click();
+    await expect(list).toBeVisible();
+    await page.mouse.click(8, 400);
+    await expect(list).toBeHidden();
+
+    await nav.getByRole("link", { name: "Docs" }).click();
+    await page.waitForURL("**/docs");
+    await library.click();
+    await expect(list).toBeVisible();
+    await page.goBack();
+    await page.waitForURL("**/pricing");
+    await expect(list).toBeHidden();
+    await library.click();
+    await library.click();
+    await expect(list).toBeHidden();
   });
 
   test("search with the keyboard opens what it finds", async ({ page }) => {
@@ -497,7 +559,7 @@ test("the menu on a phone opens a page", async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await open(page, "/");
   await page.getByRole("button", { name: /menu/i }).first().click();
-  await page.getByRole("dialog").getByRole("link", { name: "Components", exact: true }).click();
+  await page.getByRole("dialog").getByRole("list", { name: "Library" }).getByRole("link", { name: /^Components/ }).click();
   await page.waitForURL("**/components");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
