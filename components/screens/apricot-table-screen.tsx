@@ -392,9 +392,25 @@ type Place = { table: string; record: string }
 /** What the app lets people do here. A control with no callback behind it is not drawn. */
 type Can = Record<"edit" | "add" | "remove" | "move" | "fields" | "tables" | "renameTable" | "dropTable" | "comment" | "uncomment" | "attach" | "views", boolean>
 
+/** The words of comments that were not sent, one text a record. */
+class Unsent {
+  private words = new Map<string, string>()
+  private listeners = new Set<() => void>()
+  read = (key: string) => this.words.get(key) ?? ""
+  write = (key: string, words: string) => {
+    this.words.set(key, words)
+    this.listeners.forEach((listener) => listener())
+  }
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+}
+
 /** What every part of the screen needs. */
 type Kit = {
   store: WorkbookStore
+  unsent: Unsent
   tables: WorkbookTable[]
   log: Record<string, TableChange[]>
   people: TablePerson[]
@@ -467,6 +483,7 @@ function ApricotTableScreen({
   className,
 }: ApricotTableScreenProps) {
   const [store] = React.useState(() => new WorkbookStore(tables))
+  const [unsent] = React.useState(() => new Unsent())
   const data = React.useSyncExternalStore(store.subscribe, store.read, store.read)
   const phone = useMedia("(max-width: 639px)")
   const browserDay = React.useSyncExternalStore(never, () => localDay(), () => "2026-01-01")
@@ -670,7 +687,7 @@ function ApricotTableScreen({
   })
 
   const linkTo = hrefFor && table && view ? (record?: Place) => hrefFor({ table: record?.table ?? table.id, view: view.id, record: record && store.serverId(record.record) }) : undefined
-  const kit: Kit = { store, tables: data.tables, log: data.log, people, peopleById, me, today, now, can, phone, renderFile, linkTo, openRecord: setOpen, attach, comment, uncomment }
+  const kit: Kit = { store, unsent, tables: data.tables, log: data.log, people, peopleById, me, today, now, can, phone, renderFile, linkTo, openRecord: setOpen, attach, comment, uncomment }
   const togglePanel = (which: ApricotTablePanel) => (on: boolean) => setPanel(on ? which : null)
   const openTableOf = open && data.tables.find((t) => t.id === open.table)
 
@@ -4909,8 +4926,11 @@ function RecordText({ id, field, value, first, lookup, today, readOnly, write }:
 }
 
 function Comments({ at, comments, word }: { at: Place; comments: TableComment[]; word: string }) {
-  const { people, peopleById, me, now, can, comment, uncomment } = useKit()
-  const [text, setText] = React.useState("")
+  const { people, peopleById, me, now, can, comment, uncomment, unsent } = useKit()
+  /* Kept outside, so it is here again when you come back to the record. */
+  const key = JSON.stringify([at.table, at.record])
+  const text = React.useSyncExternalStore(unsent.subscribe, () => unsent.read(key), () => "")
+  const setText = (words: string) => unsent.write(key, words)
   const [naming, setNaming] = React.useState<number | null>(null)
   const [pick, setPick] = React.useState(0)
   const box = React.useRef<HTMLTextAreaElement>(null)
@@ -4924,7 +4944,9 @@ function Comments({ at, comments, word }: { at: Place; comments: TableComment[];
     setText("")
     setNaming(null)
     window.setTimeout(() => list.current?.lastElementChild?.scrollIntoView({ block: "nearest" }))
-    if (!(await comment(at, words))) setText((now) => (now.trim() ? `${words}\n\n${now}` : words))
+    if (await comment(at, words)) return
+    const since = unsent.read(key)
+    setText(since.trim() ? `${words}\n\n${since}` : words)
   }
   const name = (person: TablePerson) => {
     setText(`${text.slice(0, naming ?? 0)}@${person.name} `)
@@ -5984,7 +6006,7 @@ function passes(filter: TableFilter, record: TableRecord, field: TableField, loo
   const words = Array.isArray(wanted) ? wanted : [wanted]
   if (field.type === "checkbox") return (value === true) === (wanted === "true")
   if (isNumeric(field.type)) {
-    const number = Number(words[0])
+    const number = readNumberWithUnit(words[0], field.decimals)
     if (typeof value !== "number") return filter.is === "isNot"
     if (filter.is === "is") return value === number
     if (filter.is === "isNot") return value !== number

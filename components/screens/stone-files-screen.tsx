@@ -2277,7 +2277,7 @@ function Suggested({ ids, show, onShow }: { ids: string[]; show: boolean; onShow
         <h2 className="font-semibold text-ink-2">You may need these</h2>
         <Tip text={show ? "Hide these" : "Show these"}>
           <button type="button" aria-label="Suggested files" aria-pressed={show} onClick={() => onShow(!show)} className={cn(icon, "size-7 text-ink-2")}>
-            {show ? <EyeIcon size={17} /> : <EyeOffIcon size={17} />}
+            {show ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
           </button>
         </Tip>
         {show && !(ends.start && ends.end) && (

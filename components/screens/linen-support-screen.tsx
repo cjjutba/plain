@@ -422,6 +422,8 @@ export function LinenSupportScreen({
     defaultOpenId && (defaultDraft || defaultOpen === "note") ? { [defaultOpenId]: { ...EMPTY_DRAFT, kind: defaultOpen === "note" ? "note" : "reply", text: defaultDraft ?? "" } } : {}
   )
   const [asked, setAsked] = React.useState<Record<string, Question[]>>({})
+  /* New conversations that did not start. Each waits to fill the form again. */
+  const [unstarted, setUnstarted] = React.useState<SupportConversation[]>(NONE)
   const [leaving, setLeaving] = React.useState<{ conversation: SupportConversation; index: number }[]>(NONE)
   const [notice, setNotice] = React.useState<Notice | null>(null)
   const [said, setSaid] = React.useState("")
@@ -598,12 +600,21 @@ export function LinenSupportScreen({
         void put([{ id: list.currentId(one.id), values: undone, drop: event?.id }])
       })
     } else setSaid(what)
+    let ran = false
     const failed = await list.change({
       ids: [one.id],
       apply: (items, idNow) => withPart([one.id], values, event)(withPart([one.id], {}, part)(items, idNow), idNow),
-      save: (idNow) => onSend(idNow(one.id), { part, values, macro: draft.macro }),
+      save: (idNow) => {
+        ran = true
+        return onSend(idNow(one.id), { part, values, macro: draft.macro })
+      },
       fallback: "The server did not answer.",
     })
+    /* The conversation was never started, so this did not go out either. It waits with the first message. */
+    if (!ran) {
+      setSaid("")
+      return restore(one.id, draft)
+    }
     if (!failed) return
     setSaid("")
     restore(one.id, draft)
@@ -623,8 +634,15 @@ export function LinenSupportScreen({
     setOpenId(conversation.id)
     setAuto(false)
     const failed = await list.change({ ids: [conversation.id], creates: true, apply: addItem(conversation), save: () => onCreate?.(conversation), fallback: "The server did not answer." })
-    if (failed) say(`The conversation was not started. ${failed.error}`, { bad: true })
+    if (failed) notStarted(conversation, failed.error)
   }
+  /** The form comes back if you are still there. It does not pull you away from anything else. */
+  const notStarted = useLatest((conversation: SupportConversation, why: string) => {
+    setUnstarted((old) => [...old, conversation])
+    const there = page === "inbox" && openId === conversation.id
+    if (there) goPage("new")
+    say(`The conversation was not started. ${why}${there ? "" : " Your words are kept for a new conversation."}`, { bad: true })
+  })
   async function deleteNote(id: string, partId: string) {
     const deletedAt = new Date(now).toISOString()
     const failed = await list.change({
@@ -1051,7 +1069,18 @@ export function LinenSupportScreen({
               {page !== "dashboard" && !over && (
                 <div className={cn(panel, "min-w-0 flex-1 bg-surface", (!open || auto) && page !== "new" && "max-md:hidden")}>
                   {page === "new" ? (
-                    <NewConversation me={mine} customers={customerList.items} now={now} onCancel={() => goPage("inbox")} onStart={(conversation) => void start(conversation)} />
+                    <NewConversation
+                      me={mine}
+                      customers={customerList.items}
+                      now={now}
+                      kept={unstarted[0]}
+                      drafts={drafts}
+                      onDone={(kept, conversation) => {
+                        setUnstarted((old) => old.filter((one) => one !== kept))
+                        if (conversation) void start(conversation)
+                        else goPage("inbox")
+                      }}
+                    />
                   ) : loading ? (
                     <WaitingConversation />
                   ) : (
@@ -3116,13 +3145,29 @@ function EmojiGrid({ onPick }: { onPick: (sign: string) => void }) {
 
 /* Starting a conversation. */
 
-function NewConversation({ me, customers, now, onCancel, onStart }: { me: string; customers: SupportCustomer[]; now: number; onCancel: () => void; onStart: (conversation: SupportConversation) => void }) {
-  const [to, setTo] = React.useState<SupportCustomer | null>(null)
+type NewConversationProps = {
+  me: string
+  customers: SupportCustomer[]
+  now: number
+  /** One that did not start. The form opens with what it had. */
+  kept?: SupportConversation
+  drafts: Record<string, Draft>
+  /** Left or started. It gets the kept one the form opened with. */
+  onDone: (kept?: SupportConversation, conversation?: SupportConversation) => void
+}
+
+function NewConversation({ me, customers, now, kept, drafts, onDone }: NewConversationProps) {
+  const [was] = React.useState(kept)
+  const [to, setTo] = React.useState<SupportCustomer | null>(() => customers.find((one) => one.id === was?.customer) ?? null)
   const [words, setWords] = React.useState("")
   const [at, setAt] = React.useState(0)
-  const [channel, setChannel] = React.useState<SupportChannel>("chat")
-  const [subject, setSubject] = React.useState("")
-  const [text, setText] = React.useState("")
+  const [channel, setChannel] = React.useState<SupportChannel>(was?.channel ?? "chat")
+  const [subject, setSubject] = React.useState(was?.subject ?? "")
+  const [typed, setText] = React.useState<string>()
+  /* An answer written while it was starting goes under the first message. A note does not: this goes to the customer. */
+  const later = was && drafts[was.id]?.kind === "reply" ? drafts[was.id].text : ""
+  const text = typed ?? [was?.parts[0]?.text, later].filter(Boolean).join("\n\n")
+  const leave = () => onDone(was)
   const id = React.useId()
   const body = React.useRef<HTMLTextAreaElement>(null)
   const search = words.trim().toLowerCase()
@@ -3137,7 +3182,7 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
   function start() {
     if (!to || !can) return
     const words = text.trim()
-    onStart({
+    onDone(was, {
       id: newId("conversation"),
       number: "New",
       customer: to.id,
@@ -3156,7 +3201,7 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
     <section aria-label="New conversation" className="flex h-full flex-col">
       <header className="flex h-16 shrink-0 items-center gap-1 border-b border-line-soft ps-6 pe-5 max-md:h-14 max-md:px-2">
         <h2 className="min-w-0 flex-1 truncate text-[20px] leading-7 font-semibold tracking-[-0.022em] max-md:ps-2 max-md:text-[17px]">New conversation</h2>
-        <IconButton label="Leave it" icon={XIcon} onClick={onCancel} />
+        <IconButton label="Leave it" icon={XIcon} onClick={leave} />
       </header>
       <div className={cn(line, "relative")}>
         <label htmlFor={`${id}-to`} className="w-16 text-ink-2">
@@ -3230,13 +3275,14 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
       )}
       <textarea
         ref={body}
+        autoFocus={!!was}
         aria-label="Message"
         placeholder="What do you want to say?"
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           if ((event.metaKey || event.ctrlKey) && event.key === "Enter") start()
-          else if (event.key === "Escape") onCancel()
+          else if (event.key === "Escape") leave()
         }}
         className="min-h-0 flex-1 resize-none bg-transparent px-6 py-4 outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-3 max-md:px-4 max-md:text-[16px] max-md:leading-6"
       />
@@ -3244,7 +3290,7 @@ function NewConversation({ me, customers, now, onCancel, onStart }: { me: string
         <button type="button" disabled={!can} onClick={start} className={darkButton}>
           Start it
         </button>
-        <button type="button" onClick={onCancel} className={softButton}>
+        <button type="button" onClick={leave} className={softButton}>
           Leave it
         </button>
       </footer>
