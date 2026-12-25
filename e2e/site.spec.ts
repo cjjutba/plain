@@ -569,20 +569,20 @@ test("the screens at the top stay still for less motion, and the keyboard and th
 test("the home page shows a product, parts that follow the tokens and the line to install, by keyboard", async ({ page }) => {
   await open(page, "/");
 
-  /* The product that is picked shows its page, and the link under it opens the product. */
-  const products = page.locator("#products");
-  const link = products.getByRole("link");
-  await expect(link).toHaveCount(1);
-  await products.getByRole("tab", { name: "Clinic notes" }).click();
-  await expect(link).toHaveAttribute("href", "/products/clinic-notes-app");
-  await expect.poll(() => link.locator("img:visible").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  /* So do the arrow keys, and Tab goes on to the link. */
-  await products.getByRole("tab", { name: "Clinic notes" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(products.getByRole("tab", { name: "Payments" })).toHaveAttribute("aria-selected", "true");
-  await expect(link).toHaveAttribute("href", "/products/payments-app");
-  await page.keyboard.press("Tab");
-  await expect(link).toBeFocused();
+  /* Every finished app is one link, with a picture that fills its tile. */
+  const apps = page.locator("#products").getByRole("link");
+  await expect(page.locator("#products").getByRole("link", { name: "Clinic notes" })).toHaveAttribute("href", "/products/clinic-notes-app");
+  for (const app of await apps.all()) {
+    await app.scrollIntoViewIfNeeded();
+    const img = app.locator("img:visible");
+    await expect.poll(() => img.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0)).toBe(true);
+    const short = await app.evaluate((link) => {
+      const tile = link.firstElementChild!.getBoundingClientRect();
+      const picture = [...link.querySelectorAll("img")].find((one) => one.offsetWidth)!.getBoundingClientRect();
+      return Math.max(tile.bottom - picture.bottom, tile.right - picture.right, picture.left - tile.left, picture.top - tile.top);
+    });
+    expect(short, await app.innerText()).toBeLessThanOrEqual(1);
+  }
 
   await expect(page.locator("#screens").getByRole("link", { name: /^Booking/ })).toHaveAttribute("href", "/screens/booking");
 
