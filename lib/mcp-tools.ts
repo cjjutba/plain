@@ -44,10 +44,10 @@ export const TOOLS = [
     name: "get_component",
     title: "Get a component",
     description:
-      "Get everything needed to use one Plain component: what it is for, the install command, the packages and Plain parts it brings, a usage example, its props, when to use it and the full source file. Call this before writing code with a Plain component.",
+      "Get everything needed to use one Plain component: what it is for, the install command, the packages and Plain parts it brings, a usage example, its props, when to use it and the source file. A source over 40 KB is left out, and the answer says how to get it. Call this before writing code with a Plain component.",
     args: [
       ["name", "string", "The registry name, for example button or date-picker."],
-      ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],
+      ["include_source", "boolean", "Optional. true always brings the source, false never does. Without it, a source over 40 KB is left out."],
     ],
   },
   {
@@ -62,10 +62,10 @@ export const TOOLS = [
     name: "get_screen",
     title: "Get a screen",
     description:
-      "Get everything needed to use one Plain screen: the install command, the components it brings, a usage example, its props, what is left to you and the full source file. Take the name from list_screens.",
+      "Get everything needed to use one Plain screen: the install command, the components it brings, a usage example, its props and what is left to you. The source file comes along when it is short. Most are long, so install the screen and open the file in the project, or set include_source to true. Take the name from list_screens.",
     args: [
       ["name", "string", "The registry name, for example pill-auth-screen or meadow-home-screen."],
-      ["include_source", "boolean", "Optional. Set false to leave the source file out. Default true."],
+      ["include_source", "boolean", "Optional. true always brings the source, false never does. Without it, a source over 40 KB is left out."],
     ],
   },
   {

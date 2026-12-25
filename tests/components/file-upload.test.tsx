@@ -111,7 +111,18 @@ describe("FileUpload", () => {
 
   it("writes sizes in a unit people use", () => {
     const sized = (name: string, size: number) => Object.defineProperty(new File([], name), "size", { value: size });
-    render(<FileUpload multiple defaultValue={[sized("a", 1024 * 1024 - 1), sized("b", 5 * 1024 ** 3)]} />);
-    expect(listed()).toEqual(["a1 MB", "b5 GB"]);
+    render(<FileUpload multiple defaultValue={[sized("a", 1024 * 1024 - 1), sized("b", 5 * 1024 ** 3), sized("c", 1536 * 1024), sized("d", 1500), sized("e", 1.26 * 1024 ** 2)]} />);
+    expect(listed()).toEqual(["a1 MB", "b5 GB", "c1.5 MB", "d1 KB", "e1.3 MB"]);
+  });
+
+  it("does not make a number formatter for each file", () => {
+    const made = vi.spyOn(Intl, "NumberFormat");
+    try {
+      render(<FileUpload multiple defaultValue={Array.from({ length: 50 }, (_, n) => new File(["x"], `${n}.png`))} />);
+      expect(listed()).toHaveLength(50);
+      expect(made).not.toHaveBeenCalled();
+    } finally {
+      made.mockRestore();
+    }
   });
 });

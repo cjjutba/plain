@@ -59,6 +59,19 @@
   }
 }
 
+/* The bar at the top leaves on the way down (components/site/bar-away.ts). */
+[data-site-bar] {
+  transition: translate var(--motion-slow) var(--motion-out);
+}
+[data-bar-away] [data-site-bar] {
+  translate: 0 -100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-site-bar] {
+    transition: none;
+  }
+}
+
 /*
  * The search grows out of the button that opened it and goes back into it, with the
  * same movement as the menus. search-dialog.tsx writes down where that button is.

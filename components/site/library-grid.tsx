@@ -1,34 +1,41 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { blockCards, latestCards, savedCards, type LibraryCard } from "@/lib/latest";
+import { savedCards, type LibraryCard } from "@/lib/latest";
 import type { Pictures } from "@/lib/pro";
+import { useCards } from "@/lib/use-cards";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
 import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
+import { FilterRow } from "./filter-row";
 import { PICTURES, PICTURE_SIZES } from "./frame";
+import { MoreOnScroll } from "./more-on-scroll";
 import { PagePicture } from "./page-picture";
 import { ProBadge } from "./pro-badge";
 import { PartPicture } from "./pro-picture";
 import { Thumb } from "./thumb";
 
 type Tab = "latest" | "product" | "screen" | "block" | "saved";
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: Tab; label: string; className?: string }[] = [
   { id: "latest", label: "Latest" },
   { id: "product", label: "Products" },
   { id: "screen", label: "Screens" },
   { id: "block", label: "Blocks" },
-  { id: "saved", label: "Saved" },
+  { id: "saved", label: "Saved", className: "visitor:hidden" },
 ];
-const PRICES = ["all", "free", "pro"] as const;
-type Price = (typeof PRICES)[number];
+const PRICES = [
+  { id: "all", label: "All" },
+  { id: "free", label: "Free" },
+  { id: "pro", label: "Pro" },
+] as const;
+type Price = (typeof PRICES)[number]["id"];
 
 /** How many more come at a time. */
 const STEP = 12;
@@ -50,15 +57,16 @@ function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: L
 /** What moves in the box of a picture until the picture is there. */
 const loading = <Skeleton className="absolute inset-0 rounded-[14px] bg-hover sm:rounded-card" />;
 
-/** Cards that are on their way, as large as the ones that come. */
-const placeholders = Array.from({ length: STEP }, (_, n) => (
-  <li key={n} aria-hidden="true">
-    <div className={cn(WIDE, "relative rounded-[14px] bg-fill max-sm:aspect-[1/2] sm:rounded-card")}>{loading}</div>
+/** Cards that are on their way, as large as the ones that come. A block is wide on a phone too. */
+const placeholders = (blocks: boolean) => Array.from({ length: STEP }, (_, n) => (
+  <li key={n} aria-hidden="true" className={cn(blocks && "max-sm:col-span-2")}>
+    <div className={cn(WIDE, "relative rounded-[14px] bg-fill sm:rounded-card", !blocks && "max-sm:aspect-[1/2]")}>{loading}</div>
     <Skeleton className="mt-3 h-[21px] w-1/2" />
   </li>
 ));
 
-function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean }) {
+/* Kept as it is while more come after it, or a long list would draw every card again. */
+const Card = memo(function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** It came after the page did, so its picture is still on its way. */ late?: boolean }) {
   const [waits, setWaits] = useState(late && !!(card.pictures ?? card.thumb));
   return (
     /* What has no picture at phone size takes the whole row on a phone. */
@@ -76,7 +84,7 @@ function Card({ card, eager, late }: { card: LibraryCard; eager?: boolean; /** I
       </p>
     </li>
   );
-}
+});
 
 /** What someone saved, once the account answered. Null when it did not. */
 function useSaved(on: boolean) {
@@ -95,137 +103,69 @@ function useSaved(on: boolean) {
   return account && savedNow(account.saved, chosen);
 }
 
-/** How far below the window the end of the list may be when the next cards are added. */
-const AHEAD = 1200;
+/* What someone looks at. It is kept outside the page, so that going back to it finds the same place. */
+let kept: { tab: Tab; price: Price; count?: number } = { tab: "latest", price: "all" };
 
 /**
- * Calls `more` before someone who scrolls reaches the end of the list. Whoever goes past the
- * list with the keyboard gets there: after Tab or End nothing is added until they scroll
- * again, and the button is there for more. `turn` changes when the end of the list has moved.
+ * The pictures of the library home. The page carries the first ones, and the rest come in small
+ * files when someone scrolls (lib/cards.ts). A visitor sees one row of it at the top of the home page.
  */
-function useMoreAhead(more: () => void, turn: unknown) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scrolls, setScrolls] = useState(false);
+export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How many Latest has. */ total: number }) {
+  const [view, show] = useState(kept);
+  const { tab: picked, price, count = first.length } = view;
   useEffect(() => {
-    let past = false;
-    const key = ({ key, metaKey }: KeyboardEvent) => {
-      past = key === "Tab" || key === "End" || (metaKey && key === "ArrowDown");
-      if (past) setScrolls(false);
-    };
-    const hand = () => {
-      past = false;
-    };
-    const scroll = () => !past && setScrolls(true);
-    const hands = ["wheel", "touchmove", "pointerdown"];
-    window.addEventListener("keydown", key);
-    window.addEventListener("scroll", scroll, { passive: true });
-    for (const name of hands) window.addEventListener(name, hand, { passive: true });
-    return () => {
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("scroll", scroll);
-      for (const name of hands) window.removeEventListener(name, hand);
-    };
-  }, []);
-  useEffect(() => {
-    if (!scrolls || !ref.current) return;
-    /* A new one for each turn, because it speaks only when something changes. */
-    const watch = new IntersectionObserver(([entry]) => entry.isIntersecting && more(), { rootMargin: `0px 0px ${AHEAD}px` });
-    watch.observe(ref.current);
-    return () => watch.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `more` is new each time, and only `turn` says that the end moved
-  }, [scrolls, turn]);
-  return ref;
-}
-
-/**
- * The pictures of the library home. The page carries the first ones, and the rest come from
- * /api/library when someone scrolls. A visitor sees one row of it at the top of the home page.
- */
-export function LibraryGrid({ first }: { first: LibraryCard[] }) {
-  const [picked, setPicked] = useState<Tab>("latest");
-  const [price, setPrice] = useState<Price>("all");
-  const [count, setCount] = useState(first.length);
-  const { entries, failed, want } = useLibrary();
+    kept = view;
+  }, [view]);
   const member = useWho() !== "visitor";
   /* What someone saved goes away with them. */
   const tab = picked === "saved" && !member ? "latest" : picked;
+  const list = useCards(`${tab === "saved" ? "latest" : tab}-${price}`);
+  /* Anything can be saved, so that needs the list of everything. */
+  const library = useLibrary();
   const saved = useSaved(tab === "saved");
+  const mine = useMemo(() => (library.entries && saved ? savedCards(library.entries, saved).filter((card) => price === "all" || card.pro === (price === "pro")) : undefined), [library.entries, saved, price]);
 
-  /* The first cards are here before the list is, and they stay while it loads. */
-  const early = tab === "latest" && price === "all" && !entries;
-  const cards = useMemo(() => {
-    if (early) return first;
-    if (!entries || (tab === "saved" && !saved)) return;
-    const from = tab === "saved" ? savedCards(entries, saved!) : tab === "block" ? blockCards(entries) : latestCards(entries).filter((card) => tab === "latest" || card.kind === tab);
-    return from.filter((card) => price === "all" || card.pro === (price === "pro"));
-  }, [early, first, entries, tab, saved, price]);
+  /* The first cards are here before a file is, and they stay while it loads. */
+  const home = tab === "latest" && price === "all";
+  const came = tab === "saved" ? mine : list.files > 0 ? list.cards : home ? first : undefined;
+  const all = tab === "saved" ? (mine?.length ?? 0) : list.files > 0 ? list.total : total;
+  const cards = came?.slice(0, count);
+  const lost = tab === "saved" ? library.failed || saved === null : list.failed;
 
   function pick(next: { tab?: Tab; price?: Price }) {
-    want();
-    setCount(first.length);
-    if (next.tab) setPicked(next.tab);
-    if (next.price) setPrice(next.price);
+    const to = { tab, price, ...next };
+    if (to.tab !== tab || to.price !== price) show(to);
   }
-  const lost = failed || (tab === "saved" && saved === null);
-  /* Someone asked for more than the page came with. */
-  const waiting = early && count > first.length;
-  const more = () => {
-    want();
-    if (!waiting) setCount((now) => now + STEP);
-  };
-  /* After a failure it waits for the button. */
-  const end = useMoreAhead(() => !failed && more(), `${tab} ${price} ${count} ${waiting} ${failed} ${cards?.length}`);
+  /* A list that was just opened has nothing yet. */
+  const { want } = tab === "saved" ? library : list;
+  const empty = !came && !lost;
+  useEffect(() => {
+    if (empty) want();
+  }, [empty, want]);
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div role="group" aria-label="Show" className="-mx-1 flex max-w-full gap-5 overflow-x-auto px-1 [scrollbar-width:none]">
-          {TABS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === tab}
-              onPointerEnter={want}
-              onClick={() => pick({ tab: id })}
-              className={cn("shrink-0 border-b-[1.5px] border-transparent py-1.5 text-[15px] font-medium text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:border-ink aria-pressed:text-ink", id === "saved" && "visitor:hidden")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Price" className="flex gap-0.5">
-          {PRICES.map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={one === price}
-              onPointerEnter={want}
-              onClick={() => pick({ price: one })}
-              className="h-8 rounded-pill px-3 text-[14px] text-ink-2 capitalize transition-colors hover:text-ink focus-ring aria-pressed:bg-fill aria-pressed:text-ink"
-            >
-              {one}
-            </button>
-          ))}
-        </div>
-      </div>
+      <FilterRow
+        show={{ label: "Show", choices: TABS, picked: tab, onPick: (id) => pick({ tab: id }) }}
+        also={{ label: "Price", choices: PRICES, picked: price, onPick: (id) => pick({ price: id }) }}
+      />
 
       {cards && cards.length > 0 ? (
         <ul role="list" className={GRID}>
-          {cards.slice(0, count).map((card, n) => (
-            <Card key={card.href} card={card} eager={tab === "latest" && n < 3} late={!early || n >= first.length} />
+          {cards.map((card, n) => (
+            <Card key={card.href} card={card} eager={home && n < 3} late={!home || n >= first.length} />
           ))}
-          {waiting && !failed && placeholders}
         </ul>
-      ) : !cards && !lost ? (
+      ) : empty ? (
         <ul role="list" className={GRID}>
-          {placeholders}
+          {placeholders(tab === "block")}
         </ul>
       ) : (
         <div className="mt-6 grid min-h-72 place-items-center rounded-card text-center text-[15px] text-ink-2" role="status">
           {lost ? (
             <div>
               <p>The library did not load.</p>
-              <Button variant="secondary" className="mt-4" onClick={() => (failed ? want() : window.location.reload())}>
+              <Button variant="secondary" className="mt-4" onClick={() => (saved === null && tab === "saved" ? window.location.reload() : want())}>
                 Try again
               </Button>
             </div>
@@ -237,18 +177,23 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
         </div>
       )}
 
-      {cards && (early || cards.length > count) && (
-        /* The browser may not hold it in place, or the cards that come above it would never be seen. */
-        <div ref={end} className="mt-12 grid justify-items-center gap-4 [overflow-anchor:none] visitor:hidden">
-          <Button size="lg" variant="secondary" onPointerEnter={want} onClick={more}>
-            {waiting && failed ? "Try again" : "Show more"}
-          </Button>
-          <p role="status" className="text-[15px] text-ink-2 empty:hidden">
-            {waiting && failed && "The library did not load."}
-          </p>
-        </div>
+      {cards && cards.length > 0 && all > first.length && (
+        <MoreOnScroll
+          key={`${tab} ${price}`}
+          shown={cards.length}
+          total={all}
+          /* A whole step, or the rest of the list. */
+          ready={came!.length >= Math.min(cards.length + STEP, all)}
+          failed={lost}
+          onWant={want}
+          onMore={() => show({ tab, price, count: cards.length + STEP })}
+          grid={GRID}
+          /* As many as the widest row has. */
+          skeletons={placeholders(tab === "block").slice(0, 4)}
+          className="visitor:hidden"
+        />
       )}
-      {!lost && (waiting || !cards) && (
+      {empty && (
         <p role="status" className="sr-only">
           Loading the library
         </p>

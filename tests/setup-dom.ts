@@ -31,6 +31,7 @@ window.matchMedia ??= ((query: string) => ({
 const proto = Element.prototype as unknown as Record<string, unknown>;
 proto.scrollIntoView ??= () => {};
 proto.scrollTo ??= () => {};
+proto.scrollBy ??= () => {};
 proto.hasPointerCapture ??= () => false;
 proto.setPointerCapture ??= () => {};
 proto.releasePointerCapture ??= () => {};

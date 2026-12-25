@@ -13,7 +13,7 @@ import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
-import { SHOWCASE, moreLike } from "@/lib/showcase";
+import { KINDS, SHOWCASE, moreLike } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
 const catalogue = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
@@ -165,6 +165,14 @@ test("only the products count as products, a set of screens does not", () => {
   const titles = (kind: string) => library().filter((entry) => entry.kind === kind).map((entry) => entry.title);
   expect(titles("product")).toEqual(PRO_PRODUCTS.map((p) => p.title));
   expect(titles("set")).toEqual([...SCREEN_CATEGORIES, ...PRO_SETS].map((s) => s.label));
+});
+
+test("every product is of a kind on the products page and has its date, and no kind has only one", () => {
+  for (const { slug } of PRO_PRODUCTS) {
+    expect(SHOWCASE[slug].kinds.length, slug).toBeGreaterThan(0);
+    expect(Date.parse(SHOWCASE[slug].added), slug).not.toBeNaN();
+  }
+  for (const { id } of KINDS) expect(PRO_PRODUCTS.filter(({ slug }) => SHOWCASE[slug].kinds.includes(id)).length, id).toBeGreaterThan(1);
 });
 
 test("every product has its line and its pictures on the products page", () => {

@@ -391,7 +391,7 @@ function Live({ index, pro, icons, aliases, menu = false }: Props) {
 function Rail({ children }: { children?: React.ReactNode }) {
   return (
     /* On a window wider than the site its colour goes on to the side. */
-    <div className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-(--canvas) lg:block">
+    <div data-rail className="sticky top-[calc(4rem+1px)] hidden h-[calc(100dvh-4rem-1px)] w-[264px] shrink-0 before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-(--canvas) lg:block">
       <Sidebar role="none" className="[--nav:28px] [--side:var(--canvas)] in-data-[density=compact]:[--nav:26px]">
         {children}
       </Sidebar>

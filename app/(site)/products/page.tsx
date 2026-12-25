@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 import { GUTTER } from "@/components/site/frame";
-import { ProBadge } from "@/components/site/pro-badge";
-import { Showcase } from "@/components/site/showcase";
-import { PRODUCT_CARDS } from "@/lib/showcase";
+import { PageTop } from "@/components/site/page-top";
+import { ProductList } from "@/components/site/product-list";
+import { UnlockPro } from "@/components/site/unlock-pro";
+import { KINDS, PRODUCT_CARDS } from "@/lib/showcase";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -11,17 +12,16 @@ export const metadata: Metadata = {
   description: "Whole apps as React code: sign up, onboarding, the app itself, billing and settings, each in a look of its own.",
 };
 
+const SCREENS = PRODUCT_CARDS.reduce((sum, { screens }) => sum + screens, 0);
+
 export default function ProductsPage() {
   return (
-    <section className="pt-14 pb-20 sm:pt-24 sm:pb-32">
-      <div className="px-5 text-center">
-        <h1 className="text-[min(9.2vw,44px)] leading-[1.08] font-medium tracking-[-0.035em]">
-          Products <ProBadge className="relative -top-1 ms-1.5 align-middle" />
-        </h1>
-        <p className="mt-3 text-[16px] text-balance text-ink-2 sm:text-[17px]">Whole apps, ready to make your own.</p>
-      </div>
-      <div className={cn(GUTTER, "mt-12 sm:mt-18")}>
-        <Showcase products={PRODUCT_CARDS} eager />
+    <section className="pt-12 pb-20 sm:pt-18 sm:pb-32">
+      <PageTop title="Complete apps, ready to make yours" text={`Explore ${PRODUCT_CARDS.length} apps and ${SCREENS} screens, then get the code with Pro.`}>
+        <UnlockPro />
+      </PageTop>
+      <div className={cn(GUTTER, "mt-10 sm:mt-14")}>
+        <ProductList products={PRODUCT_CARDS} kinds={KINDS} />
       </div>
     </section>
   );

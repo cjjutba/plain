@@ -105,11 +105,16 @@ when a task leaves you a choice.
   grows into. A new kind of thing is a line in `library-pages.tsx`, a drawing in
   `library-art.tsx` and its number in `lib/nav-counts.ts`. Those three run on the server,
   so they add no JavaScript. `phone-menu.tsx` shows the same.
+- `components/site/bar-away.ts`: hides the bar on the way down a page and brings it back on the way up.
+  Where a sidebar is on screen it stays.
 - `components/site/page-picture.tsx`: the picture of a whole page, from edge to edge, on
   the products page and for the flows and screens of a product. `PartPicture` in
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
   one place that decides between a picture and the real app with "Try it".
+- `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
+  things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices.
+  `product-list.tsx` puts them to work on the products page. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
@@ -133,7 +138,9 @@ when a task leaves you a choice.
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
-  of "Latest" and what the other tabs show. Add a line there with a new set of screens.
+  of "Latest" and what the other tabs show. Add a line there with a new set of screens. The page carries the first
+  cards, and `lib/cards.ts` cuts the rest into small files that `lib/use-cards.ts` asks for.
+- `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
   (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
@@ -306,7 +313,7 @@ when a task leaves you a choice.
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats: each row
   of the sidebar and the search, each card and each name in a list, also when the whole list is Pro. Only the
-  names at the top of the signed in home have it once, beside the title of their column. What is free has no badge and no
+  names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.

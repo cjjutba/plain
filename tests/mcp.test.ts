@@ -15,6 +15,7 @@ import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, PROTOCOL_VERSION_ME
 import { describe, expect, test } from "vitest";
 
 import { GET, OPTIONS, POST } from "@/app/mcp/route.server";
+import { SOURCE_LIMIT } from "@/lib/agent";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
@@ -366,8 +367,37 @@ describe("screens", () => {
     expect((list.structuredContent!.screens as Json[]).map((s) => s.name)).toEqual(SCREENS.map((s) => s.name));
 
     const source = readFileSync(join(process.cwd(), "components/screens/meadow-home-screen.tsx"), "utf8");
-    expect(textOf(await ok("get_screen", { name: "meadow-home-screen" }))).toContain(source.trim());
+    expect(textOf(await ok("get_screen", { name: "meadow-home-screen", include_source: true }))).toContain(source.trim());
     expect(await failed("get_screen", { name: "nope" })).toContain('No screen named "nope"');
+  });
+
+  /* An agent reads and pays for the whole answer, and some cut a long one. */
+  test("a source comes along when it is short, and the answer says how to get a long one", async () => {
+    const parts = [...SCREENS.map(({ name }) => ["get_screen", "screens", name]), ...COMPONENTS.map(({ name }) => ["get_component", "components", name])];
+    const seen = { short: 0, long: 0 };
+    for (const [tool, folder, name] of parts) {
+      const page = textOf(await ok(tool, { name }));
+      const whole = textOf(await ok(tool, { name, include_source: true }));
+      const without = textOf(await ok(tool, { name, include_source: false }));
+      const size = whole.length - without.length;
+      expect(whole, name).toContain("## Source");
+      expect(without, name).not.toContain("## Source");
+      if (size < SOURCE_LIMIT) {
+        seen.short++;
+        expect(page, name).toBe(whole);
+      } else {
+        seen.long++;
+        expect(page.length - without.length, name).toBeLessThan(1000);
+        for (const way of [`@plain/${name}`, "`include_source: true`", `${SITE_URL}/${folder}/${name}.md`]) expect(page, name).toContain(way);
+      }
+    }
+    expect(seen.short).toBeGreaterThan(0);
+    expect(seen.long).toBeGreaterThan(0);
+  });
+
+  test("the tools name the size a source is left out at", () => {
+    for (const tool of TOOLS.filter((t) => t.name === "get_screen" || t.name === "get_component"))
+      expect(JSON.stringify(tool.args)).toContain(`over ${SOURCE_LIMIT / 1000} KB`);
   });
 });
 

@@ -5020,16 +5020,18 @@ function Contents({ editor }: { editor: Editor }) {
   React.useEffect(() => {
     const pane = nav.current?.closest<HTMLElement>("[data-pane]")
     if (!pane) return
+    const ids = new Set(heads.slice(1).map((head) => head.id))
     let frame = 0
     const look = () => {
       frame = 0
       const top = pane.getBoundingClientRect().top + 90
       const end = pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 4 && pane.scrollTop > 0
       let last = TITLE
-      for (const head of heads.slice(1)) {
-        const leaf = leafElement(pane, head.id)
-        if (leaf && (end || leaf.getBoundingClientRect().top < top)) last = head.id
-      }
+      /* The page is read once, not once for every heading. */
+      pane.querySelectorAll<HTMLElement>("[data-leaf]").forEach((leaf) => {
+        const id = leaf.dataset.leaf!
+        if (ids.has(id) && (end || leaf.getBoundingClientRect().top < top)) last = id
+      })
       setHere(last)
     }
     const soon = () => (frame ||= requestAnimationFrame(look))

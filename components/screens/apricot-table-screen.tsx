@@ -5761,9 +5761,18 @@ const sameValue = (a: TableValue | undefined, b: TableValue | undefined) => (isE
 const isNumeric = (type: TableFieldType) => type === "number" || type === "currency" || type === "percent" || type === "rating"
 const optionOf = (field: TableField, id: string) => field.options?.find((o) => o.id === id)
 
+/** One format for each number of decimals. Making one is slow, and a search reads every number in the table. */
+const FORMATS = new Map<string, Intl.NumberFormat>()
+function formatOf(least: number, most: number, useGrouping: boolean) {
+  const key = `${least} ${most} ${useGrouping}`
+  let format = FORMATS.get(key)
+  if (!format) FORMATS.set(key, (format = new Intl.NumberFormat("en-US", { minimumFractionDigits: least, maximumFractionDigits: most, useGrouping })))
+  return format
+}
+
 function showNumber(value: number, field: TableField) {
   const digits = field.decimals ?? (field.type === "currency" ? 2 : 0)
-  const text = Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, field.decimals === undefined && field.type !== "currency" ? 4 : digits), useGrouping: field.type === "currency" })
+  const text = formatOf(digits, field.decimals === undefined && field.type !== "currency" ? 4 : digits, field.type === "currency").format(Math.abs(value))
   const sign = value < 0 ? "-" : ""
   return field.type === "currency" ? `${sign}${field.symbol ?? "$"}${text}` : field.type === "percent" ? `${sign}${text}%` : `${sign}${text}`
 }

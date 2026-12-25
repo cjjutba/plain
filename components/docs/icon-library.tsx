@@ -29,6 +29,32 @@ function Drawing({ name, ...props }: IconProps & { name: IconName }) {
   return drawing ? <Icon {...drawing} {...props} /> : null;
 }
 
+/* Far enough ahead that a normal scroll never meets an empty card. */
+const AHEAD = "1500px 0px";
+
+/* Every icon of the list, watched by one observer. Glass is up to a hundred elements an icon, so only the ones near the window are drawn. */
+const watched = new WeakMap<Element, (near: boolean) => void>();
+let watcher: IntersectionObserver | undefined;
+
+function watch(place: Element, tell: (near: boolean) => void) {
+  watcher ??= new IntersectionObserver((entries) => entries.forEach((entry) => watched.get(entry.target)?.(entry.isIntersecting)), { rootMargin: AHEAD });
+  watched.set(place, tell);
+  watcher.observe(place);
+  return () => watcher?.unobserve(place);
+}
+
+/** The drawing on a card, there while the card is near the window, or `always`. The card has a height of its own, so nothing moves. */
+function NearDrawing({ always, ...props }: React.ComponentProps<typeof Drawing> & { always: boolean }) {
+  const place = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => watch(place.current!, setNear), []);
+  return (
+    <span ref={place} className="grid flex-1 place-items-center self-stretch">
+      {(near || always) && <Drawing {...props} />}
+    </span>
+  );
+}
+
 /* What was asked for, by category. It outlives the page, so coming back asks for nothing again. */
 const asking = new Map<string, Promise<Drawings>>();
 
@@ -68,8 +94,8 @@ function useDrawings(first: Drawings) {
   return [drawings, need] as const;
 }
 
-/* Far enough ahead that a normal scroll never meets an empty card. */
-const AHEAD = "1500px 0px";
+/* The icons at the top that are always drawn: they come with the page from the server, stand there with every letter of a search, and wait for the Home key. More than a tall window shows. */
+const FIRST = 120;
 
 /** The address of an icon, opened in the style that was picked. */
 const pageOf = (icon: IconItem, style: IconVariant) => `/icons/${icon.name}${style === ICON_STYLE ? "" : `?style=${style}`}`;
@@ -120,6 +146,19 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
     const icon = icons.find((i) => i.name === window.location.hash.slice(1));
     if (icon) router.replace(`/icons/${icon.name}`);
   }, [icons, router]);
+
+  /* Paper shows the whole list. */
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
 
   const asked = query.trim();
   const found = asked ? rankIcons(icons, asked) : icons;
@@ -191,22 +230,20 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
             </EmptyStateActions>
           </EmptyState>
         ) : (
-          groups.map((group) => (
+          groups.map((group, at) => (
             <section key={group.id} data-icon-category={asked ? undefined : group.id} aria-labelledby={`icons-${group.id}`} className="mt-10">
               <h2 id={`icons-${group.id}`} className="scroll-mt-6 text-[19px] font-semibold tracking-[-0.015em]">
                 {group.label}
               </h2>
               <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
-                {group.icons.map((icon) => (
+                {group.icons.map((icon, i) => (
                   <li key={icon.name}>
                     <IconLink
                       href={pageOf(icon, style)}
                       onClick={dropCategory}
                       className="flex h-28 flex-col items-center rounded-xl border border-line bg-surface px-1.5 pb-1.5 text-ink shadow-card focus-ring"
                     >
-                      <span className="grid flex-1 place-items-center">
-                        <Drawing name={icon.name} variant={style} size={Number(size)} play={play} />
-                      </span>
+                      <NearDrawing always={printing || (at === 0 && i < FIRST)} name={icon.name} variant={style} size={Number(size)} play={play} />
                       <span className="line-clamp-2 min-h-8 w-full text-center text-[12.5px] leading-4 text-balance text-ink-2">{icon.title}</span>
                     </IconLink>
                   </li>

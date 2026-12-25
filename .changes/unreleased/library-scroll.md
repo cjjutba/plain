@@ -2,4 +2,4 @@
 type: internal
 ---
 
-The library someone who is signed in opens adds pictures while they scroll, with skeletons until each one is there.
+The library someone who is signed in opens shows clearly at its end that more is loading, and then adds it. It downloads only the part that is looked at, so it stays quick with thousands of items.
