@@ -16,11 +16,12 @@ import { pathToFileURL } from "node:url";
 
 import { build } from "esbuild";
 
+import { drawingsOf } from "../components/docs/icon-outlines";
 import nextConfig from "../next.config";
 import { blockMarkdown, componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
 import { BLOCKS } from "../lib/blocks";
 import { COMPONENTS } from "../lib/catalog";
-import { ICONS } from "../lib/icons";
+import { ICONS, ICON_CATEGORIES } from "../lib/icons";
 import { library } from "../lib/library";
 import { SCREENS } from "../lib/screens";
 import { IS_PREVIEW, SITE_URL } from "../lib/site";
@@ -115,6 +116,7 @@ async function headers(files: string[]) {
       lines(`/${section}/:name.md`, [...type("text/markdown; charset=utf-8"), { key: "Link", value: `<${SITE_URL}/${section}/:name>; rel="canonical"` }]),
     ),
     lines("/api/library", type("application/json")),
+    lines("/api/icons/*", type("application/json")),
     ...[...pictures].map((path) => lines(path, type("image/png"))),
   ].join("\n\n");
 }
@@ -152,6 +154,7 @@ async function main() {
   if (!IS_PREVIEW && process.env.NEXT_PUBLIC_ACCOUNTS !== "1") for (const page of ["account", "privacy", "signin", "welcome"]) for (const file of [page, `${page}.html`, `${page}.txt`]) rmSync(join(OUT, file), { recursive: true, force: true });
   markdown();
   write("api/library", JSON.stringify(library()));
+  for (const { id } of ICON_CATEGORIES) write(`api/icons/${id}`, JSON.stringify(drawingsOf(id)));
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const entries = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
