@@ -8,6 +8,7 @@ import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { XIcon } from "@/components/icons/x"
 import { cn } from "@/lib/utils"
 import { bareInputClasses, fieldWrapClasses } from "@/components/ui/input"
+import { LongList, LongRows, useIsLong, useLongList, useLongRow } from "@/components/ui/long-list"
 import { usePortalContainer } from "@/components/ui/portal-container"
 
 /*
@@ -15,7 +16,21 @@ import { usePortalContainer } from "@/components/ui/portal-container"
  * free text with suggestions, use Autocomplete. Built on Base UI, because
  * Radix has no combobox.
  */
-const Combobox = ComboboxPrimitive.Root
+const Combobox = function Combobox(props: ComboboxPrimitive.Root.Props<unknown, boolean | undefined>) {
+  const long = useLongList(props)
+  return (
+    <LongList value={long.rows}>
+      <ComboboxPrimitive.Root
+        {...props}
+        {...long.props}
+        onInputValueChange={(value, details) => {
+          props.onInputValueChange?.(value, details)
+          long.typed(details)
+        }}
+      />
+    </LongList>
+  )
+} as typeof ComboboxPrimitive.Root
 
 /* The popup list. The same panel and rows as DropdownMenu and Select. */
 const popupClasses =
@@ -111,14 +126,20 @@ function ComboboxContent({
 
 function ComboboxList({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.List>) {
+  const long = useIsLong()
+  const items = ComboboxPrimitive.useFilteredItems<unknown>()
+
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
       className={cn("outline-none data-empty:hidden", className)}
       {...props}
-    />
+    >
+      {long && typeof children === "function" ? <LongRows items={items}>{children}</LongRows> : children}
+    </ComboboxPrimitive.List>
   )
 }
 
@@ -128,7 +149,7 @@ function ComboboxItem({
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.Item>) {
   return (
-    <ComboboxPrimitive.Item data-slot="combobox-item" className={cn(itemClasses, className)} {...props}>
+    <ComboboxPrimitive.Item data-slot="combobox-item" className={cn(itemClasses, className)} {...useLongRow()} {...props}>
       {children}
       <ComboboxPrimitive.ItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
         <CheckIcon play="mount" className="text-ink" />
