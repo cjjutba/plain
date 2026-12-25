@@ -70,14 +70,13 @@ function useLinks(product: string | undefined) {
   return links;
 }
 
-/* The picture is the card: it takes the whole width, with nothing around it. A phone is as tall as the wide page, in the middle. */
+/* The picture takes the whole width of its place. A phone is as tall as the wide page, in the middle. */
 const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
 const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
 /* A button on top of a picture. */
 const OVER = "border border-line bg-raised text-ink shadow-float";
-/** The page of a product shows it from side to side. Beside a sidebar or in a dialog there is less room. */
-const sizesOf = (product?: string) => (product ? "100vw" : "(min-width: 1200px) 1152px, 100vw");
+const SIZES = "(min-width: 1200px) 1152px, 100vw";
 
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
@@ -166,7 +165,7 @@ export function ProStage({
     if (!picture) return;
     const img = new Image();
     if (picture.srcSet) {
-      img.sizes = sizesOf(product);
+      img.sizes = SIZES;
       img.srcset = picture.srcSet;
     }
     img.src = picture.src;
@@ -206,7 +205,7 @@ export function ProStage({
             <>
               {(follows || !phone) && (
                 <div className={cn(PAGE, WIDE, follows && "max-sm:hidden")}>
-                  <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={sizesOf(product)} eager={!follows} />
+                  <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={SIZES} eager={!follows} />
                   {layer("wide")}
                 </div>
               )}

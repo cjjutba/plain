@@ -45,10 +45,10 @@ export function ProductTabs({ home, label, tabs }: { /** The address of the prod
   return (
     <Tabs value={open.id} onValueChange={show} className="gap-4">
       {/* The room around the row is for the focus outline, which a box that scrolls would cut. */}
-      <div ref={row} className="-mx-5 overflow-x-auto px-5 pt-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden">
-        <TabsList variant="line" aria-label={label} className="flex w-max gap-6 border-b-0">
+      <div ref={row} className="-mx-5 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-6 lg:px-6 [&::-webkit-scrollbar]:hidden">
+        <TabsList variant="segmented" aria-label={label} className="flex w-max gap-1 bg-transparent p-0 *:data-[slot=tabs-indicator]:rounded-pill! *:data-[slot=tabs-indicator]:bg-fill! *:data-[slot=tabs-indicator]:shadow-none!">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="h-11 text-[15px]">
+            <TabsTrigger key={tab.id} value={tab.id} className="h-9 rounded-pill px-3.5 text-[14.5px] group-data-[variant=segmented]/tabs-list:aria-selected:bg-fill group-data-[variant=segmented]/tabs-list:aria-selected:shadow-none">
               {tab.label}
               {tab.count !== undefined && <span className="text-[13px] font-normal tabular-nums">{tab.count}</span>}
             </TabsTrigger>

@@ -53,8 +53,8 @@ export function ProductWindow({ home, live, ...stage }: { /** The address of the
         </main>
       ) : (
         <main className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8">
-          {/* As wide as a page that fits in the window with what is under it. */}
-          <div className="mx-auto max-w-[max(560px,calc((100dvh-130px)*1.6))]">
+          {/* As wide as a page that fits in the window with what is under it, and no wider than its picture is sharp. */}
+          <div className="mx-auto max-w-[clamp(560px,calc((100dvh-130px)*1.6),1152px)]">
             <p className="mb-4 text-center text-[13.5px] text-balance text-ink-2">These are pictures you can click through.{!ON_SALE && " The live app opens when Pro goes on sale."}</p>
             <ProStage {...stage} size={size} />
           </div>

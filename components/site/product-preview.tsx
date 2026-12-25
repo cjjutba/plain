@@ -44,8 +44,18 @@ export function PreviewSize() {
   return <SizeSwitch value={size ?? (onPhone && !video ? "phone" : "desktop")} onChange={pick} />;
 }
 
-/** The Preview tab: the video of the product, or its pictures to click through. The phone size is always pictures. */
+/**
+ * The Preview tab: the video of the product, or its pictures to click through. The phone size is always pictures.
+ * It lies on a card that runs from side to side, and keeps the size it is sharp at, half of the 2016 pixels of a
+ * picture, in any window with room for it. In the dark the card is darker than most apps, so their edge shows.
+ */
 export function ProductPreview({ video, ...stage }: { video?: boolean } & React.ComponentProps<typeof ProStage>) {
   const { size } = use(Picked);
-  return video && size !== "phone" ? <ProductVideo name={stage.product!} title={stage.title} /> : <ProStage {...stage} size={size} />;
+  return (
+    <div className="rounded-[20px] bg-fill p-4 sm:rounded-[24px] sm:p-10 lg:px-16 lg:py-20 dark:bg-surface">
+      <div className="mx-auto max-w-[1008px]">
+        {video && size !== "phone" ? <ProductVideo name={stage.product!} title={stage.title} /> : <ProStage {...stage} size={size} />}
+      </div>
+    </div>
+  );
 }

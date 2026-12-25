@@ -298,8 +298,8 @@ the same rules, plus a few of its own:
   2400px (`3xl` and `4xl`) a list has more in a row, so a picture never gets huge.
   What is read or compared stays in a 1200px column in the middle (`COLUMN`): prices, Pro,
   the account and the talk with an agent. Docs prose keeps its own width.
-  The preview of a product runs from side to side like its title and tabs, and the page scrolls. Never
-  put a narrower box in the middle under a title at the side.
+  The preview of a product keeps a steady size, in the middle of a quiet card that runs from side to
+  side like the title and the tabs. The picture never lies alone in the middle under a title at the side.
 - Marketing pages have no rails, rules or grid behind
   them. Sections are set apart by space alone. The only borders on a
   marketing page belong to cards and controls.

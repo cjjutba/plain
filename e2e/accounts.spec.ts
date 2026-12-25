@@ -504,7 +504,7 @@ test("the first thing on any page is the right end of the header, before its cod
   await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
   await first(at, "/pricing", async (bare) => {
     await expect(me(bare)).toBeVisible();
-    await expect(bare.getByRole("banner").getByRole("link", { name: "Get Pro" })).toBeHidden();
+    await expect(bare.getByRole("banner").getByRole("link", { name: "Unlock Pro" })).toBeHidden();
   });
   /* The session ran out: a visitor again, and nothing of Mara is left for the next person. */
   await context.clearCookies();
