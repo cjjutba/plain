@@ -76,7 +76,6 @@ const MOTION = `
 @media (prefers-reduced-motion:no-preference){
 .chunky-in{animation:chunky-in .4s ease-in-out .45s both}
 .chunky-out{animation:chunky-out .4s ease-in-out both}
-.chunky-show{animation:chunky-show .3s linear .3s both}
 .chunky-hide{animation:chunky-hide .3s linear both}
 .chunky-pop{animation:chunky-pop .3s ease both}
 .chunky-type>span{animation:chunky-show 1ms linear both;animation-delay:calc(300ms + var(--n)*7ms)}

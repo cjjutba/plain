@@ -46,7 +46,6 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Text field with a hairline border and a focus ring. Exports fieldClasses for other fields.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -63,7 +62,6 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "Multi-line field that grows with its content. Same look as Input.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -305,7 +303,6 @@
       "type": "registry:ui",
       "title": "Kbd",
       "description": "A keyboard key in mono, with KbdGroup for keys pressed together.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -322,7 +319,6 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "A grey block that pulses while content loads. Stops under reduced motion.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -339,7 +335,6 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "Surface card with a header, an action slot, content and right-aligned footer actions.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -520,7 +515,6 @@
       "type": "registry:ui",
       "title": "Copy button",
       "description": "A button that copies a value and shows a green check for a moment.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -539,7 +533,6 @@
       "type": "registry:ui",
       "title": "Code block",
       "description": "A file or terminal snippet in a card with its name and a copy button. Takes highlighted HTML.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -748,7 +741,6 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A label, a control, a hint and an error, laid out as one unit. Stack them, or put a switch on the right.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -845,7 +837,6 @@
       "type": "registry:ui",
       "title": "Input group",
       "description": "An input with text, an icon or a button inside its border, on either side.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -863,7 +854,6 @@
       "type": "registry:ui",
       "title": "Search field",
       "description": "A search input with the icon in front, a clear button once there is text, and an optional key hint.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -938,7 +928,6 @@
       "type": "registry:ui",
       "title": "Tag input",
       "description": "Several short values in one field. Enter or a comma adds one, and Backspace removes the last.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -979,7 +968,6 @@
       "type": "registry:ui",
       "title": "Date picker",
       "description": "A field that opens a calendar and closes once a day is picked.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1001,7 +989,6 @@
       "type": "registry:ui",
       "title": "File upload",
       "description": "A drop area that is also a button. Chosen files list below it with their size and a remove button.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1040,7 +1027,6 @@
       "type": "registry:ui",
       "title": "Button group",
       "description": "Buttons joined into one control. Only the two ends keep their round corners.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1229,7 +1215,6 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Where someone is in a fixed sequence. Finished steps show a check, and later steps are grey.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1247,7 +1232,6 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A plain data table. Hairlines between rows, a small grey header, and a row height that follows the density.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1264,7 +1248,6 @@
       "type": "registry:ui",
       "title": "Data table",
       "description": "A table that sorts, filters, pages and selects on its own. Give it rows and columns.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1288,7 +1271,6 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A ring that turns while something loads. It takes the text colour and sits inside a button.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1362,7 +1344,6 @@
       "type": "registry:ui",
       "title": "Stat",
       "description": "One number with its label and how it moved since last time.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1382,7 +1363,6 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "Events in order, joined by a line. Each has a mark, a title, a time and an optional body.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens"
@@ -1399,7 +1379,6 @@
       "type": "registry:ui",
       "title": "Tree view",
       "description": "A nested list with branches that open and close: files, a page outline, categories.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1417,7 +1396,6 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Slides in a row that scroll sideways and snap into place, with arrows and dots.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1456,7 +1434,6 @@
       "type": "registry:ui",
       "title": "Composer",
       "description": "The box people write a message in. It grows with the text, sends on Enter and can stop a reply.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1560,7 +1537,6 @@
       "type": "registry:block",
       "title": "Provider buttons",
       "description": "Google, Apple, Microsoft, GitHub, GitLab, Bitbucket, ChatGPT, a passkey, SSO or email, stacked or side by side, each with its own wait and error.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1643,7 +1619,6 @@
       "type": "registry:block",
       "title": "Panel auth",
       "description": "Sign up and log in beside a dark panel with moving slides: email first, SSO, a password with rules, and a new password by link.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -1979,7 +1954,6 @@
       "type": "registry:block",
       "title": "Thread issue",
       "description": "The issues of a project: one issue with comments and events on a timeline, settings with pickers beside it, a markdown composer with a preview, sub-issues, a list you filter by typing, and a page for a new one.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -2225,7 +2199,6 @@
       "type": "registry:block",
       "title": "Charcoal timeline",
       "description": "A project on a timeline inside a charcoal frame: coloured bars you drag, stretch and link, milestones, four zooms, the same tasks as a list, a task pane with comments, and a status for every project.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -2357,7 +2330,6 @@
       "type": "registry:block",
       "title": "Paper docs",
       "description": "A place to write together: a tree of pages, a page made of blocks you edit in place, comments in the margin, versions and a database inside a page.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -2923,7 +2895,6 @@
       "type": "registry:block",
       "title": "Apricot table",
       "description": "A workbook with table tabs, saved views and a dense grid: typed cells, ranges, copy and paste, fill, grouping, filters, an open record, and kanban and gallery views of the same data.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -3230,7 +3201,6 @@
       "type": "registry:block",
       "title": "Paper onboarding",
       "description": "A workspace setup on warm paper with people drawn in black line: a profile, three ways to use it, a workspace, invites, a trial and the desktop app.",
-      "dependencies": [],
       "registryDependencies": [
         "utils",
         "@plain/tokens",
@@ -27397,7 +27367,7 @@
       "name": "icon-washing-machine",
       "type": "registry:component",
       "title": "Washing machine icon",
-      "description": "The drum turns.",
+      "description": "It shakes and the water swings.",
       "registryDependencies": [
         "@plain/icon"
       ],

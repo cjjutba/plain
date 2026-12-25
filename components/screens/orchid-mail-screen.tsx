@@ -2700,12 +2700,10 @@ function People({
     ? people.filter((person) => person.email !== book.me && !emails.includes(person.email) && `${person.name} ${person.email}`.toLowerCase().split(/[\s@.]+/).concat(person.name.toLowerCase(), person.email.toLowerCase()).some((part) => part.startsWith(asked))).slice(0, 5)
     : NONE
   const isOpen = on && found.length > 0
-  function add(email?: string) {
-    if (!email) return false
+  function add(email: string) {
     if (!emails.includes(email)) onChange([...emails, email])
     setText("")
     setAt(0)
-    return true
   }
   const best = () => found[at]?.email ?? (isEmail(asked) ? asked : undefined)
   return (

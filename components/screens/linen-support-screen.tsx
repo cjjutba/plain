@@ -1846,7 +1846,7 @@ const Row = React.memo(function Row({ conversation, book, now, on, auto, gone, p
         <span className={cn("transition-opacity duration-100", (picked || picking) && "opacity-0", canEdit && "md:group-hover/row:opacity-0")}>
           <Face id={conversation.customer} name={name} />
         </span>
-        <span className="min-w-0 flex-1 pt-[-1px]">
+        <span className="min-w-0 flex-1">
           <span className="flex h-4 items-center gap-2">
             <span className={cn("min-w-0 truncate", unread ? "font-semibold text-ink" : "text-ink-2")}>
               {name}
@@ -3397,7 +3397,7 @@ function Details({
         ) : (
           <h2 className="self-center text-[16px] font-semibold">Details</h2>
         )}
-        <IconButton label="Hide the details" keys="]" icon={PanelEndSign} onClick={onHide} className="ms-auto mt-6 -me-2 max-md:mt-3 xl:flex" />
+        <IconButton label="Hide the details" keys="]" icon={PanelEndSign} onClick={onHide} className="ms-auto mt-6 -me-2 max-md:mt-3" />
       </header>
       {tab === "assistant" && hasAssistant ? (
         <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-assistant`} className="flex min-h-0 flex-1 flex-col">
@@ -4267,7 +4267,7 @@ function Windows({
           setCalendar(false)
           onClosed()
         }}
-        className={cn(look, popup, "top-5 gap-0 overflow-hidden bg-popover p-0", kind === "macros" ? "h-[400px] sm:max-w-[640px]" : isSnooze && calendar ? "sm:max-w-[430px]" : kind === "shortcuts" ? "max-h-[min(640px,calc(100dvh-2rem))] sm:max-w-[700px]" : "h-[400px] sm:max-w-[640px]", "max-sm:mt-3")}
+        className={cn(look, popup, "top-5 gap-0 overflow-hidden bg-popover p-0", isSnooze && calendar ? "sm:max-w-[430px]" : kind === "shortcuts" ? "max-h-[min(640px,calc(100dvh-2rem))] sm:max-w-[700px]" : "h-[400px] sm:max-w-[640px]", "max-sm:mt-3")}
       >
         <DialogTitle className={cn("sr-only", kind === "shortcuts" && "not-sr-only border-b border-line-soft px-6 py-4 text-[18px]")}>{title}</DialogTitle>
         <DialogDescription className="sr-only">Type to find a line. The arrows move, Enter picks, Escape goes back.</DialogDescription>
