@@ -137,9 +137,9 @@ when a task leaves you a choice.
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
-  (`/design-system`) and the component pages. The parts of a product are in
-  `app/(product)/`, because every page carries the lists its sidebar gets and those
-  get only their own. Full width, with a
+  (`/design-system`) and the component pages. The icons are in
+  `app/(icons)/` and the parts of a product in `app/(product)/`, because every page
+  carries the lists its sidebar gets and those get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
   shows a screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
@@ -214,10 +214,9 @@ when a task leaves you a choice.
 ## Rules
 
 - Use tokens through Tailwind (`bg-fill`, `text-ink-2`, `rounded-full`,
-  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The three
-  exceptions are the deliberately bad "generated" card in
-  `components/site/compare.tsx`, the provider logos, and the `look` at the top
-  of a screen that has its own.
+  `border-line`, `h-control`, `shadow-pop`), never raw hex values. The two
+  exceptions are the provider logos, and the `look` at the top of a screen that
+  has its own.
 - The components and the site are white and black with one blue
   accent, `--brand`. `DESIGN.md` says where it goes. The main button stays ink.
   An app sets `--brand` for a colour of its own. There is no `data-brand`, and

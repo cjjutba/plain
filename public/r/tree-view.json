@@ -3,7 +3,6 @@
   "name": "tree-view",
   "title": "Tree view",
   "description": "A nested list with branches that open and close: files, a page outline, categories.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

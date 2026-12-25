@@ -677,8 +677,6 @@ function useNow(given?: string) {
 /** What the pointer holds, and where it would land. Kept out of React's state, so a move draws the ghost and nothing else. */
 type Held = {
   what: "new" | "move" | "start" | "end" | "todo"
-  key?: string
-  ids: string[]
   title: string
   tone: PastelTone
   span: Span | null
@@ -2318,7 +2316,7 @@ function QuickBar({ known, lists, calendars, people, can, store, start, onAdd, f
   const { start: from, end: to, whole, title } = words
   const tone = calendars.find((item) => item.id === words.calendar)?.tone ?? lists.find((item) => item.id === words.list)?.tone ?? "blue"
   React.useEffect(() => {
-    store.set(typed && from !== undefined ? { what: "new", ids: [], title: title || "New event", tone, span: { start: from, end: to!, whole }, x: 0, y: 0 } : null)
+    store.set(typed && from !== undefined ? { what: "new", title: title || "New event", tone, span: { start: from, end: to!, whole }, x: 0, y: 0 } : null)
     return () => store.set(null)
   }, [store, typed, from, to, whole, title, tone])
 
@@ -3659,7 +3657,7 @@ function PastelCalendarScreen({
       const from = spotAt(event.clientX, event.clientY)
       const size = entry.end - entry.start
       const grab = from ? (from.whole ? from.day : from.at) - entry.start : 0
-      const base = { what: edge ?? "move", key: entry.key, ids: [entry.id], title: entry.title, tone: entry.tone } as const
+      const base = { what: edge ?? "move", title: entry.title, tone: entry.tone } as const
       let out = false
       follow(event, {
         start: () => mark(`[data-entry="${entry.key}"]`, true),
@@ -3685,7 +3683,7 @@ function PastelCalendarScreen({
             span = { start, end: start + long, whole: false }
           }
           if (span) span = { start: span.start, end: span.end, whole: span.whole }
-          hold({ ...base, ids: [entry.id], span, list: out ? listUnder(x, y) : undefined, x, y })
+          hold({ ...base, span, list: out ? listUnder(x, y) : undefined, x, y })
         },
         end(kept) {
           const held = store.get()
@@ -3714,7 +3712,7 @@ function PastelCalendarScreen({
           const [one, other] = [from.day + near(from.at - from.day), from.day + near(spot.at - spot.day)]
           span = { start: Math.min(one, other), end: Math.max(one, other, Math.min(one, other) + STEP * MINUTE), whole: false }
         }
-        hold({ what: "new", ids: [], title: "New event", tone: "blue", span, x, y })
+        hold({ what: "new", title: "New event", tone: "blue", span, x, y })
       },
       end(kept) {
         store.set(null)
@@ -3739,7 +3737,7 @@ function PastelCalendarScreen({
     const todo = todos.find(id)
     if (!todo) return
     const minutes = ids.reduce((sum, one) => sum + (todos.find(one)?.minutes ?? 30), 0)
-    const base = { what: "todo" as const, ids, title: ids.length > 1 ? `${ids.length} todos` : todo.title, tone: listById.get(todo.list ?? "")?.tone ?? ("blue" as const) }
+    const base = { what: "todo" as const, title: ids.length > 1 ? `${ids.length} todos` : todo.title, tone: listById.get(todo.list ?? "")?.tone ?? ("blue" as const) }
     follow(event, {
       start: () => ids.forEach((one) => mark(`[data-todo="${one}"]`, true)),
       move(x, y) {

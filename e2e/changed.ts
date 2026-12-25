@@ -113,7 +113,7 @@ export function touched(address: string) {
 const MANY = 12;
 
 /** What is around every page of the site, such as the bar at the top. The words and lists it shows are in lib/ and content/, and are not a risk. */
-const frame = new Set(["app/layout.tsx", "app/(site)/layout.tsx", "app/(docs)/layout.tsx"].flatMap((file) => [...madeOf(file)]).filter((file) => !/^(lib|content)\//.test(file)));
+const frame = new Set(["app/layout.tsx", "app/(site)/layout.tsx", "app/(docs)/layout.tsx", "app/(icons)/layout.tsx"].flatMap((file) => [...madeOf(file)]).filter((file) => !/^(lib|content)\//.test(file)));
 
 /** The changed files that many screens are made of. */
 const shared = new Set<string>();

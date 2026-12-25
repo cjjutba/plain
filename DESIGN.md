@@ -402,9 +402,10 @@ the same rules, plus a few of its own:
   group on the screens page, like the free groups.
 - Light and dark show side by side where the page is about modes. A `light`
   or `dark` class on a wrapper sets the mode for everything inside it.
-- Someone who is signed in opens the library in place of the landing page: a search field, five
-  columns of names in large type, tabs, and pictures three in a row with only their name under them.
-  A visitor sees the top of the same library in a window under the headline, and can use it there.
+- Someone who is signed in opens the library in place of the landing page: five
+  columns of names, tabs, and pictures three in a row with only their name under them. It has no
+  search field of its own, because the bar above has one. A visitor sees the top of the same
+  library in a window under the headline, with a field, and can use it there.
 - Motion does six jobs. On the landing page a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
   finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small

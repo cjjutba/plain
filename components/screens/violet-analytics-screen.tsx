@@ -3147,7 +3147,7 @@ function ReportPage(props: ReportPageProps) {
   const [panel, setPanel] = React.useState(true)
   const [sheet, setSheet] = React.useState(!!defaultOpen && ["query", "metric", "filter", "chart", "annotations"].includes(defaultOpen))
   const [spot, setSpot] = React.useState<{ index: number; key?: string; x: number; y: number } | null>(null)
-  const [noting, setNoting] = React.useState<{ x: number; note: Pick<AnalyticsNote, "date"> & Partial<AnalyticsNote>; list?: AnalyticsNote[] } | null>(null)
+  const [noting, setNoting] = React.useState<{ note: Pick<AnalyticsNote, "date"> & Partial<AnalyticsNote>; list?: AnalyticsNote[] } | null>(null)
   const [who, setWho] = React.useState<{ title: string; people: { id: string; times: number }[] } | null>(null)
   const main = React.useRef<HTMLDivElement>(null)
   const chart = React.useRef<HTMLDivElement>(null)
@@ -3317,7 +3317,7 @@ function ReportPage(props: ReportPageProps) {
                     <button type="button" onClick={retry} className={button}>Try again</button>
                   </div>
                 ) : answer ? (
-                  <Drawing report={report} answer={answer} lines={lines} shown={shown} tall={tall - (report.kind === "retention" ? 18 : 0)} notes={notes} onToggle={toggle} onReset={() => edit({ picked: undefined })} onPick={(index, key, at) => setSpot({ index, key, ...at })} onZoom={buckets.unit === "hour" && buckets.to - buckets.from <= DAY ? undefined : zoom} onMark={(mark) => setNoting({ x: 0, note: mark.items[0], list: mark.items })} />
+                  <Drawing report={report} answer={answer} lines={lines} shown={shown} tall={tall - (report.kind === "retention" ? 18 : 0)} notes={notes} onToggle={toggle} onReset={() => edit({ picked: undefined })} onPick={(index, key, at) => setSpot({ index, key, ...at })} onZoom={buckets.unit === "hour" && buckets.to - buckets.from <= DAY ? undefined : zoom} onMark={(mark) => setNoting({ note: mark.items[0], list: mark.items })} />
                 ) : (
                   <ChartWait tall={TOP + tall + 68} />
                 )}
@@ -3335,7 +3335,7 @@ function ReportPage(props: ReportPageProps) {
                     )}
                     {spot && buckets.unit !== "hour" && <DropdownMenuItem className={item} onSelect={() => zoom(spot.index, spot.index)}><SearchIcon play="none" className="size-4" />Zoom in to this {buckets.unit}</DropdownMenuItem>}
                     {spotLine && shown.length > 1 && <DropdownMenuItem className={item} onSelect={() => edit({ picked: [spotLine.key] })}><LayersIcon play="none" className="size-4" />Show only this line</DropdownMenuItem>}
-                    {spotAt !== undefined && noteActions.add && <DropdownMenuItem className={item} onSelect={() => setNoting({ x: spot!.x, note: { date: dayOf(Math.max(spotAt, buckets.from)) } })}><PencilIcon play="none" className="size-4" />Add a note</DropdownMenuItem>}
+                    {spotAt !== undefined && noteActions.add && <DropdownMenuItem className={item} onSelect={() => setNoting({ note: { date: dayOf(Math.max(spotAt, buckets.from)) } })}><PencilIcon play="none" className="size-4" />Add a note</DropdownMenuItem>}
                   </MenuList>
                 </DropdownMenu>
               </div>
@@ -3427,7 +3427,7 @@ function ReportPage(props: ReportPageProps) {
                   <p className="font-medium">{n.text}</p>
                   <p className="mt-0.5 text-[12.5px] text-ink-2">{longDay(toMs(n.date))}{n.tag && `, ${n.tag}`}{n.by && `, ${props.people.find((p) => p.id === n.by)?.name ?? ""}`}</p>
                   <span className="mt-2 flex gap-2">
-                    {noteActions.change && <button type="button" onClick={() => setNoting({ x: 0, note: n })} className={button}>Change</button>}
+                    {noteActions.change && <button type="button" onClick={() => setNoting({ note: n })} className={button}>Change</button>}
                     {noteActions.remove && <button type="button" onClick={() => (noteActions.remove!(n.id), setNoting(null))} className={button}>Delete</button>}
                   </span>
                 </li>
@@ -4569,7 +4569,6 @@ export function VioletAnalyticsScreen({
   useKeys((e) => e.key === "?" && setDialog({ kind: "keys" }))
 
   const openMenu = () => (wide ? setRail(false) : setMenu(true))
-  const canCreate = !!onCreateReport || !!onCreateBoard
   const newReport = onCreateReport && ((kind: ReportKind) => openNew(kind))
   const sidebar = (
     <Sidebar
@@ -4583,7 +4582,6 @@ export function VioletAnalyticsScreen({
       onKeys={() => (setMenu(false), setDialog({ kind: "keys" }))}
       onHide={wide ? () => setRail(true) : undefined}
       waiting={!!loading}
-      canCreate={canCreate}
     />
   )
   const bare = (children: React.ReactNode) => (
@@ -4866,7 +4864,6 @@ type SidebarProps = Pick<VioletAnalyticsScreenProps, "onProjectChange" | "onSign
   boards: AnalyticsBoard[]
   boardId?: string
   createOpen: boolean
-  canCreate: boolean
   waiting: boolean
   onSearch: () => void
   onNewReport?: (kind: ReportKind) => void
@@ -4874,7 +4871,7 @@ type SidebarProps = Pick<VioletAnalyticsScreenProps, "onProjectChange" | "onSign
   onKeys: () => void
   onHide?: () => void
 }
-function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, appName, logo, upgradeHref, onNavigate, me, page, go, boards, boardId, createOpen, canCreate, waiting, onSearch, onNewReport, onNewBoard, onKeys, onHide }: SidebarProps) {
+function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, appName, logo, upgradeHref, onNavigate, me, page, go, boards, boardId, createOpen, waiting, onSearch, onNewReport, onNewBoard, onKeys, onHide }: SidebarProps) {
   const [data, setData] = React.useState(true)
   const [shut, setShut] = React.useState<string[]>([])
   const row = "flex h-8 w-full shrink-0 items-center rounded-[6px] text-start text-[13px] font-medium transition-colors duration-(--motion-fast) focus-ring hover:bg-(--row-over) max-md:h-10"
@@ -4924,7 +4921,7 @@ function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, a
         ) : (
           <div className="flex h-[43px] items-center gap-3 ps-2 pe-2.5">{top}</div>
         )}
-        {canCreate && (
+        {(onNewReport || onNewBoard) && (
           <DropdownMenu defaultOpen={createOpen}>
             <DropdownMenuTrigger className={cn(strong, "mt-3 w-full justify-start gap-2 ps-3 pe-2.5")}>
               <PlusIcon play="none" className="size-4" />

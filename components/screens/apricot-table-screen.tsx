@@ -3462,7 +3462,7 @@ function Grid({
 
               <div role="row" className="sticky bottom-0 z-30 flex shrink-0 border-t border-(--rule) bg-canvas" style={{ height: foot }}>
                 <div className="sticky start-0 z-10 flex bg-canvas">
-                  <p role="gridcell" aria-colindex={1} aria-colspan={2} className="truncate ps-2 pt-[5px] text-[11px] leading-4 text-ink" style={{ width: gutter + (summariesShown(view, fields[0]) ? 20 : (widths[0] ?? 0)) }}>
+                  <p role="gridcell" aria-colindex={1} aria-colspan={2} className="truncate ps-2 pt-[5px] text-[11px] leading-4 text-ink" style={{ width: gutter + (widths[0] ?? 0) }}>
                     {many && band ? `${(band.r1 - band.r0 + 1) * (band.c1 - band.c0 + 1)} cells selected` : checked.size ? `${checked.size} selected` : plural(count, itemWord(table), itemsWord(table))}
                   </p>
                 </div>
@@ -3574,7 +3574,6 @@ function Grid({
   )
 }
 
-const summariesShown = (view: TableView, first?: TableField) => !!first && !!view.summaries?.[first.id]
 const groupValues = (view: TableView, record: TableRecord): TableValues => Object.fromEntries((view.groups ?? []).map((g) => [g.field, record.values[g.field] ?? null]))
 
 function Box({ on }: { on: boolean | "some" }) {
