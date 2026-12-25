@@ -709,7 +709,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
     if (answer && !answer.replaced) say(failed, answer.error, () => void patch(id, values, save, failed))
   }
   function openPerson(id: string, draft?: ChatDraft) {
-    const dm = rooms.items.find((room) => room.kind === "dm" && (id === me ? !room.people.length : room.people.length === 1 && room.people[0] === id))
+    const dm = rooms.items.find((room) => isDmWith(room, id, me))
     if (draft && dm) addDraft(dm.id, draft)
     if (dm) return openChannel(dm.id)
     if (!onCreateChannel) return
@@ -1169,6 +1169,9 @@ function inlineOf(text: string): Inline[] {
   if (plain) out.push({ t: "text", s: plain })
   return out
 }
+
+/** The conversation with only this person. The one with yourself has nobody in it. */
+const isDmWith = (channel: ChatChannel, id: string, me: string) => channel.kind === "dm" && (id === me ? !channel.people.length : channel.people.length === 1 && channel.people[0] === id)
 
 /** Where a mark that opens at `from` ends, or -1. A lone _ inside a word is not a mark. */
 function closes(text: string, from: number, mark: string, before = " ") {
@@ -3435,7 +3438,7 @@ function Profile({ person }: { person: ChatPerson }) {
   const chat = useChat()
   const act = useAct()
   const mine = person.id === chat.me
-  const dm = [...chat.channels.values()].find((channel) => channel.kind === "dm" && (mine ? !channel.people.length : channel.people.length === 1 && channel.people[0] === person.id))
+  const dm = [...chat.channels.values()].find((channel) => isDmWith(channel, person.id, chat.me))
   const row = "flex items-center gap-3 px-4 py-1.5"
   const round = "flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-fill text-ink-2"
   return (
@@ -3488,31 +3491,26 @@ function Profile({ person }: { person: ChatPerson }) {
         {(person.email || person.phone) && (
           <section className="mt-5 border-t border-line pt-4">
             <h4 className="px-4 pb-1 font-black">Contact</h4>
-            {person.email && (
-              <div className={row}>
-                <span className={round}>
-                  <MailIcon play="none" size={18} />
-                </span>
-                <span className="min-w-0 text-[13px] leading-[18px]">
-                  <b className="block font-bold text-ink-2">Email</b>
-                  <a className={cn(linkText, "text-[15px] select-text")} href={`mailto:${person.email}`}>
-                    {person.email}
-                  </a>
-                </span>
-              </div>
-            )}
-            {person.phone && (
-              <div className={row}>
-                <span className={round}>
-                  <PhoneIcon play="none" size={18} />
-                </span>
-                <span className="min-w-0 text-[13px] leading-[18px]">
-                  <b className="block font-bold text-ink-2">Phone</b>
-                  <a className={cn(linkText, "text-[15px] select-text")} href={`tel:${person.phone.replace(/[^\d+]/g, "")}`}>
-                    {person.phone}
-                  </a>
-                </span>
-              </div>
+            {(
+              [
+                [MailIcon, "Email", person.email, `mailto:${person.email}`],
+                [PhoneIcon, "Phone", person.phone, `tel:${person.phone?.replace(/[^\d+]/g, "")}`],
+              ] as const
+            ).map(
+              ([Icon, name, value, href]) =>
+                value && (
+                  <div key={name} className={row}>
+                    <span className={round}>
+                      <Icon play="none" size={18} />
+                    </span>
+                    <span className="min-w-0 text-[13px] leading-[18px]">
+                      <b className="block font-bold text-ink-2">{name}</b>
+                      <a className={cn(linkText, "text-[15px] select-text")} href={href}>
+                        {value}
+                      </a>
+                    </span>
+                  </div>
+                )
             )}
           </section>
         )}
@@ -3531,7 +3529,7 @@ function TopBar({ trail, place, appName }: { trail: { places: Place[]; at: numbe
   return (
     <header className="relative flex h-10 shrink-0 items-center text-[15px] max-md:hidden">
       <span className="sr-only">{appName}</span>
-      <div className="flex w-[332px] shrink-0 justify-end gap-[5px] max-xl:w-[268px] max-lg:w-[228px] xl:ms-[74px] max-xl:ms-[74px]">
+      <div className="flex w-[332px] shrink-0 justify-end gap-[5px] max-xl:w-[268px] max-lg:w-[228px] ms-[74px]">
         <Tip text="Back">
           <button type="button" aria-label="Back" disabled={!trail.at} onClick={() => act.step(-1)} className={each}>
             <ArrowLeftIcon play="none" size={18} className="rtl:-scale-x-100" />
@@ -4275,6 +4273,9 @@ function useActivity(): Happened[] {
   }, [all, inThread, inChannel, byId, read, me, channels])
 }
 
+/** A tab on the frame, in Activity and Later. */
+const frameTab = "h-10 px-2 text-[13px] font-bold text-(--side-ink)! hover:text-(--side-strong)! aria-selected:text-(--side-strong)! focus-visible:outline-(--side-strong) max-md:h-11"
+
 function Activity({ channel, blank }: { channel?: string; blank: boolean }) {
   const chat = useChat()
   const act = useAct()
@@ -4284,7 +4285,6 @@ function Activity({ channel, blank }: { channel?: string; blank: boolean }) {
   const [open, setOpen] = React.useState<string | null>(null)
   const shown = items.filter((item) => (tab === "all" || item.kind === tab) && (!only || item.fresh))
   const now = open ?? shown.find((item) => item.message.channel === channel)?.id
-  const trigger = "h-10 px-2 text-[13px] font-bold text-(--side-ink)! hover:text-(--side-strong)! aria-selected:text-(--side-strong)! focus-visible:outline-(--side-strong) max-md:h-11"
   return (
     <nav aria-label="Activity" className={cn(listBox, "max-[360px]:[&_[role=tab]_svg]:hidden md:max-lg:[&_[role=tab]_svg]:hidden")}>
       <PanelTop title={<h2 className={listTitle}>Activity</h2>}>
@@ -4292,18 +4292,18 @@ function Activity({ channel, blank }: { channel?: string; blank: boolean }) {
       </PanelTop>
       <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
         <TabsList variant="line" className="w-full shrink-0 gap-2 border-(--side-line) px-2 [&_[data-slot=tabs-indicator]]:bg-(--side-strong)!">
-          <TabsTrigger value="all" className={trigger}>
+          <TabsTrigger value="all" className={frameTab}>
             All
           </TabsTrigger>
-          <TabsTrigger value="mention" className={trigger}>
+          <TabsTrigger value="mention" className={frameTab}>
             <AtSignIcon play="none" />
             Mentions
           </TabsTrigger>
-          <TabsTrigger value="thread" className={trigger}>
+          <TabsTrigger value="thread" className={frameTab}>
             <MessageTextIcon play="none" />
             Threads
           </TabsTrigger>
-          <TabsTrigger value="reaction" className={trigger}>
+          <TabsTrigger value="reaction" className={frameTab}>
             <SmileIcon play="none" />
             Reactions
           </TabsTrigger>
@@ -4366,17 +4366,16 @@ function Later({ blank }: { blank: boolean }) {
     return message ? [{ saved, message }] : []
   })
   const shown = all.filter(({ saved }) => (tab === "done") === !!saved.done).sort((a, b) => (a.saved.remindAt ?? "9").localeCompare(b.saved.remindAt ?? "9"))
-  const trigger = "h-10 px-2 text-[13px] font-bold text-(--side-ink)! hover:text-(--side-strong)! aria-selected:text-(--side-strong)! focus-visible:outline-(--side-strong) max-md:h-11"
   const action = cn(onFrame, "size-8 rounded-[6px] max-md:size-10")
   return (
     <nav aria-label="Saved for later" className={listBox}>
       <PanelTop title={<h2 className={listTitle}>Later</h2>} />
       <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
         <TabsList variant="line" className="w-full shrink-0 gap-2 border-(--side-line) px-2 [&_[data-slot=tabs-indicator]]:bg-(--side-strong)!">
-          <TabsTrigger value="open" className={trigger}>
+          <TabsTrigger value="open" className={frameTab}>
             In progress <span className="font-normal tabular-nums">{all.filter(({ saved }) => !saved.done).length || ""}</span>
           </TabsTrigger>
-          <TabsTrigger value="done" className={trigger}>
+          <TabsTrigger value="done" className={frameTab}>
             Completed
           </TabsTrigger>
         </TabsList>
@@ -5676,32 +5675,28 @@ function SettingsWindow({ open }: { open: boolean }) {
         </TabsContent>
         <TabsContent value="messages" className="min-h-0 overflow-y-auto px-5 pb-4 max-md:px-2 max-md:pt-4">
           <h3 className="pb-1 font-black">How messages look</h3>
-          <RadioGroup value={settings.compact ? "compact" : "clean"} onValueChange={(value) => act.settings({ compact: value === "compact" })} className="gap-0">
-            {[["clean", "With faces", "Each one has a picture and a name over it."], ["compact", "Compact", "Time, name and words on one line."]].map(([value, title, text]) => (
-              <label key={value} className="flex cursor-pointer gap-2.5 py-2">
-                <RadioGroupItem value={value} className="mt-1" />
-                <span>
-                  {title}
-                  <span className="block text-[13px] leading-[18px] text-ink-2">{text}</span>
-                </span>
-              </label>
-            ))}
-          </RadioGroup>
+          <Choices value={settings.compact ? "compact" : "clean"} onValue={(value) => act.settings({ compact: value === "compact" })} rows={[["clean", "With faces", "Each one has a picture and a name over it."], ["compact", "Compact", "Time, name and words on one line."]]} />
           <h3 className="pt-5 pb-1 font-black">When you press Enter</h3>
-          <RadioGroup value={settings.enterSends ? "send" : "line"} onValueChange={(value) => act.settings({ enterSends: value === "send" })} className="gap-0">
-            {[["send", "Send the message", "Shift and Enter makes a new line."], ["line", "Start a new line", "Command or Control with Enter sends."]].map(([value, title, text]) => (
-              <label key={value} className="flex cursor-pointer gap-2.5 py-2">
-                <RadioGroupItem value={value} className="mt-1" />
-                <span>
-                  {title}
-                  <span className="block text-[13px] leading-[18px] text-ink-2">{text}</span>
-                </span>
-              </label>
-            ))}
-          </RadioGroup>
+          <Choices value={settings.enterSends ? "send" : "line"} onValue={(value) => act.settings({ enterSends: value === "send" })} rows={[["send", "Send the message", "Shift and Enter makes a new line."], ["line", "Start a new line", "Command or Control with Enter sends."]]} />
         </TabsContent>
       </Tabs>
     </Window>
+  )
+}
+
+function Choices({ value, onValue, rows }: { value: string; onValue: (value: string) => void; rows: [string, string, string][] }) {
+  return (
+    <RadioGroup value={value} onValueChange={onValue} className="gap-0">
+      {rows.map(([value, title, text]) => (
+        <label key={value} className="flex cursor-pointer gap-2.5 py-2">
+          <RadioGroupItem value={value} className="mt-1" />
+          <span>
+            {title}
+            <span className="block text-[13px] leading-[18px] text-ink-2">{text}</span>
+          </span>
+        </label>
+      ))}
+    </RadioGroup>
   )
 }
 

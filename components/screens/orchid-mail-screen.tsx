@@ -5,6 +5,7 @@ import "@fontsource-variable/instrument-sans"
 
 import * as React from "react"
 
+import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { addItem, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
@@ -677,7 +678,7 @@ export function OrchidMailScreen({
     keepDraft()
     setWriting(null)
   }
-  const onEdit = useStable((from: Writing, draft: MailDraft) => {
+  const onEdit = useLatest((from: Writing, draft: MailDraft) => {
     pen.current = { writing: from, draft }
     window.clearTimeout(penTimer.current)
     penTimer.current = window.setTimeout(keepDraft, 1500)
@@ -693,7 +694,7 @@ export function OrchidMailScreen({
       act([thread.id], { folder: "trash" })
       setOpenedId(null)
     }
-    if (emptyDraft(draft) || !draft.body.trim()) return
+    if (!draft.body.trim()) return
     sayWithUndo("Draft thrown away", () => {
       keepDraft()
       const start = joined(draft, from.threadId && thread && thread.messages.length ? keptDraft(from.threadId) : null)
@@ -709,7 +710,7 @@ export function OrchidMailScreen({
     if (thread) show(thread)
   }
   /** Fields that are open in a conversation follow its draft when that gets more words. */
-  const showAgain = useStable((id: string) => {
+  const showAgain = useLatest((id: string) => {
     if (writing?.threadId && list.currentId(writing.threadId) === list.currentId(id)) showDraft(id)
   })
 
@@ -764,8 +765,7 @@ export function OrchidMailScreen({
     })
     const again = () => {
       const start = whole()
-      if (from.threadId) setOpenedId(from.threadId)
-      else setOpenedId(null)
+      setOpenedId(from.threadId ?? null)
       const key = newId("write")
       const kept = draftIds.current.get(from.key)
       if (kept) draftIds.current.set(key, kept)
@@ -815,13 +815,13 @@ export function OrchidMailScreen({
   }
 
   /* A conversation the screen starts with has been read too. */
-  const startRead = useStable(() => {
+  const startRead = useLatest(() => {
     if (open?.unread && canEdit) void put([{ id: open.id, values: { unread: false } }])
   })
   React.useEffect(startRead, [startRead])
 
   /* Leaving the page sends what still waits. */
-  const flush = useStable(() => {
+  const flush = useLatest(() => {
     keepDraft()
     sending.current.forEach((pass) => pass())
   })
@@ -894,7 +894,7 @@ export function OrchidMailScreen({
     onSettingsChange?.(next)
   }
 
-  const perform = useStable((id: string) => {
+  const perform = useLatest((id: string) => {
     const deeds: Record<string, () => void> = {
       done: () => done(targets),
       remind: () => openWindow("remind"),
@@ -935,7 +935,7 @@ export function OrchidMailScreen({
     else if (id.startsWith("filter-")) toggleFilter(id.slice(7) as Filter)
   })
 
-  const onKey = useStable((event: KeyboardEvent) => {
+  const onKey = useLatest((event: KeyboardEvent) => {
     /* A tooltip that is open keeps Escape for itself. Here one press closes it and goes back. */
     const taken = event.defaultPrevented && !(event.key === "Escape" && document.querySelector("[data-slot=tooltip-content]"))
     if (taken || event.altKey || event.isComposing || win.open || loading) return
@@ -986,15 +986,15 @@ export function OrchidMailScreen({
     return () => document.removeEventListener("keydown", onKey)
   }, [onKey])
 
-  const openRow = useStable((id: string) => {
+  const openRow = useLatest((id: string) => {
     if (selected.length) pick(id)
     else openLine(id)
   })
-  const pickRow = useStable(pick)
-  const hoverRow = useStable((id: string) => {
+  const pickRow = useLatest(pick)
+  const hoverRow = useLatest((id: string) => {
     if (id !== current?.id) setCursor({ id, index: lines.findIndex((line) => line.thread.id === id), by: "mouse" })
   })
-  const rowAction = useStable((action: "done" | "remind" | "command", id: string, event?: React.MouseEvent) => {
+  const rowAction = useLatest((action: "done" | "remind" | "command", id: string, event?: React.MouseEvent) => {
     setCursor({ id, index: lines.findIndex((line) => line.thread.id === id), by: "mouse" })
     if (action === "done") {
       done([id])
@@ -1046,6 +1046,22 @@ export function OrchidMailScreen({
     />
   )
   const view = { book, zone, now: clock, nowWall, labels, mac }
+  const composer = writing && (
+    <Composer
+      key={writing.key}
+      desk={desk}
+      writing={writing}
+      view={view}
+      people={people}
+      snippets={snippets.length > 0}
+      onEdit={onEdit}
+      onSend={send}
+      onWindow={openWindow}
+      onThrowAway={throwAway}
+      onLeave={escape}
+      onAttach={onAttach}
+    />
+  )
 
   return (
     <TooltipProvider delayDuration={500}>
@@ -1063,22 +1079,7 @@ export function OrchidMailScreen({
         <Rail appName={appName} logo={logo} calendarHref={calendarHref} onNavigate={onNavigate} clear={isZero} />
         <main className="relative flex min-w-0 flex-1 flex-col">
           {composing && writing ? (
-            <ComposePage onBack={back}>
-              <Composer
-                key={writing.key}
-                desk={desk}
-                writing={writing}
-                view={view}
-                people={people}
-                snippets={snippets.length > 0}
-                onEdit={onEdit}
-                onSend={send}
-                onWindow={openWindow}
-                onThrowAway={throwAway}
-                onLeave={escape}
-                onAttach={onAttach}
-              />
-            </ComposePage>
+            <ComposePage onBack={back}>{composer}</ComposePage>
           ) : open ? (
             <Conversation
               key={list.keyOf(open.id)}
@@ -1105,22 +1106,7 @@ export function OrchidMailScreen({
                   : undefined
               }
             >
-              {writing && (
-                <Composer
-                  key={writing.key}
-                  desk={desk}
-                  writing={writing}
-                  view={view}
-                  people={people}
-                  snippets={snippets.length > 0}
-                  onEdit={onEdit}
-                  onSend={send}
-                  onWindow={openWindow}
-                  onThrowAway={throwAway}
-                  onLeave={escape}
-                  onAttach={onAttach}
-                />
-              )}
+              {composer}
             </Conversation>
           ) : (
             <>
@@ -1350,15 +1336,6 @@ export function OrchidMailScreen({
 /* Small pieces. */
 
 type View = { book: Book; zone: string; now: number; nowWall: number; labels: MailLabel[]; mac: boolean }
-
-/** Keeps one function for good that always runs the newest code, so rows that did not change are not drawn again. */
-function useStable<Args extends unknown[], Answer>(newest: (...args: Args) => Answer) {
-  const latest = React.useRef(newest)
-  React.useLayoutEffect(() => {
-    latest.current = newest
-  })
-  return React.useCallback((...args: Args) => latest.current(...args), [])
-}
 
 const plainButton =
   "inline-flex h-8 items-center justify-center rounded-lg border border-(--edge) px-3.5 text-[13px] font-medium text-ink transition-colors duration-200 hover:bg-hover focus-ring max-md:h-10 max-md:px-5 max-md:text-[15px]"
@@ -2477,14 +2454,14 @@ function Composer({
 
   /* The same as `draft`, ahead of what is drawn: a name can be added and the message sent by one key. */
   const held = React.useRef(writing.start)
-  const edit = useStable((values: Partial<MailDraft> | ((draft: MailDraft) => Partial<MailDraft>)) => {
+  const edit = useLatest((values: Partial<MailDraft> | ((draft: MailDraft) => Partial<MailDraft>)) => {
     const next = { ...held.current, ...(typeof values === "function" ? values(held.current) : values) }
     held.current = next
     setDraft(next)
     setProblem(null)
     onEdit(writing, next)
   })
-  const send = useStable((values: Partial<MailDraft> = {}, alsoDone: boolean = false) => {
+  const send = useLatest((values: Partial<MailDraft> = {}, alsoDone: boolean = false) => {
     const draft = held.current
     const everyone = [...draft.to, ...(draft.cc ?? []), ...(draft.bcc ?? [])]
     const wrong = everyone.find((email) => !isEmail(email))
@@ -2502,7 +2479,7 @@ function Composer({
     }
     onSend(writing, { ...draft, ...values }, alsoDone)
   })
-  const insert = useStable((text: string) => {
+  const insert = useLatest((text: string) => {
     const area = body.current
     const name = draft.to[0] ? nameOf(book, draft.to[0]).split(" ")[0] : "there"
     const words = text.replace(/\{name\}/g, name)
@@ -2517,8 +2494,7 @@ function Composer({
   React.useImperativeHandle(desk, () => ({ insert, send, remind: (at) => edit({ remindAt: at }) }), [insert, send, edit])
 
   React.useEffect(() => {
-    if (isNew && !writing.start.to.length) box.current?.querySelector<HTMLInputElement>("[data-to]")?.focus({ preventScroll: true })
-    else if (writing.mode === "forward") box.current?.querySelector<HTMLInputElement>("[data-to]")?.focus({ preventScroll: true })
+    if ((isNew && !writing.start.to.length) || writing.mode === "forward") box.current?.querySelector<HTMLInputElement>("[data-to]")?.focus({ preventScroll: true })
     else {
       body.current?.focus({ preventScroll: true })
       body.current?.setSelectionRange(writing.start.body.length, writing.start.body.length)
@@ -3040,7 +3016,7 @@ function Folders({
 
 function Notices({ notice, seconds, onClose }: { notice: Notice; seconds: number; onClose: () => void }) {
   const [paused, setPaused] = React.useState(false)
-  const close = useStable(onClose)
+  const close = useLatest(onClose)
   React.useEffect(() => {
     if (paused) return
     const timer = window.setTimeout(close, (notice.bad ? seconds + 6 : seconds) * 1000)
@@ -3079,7 +3055,7 @@ function Notices({ notice, seconds, onClose }: { notice: Notice; seconds: number
 }
 
 function Tip({ text, keys, onClose }: { text: string; keys: string[]; onClose: () => void }) {
-  const close = useStable(onClose)
+  const close = useLatest(onClose)
   React.useEffect(() => {
     const timer = window.setTimeout(close, 3200)
     return () => window.clearTimeout(timer)

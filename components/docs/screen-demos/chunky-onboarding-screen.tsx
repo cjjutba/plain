@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import { ChunkyOnboardingScreen, type ChunkyOnboardingStep } from "@/components/screens/chunky-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: ChunkyOnboardingStep; label: string }[] = [
   { value: "subject", label: "Subject" },
@@ -21,7 +21,7 @@ const STEPS: { value: ChunkyOnboardingStep; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-function ChunkyOnboardingDemo() {
+export default function ChunkyOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true, "Setup is finished", "max-sm:top-9 max-sm:right-4 max-sm:bottom-auto max-sm:left-auto");
   const tries = useRef(0);
   const asks = useRef(0);
@@ -58,13 +58,5 @@ function ChunkyOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function ChunkyOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <ChunkyOnboardingDemo />
-    </Asked>
   );
 }

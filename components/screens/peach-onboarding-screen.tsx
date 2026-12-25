@@ -620,6 +620,16 @@ function PeachOnboardingScreen({
     </FieldError>
   )
 
+  const line = (name: "firstName" | "lastName" | "company", question: string, autoComplete: string, placeholder: string, first?: boolean) => (
+    <div>
+      <label htmlFor={id + name} className={cn(label, "block")}>
+        {question}
+      </label>
+      <input {...field(name)} data-first={first} data-piece value={answers[name]} onChange={(event) => set({ [name]: event.target.value })} autoComplete={autoComplete} placeholder={placeholder} className={cn(control, "mt-1 block")} />
+      {problem(name)}
+    </div>
+  )
+
   const words: Record<PeachOnboardingStep, { title: string; text?: string; button?: string }> = {
     welcome: { title: `Welcome to ${appName}, one home for everyone you know`, button: "Next" },
     name: { title: "Let's make this space yours", text: "Two minutes, and you are ready to go", button: "Next" },
@@ -722,32 +732,14 @@ function PeachOnboardingScreen({
 
               {step === "name" && (
                 <Fields>
-                  <div>
-                    <label htmlFor={id + "firstName"} className={cn(label, "block")}>
-                      What&apos;s your first name?
-                    </label>
-                    <input {...field("firstName")} data-first data-piece value={answers.firstName} onChange={(event) => set({ firstName: event.target.value })} autoComplete="given-name" placeholder="Jo" className={cn(control, "mt-1 block")} />
-                    {problem("firstName")}
-                  </div>
-                  <div>
-                    <label htmlFor={id + "lastName"} className={cn(label, "block")}>
-                      What&apos;s your last name?
-                    </label>
-                    <input {...field("lastName")} data-piece value={answers.lastName} onChange={(event) => set({ lastName: event.target.value })} autoComplete="family-name" placeholder="Rivera" className={cn(control, "mt-1 block")} />
-                    {problem("lastName")}
-                  </div>
+                  {line("firstName", "What's your first name?", "given-name", "Jo", true)}
+                  {line("lastName", "What's your last name?", "family-name", "Rivera")}
                 </Fields>
               )}
 
               {step === "company" && (
                 <Fields>
-                  <div>
-                    <label htmlFor={id + "company"} className={cn(label, "block")}>
-                      What is your company called?
-                    </label>
-                    <input {...field("company")} data-first data-piece value={answers.company} onChange={(event) => set({ company: event.target.value })} autoComplete="organization" placeholder="Acme" className={cn(control, "mt-1 block")} />
-                    {problem("company")}
-                  </div>
+                  {line("company", "What is your company called?", "organization", "Acme", true)}
                   {(
                     [
                       ["companyType", "What kind of company is it?", companyTypes],

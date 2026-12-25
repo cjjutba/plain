@@ -6,7 +6,7 @@ import { PaperDocsScreen, type DocPage, type PaperDocsScreenProps } from "@/comp
 import { toast } from "@/components/ui/toast";
 
 import { docPages, ME, MORE_COVERS, NOW, PEOPLE, TEAMS, TEMPLATES } from "../samples/paper-docs-screen";
-import { Asked, later, useViews } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Page" },
@@ -54,23 +54,10 @@ function Mark() {
   );
 }
 
-/** The tools are at the bottom on a phone, so the menu of this demo goes to the top. */
-function usePhone() {
-  return React.useSyncExternalStore(
-    (listener) => {
-      const query = window.matchMedia("(max-width: 639px)");
-      query.addEventListener("change", listener);
-      return () => query.removeEventListener("change", listener);
-    },
-    () => window.matchMedia("(max-width: 639px)").matches,
-    () => false
-  );
-}
-
-function PaperDocsScreenDemo() {
+export default function PaperDocsScreenPreview() {
   const [open, setOpen] = React.useState("fold");
-  const phone = usePhone();
-  const { view, picked, picker } = useViews(VIEWS, phone ? "above-bar" : "bottom-right");
+  const wide = useWide();
+  const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
   return (
     <>
       <PaperDocsScreen
@@ -108,13 +95,5 @@ function PaperDocsScreenDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PaperDocsScreenPreview() {
-  return (
-    <Asked>
-      <PaperDocsScreenDemo />
-    </Asked>
   );
 }

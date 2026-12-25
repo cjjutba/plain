@@ -3,7 +3,7 @@
 import { WaveAuthScreen, type WaveAuthStep } from "@/components/screens/wave-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, checkCode, later, useSteps } from "./shared";
+import { checkCode, later, useSteps } from "./shared";
 
 const STEPS: { value: WaveAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -24,7 +24,7 @@ const STEPS: { value: WaveAuthStep; label: string }[] = [
 /* The steps that are about an account that is already known. */
 const KNOWN = ["verify", "verified", "sent", "new-password"];
 
-function WaveAuthDemo() {
+export default function WaveAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true);
   return (
     <>
@@ -59,13 +59,5 @@ function WaveAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function WaveAuthScreenPreview() {
-  return (
-    <Asked>
-      <WaveAuthDemo />
-    </Asked>
   );
 }

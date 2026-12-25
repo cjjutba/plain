@@ -5,7 +5,7 @@ import "@fontsource-variable/fira-code"
 
 import * as React from "react"
 
-import { attempt, followLink, initials, newId } from "@/lib/block-utils"
+import { attempt, followLink, initials, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, emptied, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -400,7 +400,12 @@ function measureOf(c: Cell | undefined, measure: Measure): number | null {
   const sum = c.nums.reduce((a, b) => a + b, 0)
   if (measure === "sum") return sum
   if (measure === "average") return sum / c.nums.length
-  const sorted = [...c.nums].sort((a, b) => a - b)
+  return middle(c.nums)
+}
+/** The median. With an even number of values it is halfway between the two in the middle. */
+function middle(list: number[]) {
+  if (!list.length) return null
+  const sorted = [...list].sort((a, b) => a - b)
   const half = sorted.length >> 1
   return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
 }
@@ -558,7 +563,6 @@ function byWho(data: AnalyticsData, by: string | undefined, from: number, to: nu
   }
   return people
 }
-const middle = (list: number[]) => (list.length ? [...list].sort((a, b) => a - b)[list.length >> 1] : null)
 
 function answerFunnel(data: AnalyticsData, report: AnalyticsReport): FunnelAnswer {
   const { from, to, starts, stop } = bucketsOf(report, data.now)
@@ -2599,10 +2603,7 @@ function InsightsTable({ report, answer, lines, shown, onToggle, onManual, total
     <div className="flex h-full min-h-0 flex-col">
       {report.breakdown.length > 0 && !total && (
         <div className="flex shrink-0 items-center gap-2 ps-3 pb-2 max-md:ps-0">
-          <label className="flex h-8 w-[300px] min-w-0 items-center gap-2.5 rounded-[6px] bg-fill px-2.5 focus-within:ring-1 focus-within:ring-(--focus) max-md:h-10 max-md:flex-1">
-            <SearchIcon play="none" className="size-4 shrink-0 text-ink-2" />
-            <input aria-label="Search the table" placeholder="Search" value={words} onChange={(e) => setWords(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
-          </label>
+          <SearchField label="Search the table" placeholder="Search" value={words} onChange={setWords} className="w-[300px] min-w-0 max-md:flex-1" />
           {onManual && <SegmentMenu picked={!!report.picked} onPick={onManual} />}
         </div>
       )}
@@ -2823,7 +2824,6 @@ function RetentionTable({ report, answer, lines, shown, onToggle }: { report: An
 
 /* The row over a chart. */
 const toDate = (day: string) => new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)))
-const fromDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 /** The days to look at, as chips, and a calendar for any other. */
 function DateBar({ range, onChange, now, plus, defaultOpen }: { range?: ReportRange; onChange: (range: ReportRange | undefined) => void; now: number; /** Adds a chip that leaves each report its own time. */ plus?: boolean; defaultOpen?: boolean }) {
@@ -2878,7 +2878,7 @@ function DateBar({ range, onChange, now, plus, defaultOpen }: { range?: ReportRa
               disabled={{ after: toDate(dayOf(now)) }}
               selected={{ from: toDate(draft.from), to: toDate(draft.to) }}
               onSelect={(_, day) => {
-                const picked = fromDate(day)
+                const picked = localDay(day)
                 /* The first press starts a new stretch, the second one ends it. */
                 setDraft((d) => (d.from !== d.to || picked < d.from ? { from: picked, to: picked } : { from: d.from, to: picked }))
               }}
@@ -3615,15 +3615,7 @@ function BoardPage({ board, reports, notes, project, onOpen, onHome, onMenu, onC
   }
   const addMenu = (
     <MenuList align="start" className="w-72" onCloseAutoFocus={startWriting}>
-      {onNewReport && KINDS.map((k) => (
-        <DropdownMenuItem key={k.value} className={cn(item, "items-start")} onSelect={() => onNewReport(k.value)}>
-          <KindMark kind={k.value} className="mt-0.5" />
-          <span>
-            {k.label}
-            <span className="block text-[12px] font-normal text-ink-2">{k.hint}</span>
-          </span>
-        </DropdownMenuItem>
-      ))}
+      {onNewReport && <KindItems onPick={onNewReport} />}
       <DropdownMenuItem className={cn(item, "items-start")} onSelect={() => setTimeout(() => add({ text: "", wide: 4, tall: 180 }))}>
         <TypeIcon play="none" className="mt-0.5 size-[19px]" />
         <span>
@@ -3840,11 +3832,23 @@ function PageTitle({ title, hint, children }: { title: string; hint?: string; ch
     </div>
   )
 }
-function SearchField({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+/** A row in a menu for each kind of report. */
+function KindItems({ onPick }: { onPick: (kind: ReportKind) => void }) {
+  return KINDS.map((k) => (
+    <DropdownMenuItem key={k.value} className={cn(item, "items-start")} onSelect={() => onPick(k.value)}>
+      <KindMark kind={k.value} className="mt-0.5" />
+      <span>
+        {k.label}
+        <span className="block text-[12px] font-normal text-ink-2">{k.hint}</span>
+      </span>
+    </DropdownMenuItem>
+  ))
+}
+function SearchField({ value, onChange, label, placeholder = label, className = "w-64 max-md:w-full" }: { value: string; onChange: (value: string) => void; label: string; placeholder?: string; className?: string }) {
   return (
-    <label className="flex h-8 w-64 items-center gap-2.5 rounded-[6px] bg-fill px-2.5 focus-within:ring-1 focus-within:ring-(--focus) max-md:h-10 max-md:w-full">
-      <SearchIcon play="none" className="size-4 text-ink-2" />
-      <input aria-label={label} placeholder={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
+    <label className={cn("flex h-8 items-center gap-2.5 rounded-[6px] bg-fill px-2.5 focus-within:ring-1 focus-within:ring-(--focus) max-md:h-10", className)}>
+      <SearchIcon play="none" className="size-4 shrink-0 text-ink-2" />
+      <input aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none focus-visible:outline-hidden forced-colors:-outline-offset-2 placeholder:text-ink-2 max-md:text-[16px]" />
     </label>
   )
 }
@@ -4928,12 +4932,7 @@ function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, a
                   <span>Board<span className="block text-[12px] font-normal text-ink-2">Reports side by side, with words</span></span>
                 </DropdownMenuItem>
               )}
-              {onNewReport && KINDS.map((k) => (
-                <DropdownMenuItem key={k.value} className={cn(item, "items-start")} onSelect={() => onNewReport(k.value)}>
-                  <KindMark kind={k.value} className="mt-0.5" />
-                  <span>{k.label}<span className="block text-[12px] font-normal text-ink-2">{k.hint}</span></span>
-                </DropdownMenuItem>
-              ))}
+              {onNewReport && <KindItems onPick={onNewReport} />}
             </MenuList>
           </DropdownMenu>
         )}
