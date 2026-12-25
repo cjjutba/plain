@@ -1,10 +1,9 @@
 /* The small parts that no other test loads. What needs a real layout, such as dragging a Resizable, is not covered. */
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PageHeader } from "@/components/blocks/page-header";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
@@ -150,51 +149,5 @@ describe("Separator and Skeleton", () => {
     expect(screen.getByTestId("wait").classList.contains("rounded-lg")).toBe(false);
     rerender(<Separator decorative={false} orientation="vertical" />);
     expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("vertical");
-  });
-});
-
-describe("PageHeader", () => {
-  it("has one h1, goes through onNavigate, and marks the open view", () => {
-    const onNavigate = vi.fn();
-    render(
-      <PageHeader
-        title="Website"
-        description="Everything for the launch."
-        back={{ label: "Projects", href: "/projects" }}
-        tabs={[{ label: "Tasks", href: "/projects/1", count: 0 }, { label: "Files", href: "/projects/1/files" }]}
-        current="/projects/1"
-        onNavigate={onNavigate}
-      />,
-    );
-    expect(screen.getAllByRole("heading").map((h) => [h.tagName, h.textContent])).toEqual([["H1", "Website"]]);
-    expect(screen.queryByRole("button")).toBeNull();
-    const views = within(screen.getByRole("navigation", { name: "Views" }));
-    expect(views.getByRole("link", { name: /^Tasks/ }).getAttribute("aria-current")).toBe("page");
-    expect(views.getByRole("link", { name: "Files" }).getAttribute("aria-current")).toBeNull();
-    fireEvent.click(screen.getByRole("link", { name: "Projects" }));
-    fireEvent.click(views.getByRole("link", { name: "Files" }));
-    expect(onNavigate.mock.calls).toEqual([["/projects"], ["/projects/1/files"]]);
-    /* A new tab is the browser's. */
-    fireEvent.click(views.getByRole("link", { name: "Files" }), { metaKey: true });
-    expect(onNavigate).toHaveBeenCalledTimes(2);
-  });
-
-  it("keeps the main action in sight and a destructive one in the menu", async () => {
-    const [onNew, onShare, onDelete] = [vi.fn(), vi.fn(), vi.fn()];
-    render(
-      <PageHeader
-        title="Website"
-        action={{ label: "New task", onSelect: onNew }}
-        actions={[{ label: "Share", onSelect: onShare }, { label: "Delete", onSelect: onDelete, destructive: true }]}
-      />,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "New task" }));
-    await userEvent.click(screen.getByRole("button", { name: "Share" }));
-    expect(onNew).toHaveBeenCalledOnce();
-    expect(onShare).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "More actions" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
-    await waitFor(() => expect(onDelete).toHaveBeenCalledOnce());
   });
 });

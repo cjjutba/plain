@@ -2,38 +2,42 @@ import type { Entry } from "@/lib/library";
 
 /*
  * What was added, the newest first, for the library home. A line is what came at the same
- * time: products, a set or a group of screens, or the blocks. The page takes one of each in
- * turn, so a large set doesn't push the others down. A set that is not here comes first, so
- * a new one shows up by itself. Add its line at the top with the next one.
+ * time: products, or a set or a group of screens. The page takes one of each in turn, so a
+ * large set doesn't push the others down. A set that is not here comes first, so a new one
+ * shows up by itself. Add its line at the top with the next one.
  */
-const ADDED: string[][] = [
-  ["products", "studio", "workspace", "money", "billing", "console", "applications", "booking"],
-  ["onboarding"],
-  ["auth"],
-  ["blocks"],
-];
+const ADDED: string[][] = [["products", "studio", "workspace", "money", "billing", "console", "applications", "booking"], ["onboarding"], ["auth"]];
 
-/** The kinds the library home shows as pictures. */
-export type LibraryKind = "product" | "screen" | "block";
-/** An entry with its picture, and only what a card needs. The home page carries the first ones. */
-export type LibraryCard = Pick<Entry, "title" | "href" | "pro" | "mode"> & { kind: LibraryKind; pictures: NonNullable<Entry["pictures"]> };
+/** What a card needs of an entry. The home page carries the first ones. */
+export type LibraryCard = Pick<Entry, "kind" | "title" | "href" | "pro" | "mode" | "pictures" | "thumb">;
 
-const KINDS: readonly string[] = ["product", "screen", "block"] satisfies LibraryKind[];
+const cardOf = ({ kind, title, href, pro, mode, pictures, thumb }: Entry): LibraryCard => ({ kind, title, href, pro, mode, pictures, thumb: pictures ? undefined : thumb });
 
-/** The cards of the library home, the newest first. The screens and blocks of a product are on its own page. */
-export function latestCards(entries: Entry[]): LibraryCard[] {
-  const sources = new Map<string, LibraryCard[]>();
-  for (const { kind, title, href, pro, mode, pictures, group } of entries) {
-    if (!KINDS.includes(kind) || !pictures || (pro && kind === "block")) continue;
-    const source = kind === "product" ? "products" : kind === "block" ? "blocks" : group;
-    if (!source) continue;
-    sources.set(source, [...(sources.get(source) ?? []), { kind: kind as LibraryKind, title, href, pro, mode, pictures }]);
+/** The first of each list, then the second of each, and so on. */
+const inTurn = <T>(lists: T[][]) => Array.from({ length: Math.max(0, ...lists.map((list) => list.length)) }, (_, at) => lists.flatMap((list) => list.slice(at, at + 1))).flat();
+
+function groupBy(entries: Entry[], nameOf: (entry: Entry) => string | undefined) {
+  const groups = new Map<string, LibraryCard[]>();
+  for (const entry of entries) {
+    const name = nameOf(entry);
+    if (name) groups.set(name, [...(groups.get(name) ?? []), cardOf(entry)]);
   }
-  const known = new Set(ADDED.flat());
-  const batches = [[...sources.keys()].filter((name) => !known.has(name)), ...ADDED];
-  return batches.flatMap((names) => {
-    const lists = names.flatMap((name) => (sources.has(name) ? [sources.get(name)!] : []));
-    const longest = Math.max(0, ...lists.map((list) => list.length));
-    return Array.from({ length: longest }, (_, at) => lists.flatMap((list) => list[at] ?? [])).flat();
-  });
+  return groups;
 }
+
+/** The products and the screens, the newest first. The screens of a product are on its own page. */
+export function latestCards(entries: Entry[]): LibraryCard[] {
+  const groups = groupBy(entries, ({ kind, group }) => (kind === "product" ? "products" : kind === "screen" ? group : undefined));
+  const known = new Set(ADDED.flat());
+  return [[...groups.keys()].filter((name) => !known.has(name)), ...ADDED].flatMap((names) => inTurn(names.flatMap((name) => (groups.has(name) ? [groups.get(name)!] : []))));
+}
+
+/** The blocks of the products, one of each product in turn. */
+export const blockCards = (entries: Entry[]) => inTurn([...groupBy(entries, ({ kind, from }) => (kind === "block" ? from : undefined)).values()]);
+
+/** The cards of the pages someone saved, by their addresses. A page of any kind can be saved. */
+export const savedCards = (entries: Entry[], saved: string[]) =>
+  saved.flatMap((name) => {
+    const entry = entries.find(({ href }) => href === `/${name}`);
+    return entry ? [cardOf(entry)] : [];
+  });

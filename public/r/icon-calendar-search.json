@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-calendar-search",
+  "title": "Calendar search icon",
+  "description": "It looks for a day.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/calendar-search.tsx",
+      "content": "import { Icon, drift, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M9.2 10a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0ZM8.75 11.15l1.35 1.35\", cut: true, stone: true },\n  { part: \"line\", as: \"line\", d: \"M2.5 6.5h11\", lined: true },\n  { part: \"line\", as: \"body\", d: \"M5.25 2.5h5.5c1.85 0 2.75.9 2.75 2.75V6.5h-11V5.25C2.5 3.4 3.4 2.5 5.25 2.5Z\", over: true, filled: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", lined: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", over: true, filled: true },\n]\n\n/* It looks for a day. */\nconst motion: IconMotion = {\n  rings: hop(0.9, \"8px 4px\"),\n  page: settle(0.5, { delay: 200 }),\n  line: settle(0.2, { delay: 200 }),\n  mark: drift(0.7),\n}\n\nfunction CalendarSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CalendarSearchIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/calendar-search.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

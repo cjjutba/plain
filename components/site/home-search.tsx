@@ -26,6 +26,7 @@ const HOLD = 4200;
 const COME = 700;
 const STEP = 70;
 
+const COPIES = [0, 1, 2];
 const isWide = (n: number) => n % 2 === 0;
 
 /** The pictures of a search are asked for while the one before it is on the page. After a while it goes on without them. */
@@ -52,8 +53,8 @@ const Shot = ({ picture, className, style }: { picture: Picture; className?: str
  * are there, the row turns into what they find. The words are a button that opens the search
  * of the site, and every picture is a link.
  *
- * There are two copies of the row, so the end meets the start (.home-row in globals.css). It
- * all waits for the button, which stops the rest of the page too, for the mouse, for the keyboard
+ * There are three copies of the row, so the end meets the start and two of them always cover a
+ * wide window (.home-row in globals.css). It all waits for the button, which stops the rest of the page too, for the mouse, for the keyboard
  * and when it is out of view.
  * For people who ask for less motion it stands still, and they scroll the row.
  */
@@ -113,10 +114,10 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
     const moving = el.getAnimations()[0];
     const timing = moving?.effect?.getComputedTiming();
     if (!timing) return;
-    const half = el.offsetWidth / 2;
+    const one = el.offsetWidth / COPIES.length;
     /* Never the very end, which is the start again. */
-    const x = Math.min(-1, Math.max(-half, (window.innerWidth - item.offsetWidth) / 2 - item.offsetLeft));
-    moving.currentTime = (timing.delay ?? 0) + (1 + x / half) * Number(timing.duration);
+    const x = Math.min(-1, Math.max(-one, (window.innerWidth - item.offsetWidth) / 2 - item.offsetLeft));
+    moving.currentTime = (timing.delay ?? 0) + (1 + x / one) * Number(timing.duration);
   };
 
   const { words, finds } = queries[at];
@@ -151,11 +152,11 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
       >
         <div className="overflow-clip motion-reduce:overflow-x-auto">
           <div ref={track} className="home-row-track flex w-max motion-reduce:pl-3 motion-reduce:sm:pl-8">
-            {[false, true].map((copy) => (
-              <ul key={String(copy)} role="list" aria-hidden={copy || undefined} className={cn("flex", copy && "motion-reduce:hidden")}>
+            {COPIES.map((copy) => (
+              <ul key={copy} role="list" aria-hidden={copy > 0 || undefined} className={cn("flex", copy > 0 && "motion-reduce:hidden")}>
                 {finds.map((find, n) => (
                   <li key={n} onFocus={(e) => show(e.currentTarget)} className="mr-3 shrink-0 sm:mr-5">
-                    <Link href={`/screens/${find.id}`} prefetch={false} tabIndex={copy ? -1 : undefined} className={cn("relative block h-(--row-height) overflow-hidden rounded-card bg-fill focus-ring-inset after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line", isWide(n) ? "aspect-[1.6]" : "aspect-[0.6]")}>
+                    <Link href={`/screens/${find.id}`} prefetch={false} tabIndex={copy > 0 ? -1 : undefined} className={cn("relative block h-(--row-height) overflow-hidden rounded-card bg-fill focus-ring-inset after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line", isWide(n) ? "aspect-[1.6]" : "aspect-[0.6]")}>
                       {before !== undefined && <Shot key={queries[before].finds[n].id} picture={queries[before].finds[n].picture} />}
                       {/* The one that comes is drawn over the other, which stays under it. */}
                       <Shot key={find.id} picture={find.picture} className={before === undefined ? undefined : "home-come"} style={{ animationDelay: `${n * STEP}ms`, animationDuration: `${COME}ms` }} />

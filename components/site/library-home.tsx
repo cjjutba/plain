@@ -1,11 +1,10 @@
 import Link from "next/link";
 
-import { BLOCKS, BLOCK_CATEGORIES } from "@/lib/blocks";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICON_CATEGORIES } from "@/lib/icons";
 import { latestCards } from "@/lib/latest";
 import { library } from "@/lib/library";
-import { PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, partsOfKind } from "@/lib/pro";
 import { SCREEN_CATEGORIES } from "@/lib/screens";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +21,8 @@ const NAMES = 5;
 type Name = { label: string; href: string; pro?: boolean };
 type Column = { title: string; href: string; /** All of it is Pro, so the title says it once. */ pro?: boolean; names: Name[] };
 
+/* A block from five products, by the name of its picture. */
+const BLOCKS = ["loft-composer", "coffer-movements", "weft-review-list", "vane-query-builder", "alcove-colour-picker"];
 /* The parts people look for most. */
 const PARTS = ["button", "dialog", "calendar", "data-table", "command"];
 
@@ -36,7 +37,7 @@ const COLUMNS: Column[] = [
       ...PRO_SETS.map(({ id, label }) => ({ label: label.split(" and ")[0], href: `/screens/${id}`, pro: true })),
     ],
   },
-  { title: "Blocks", href: "/blocks", names: BLOCK_CATEGORIES.filter(({ id }) => BLOCKS.some((block) => block.category === id)).map(({ id, label }) => ({ label, href: `/blocks/${id}` })) },
+  { title: "Blocks", href: "/blocks", pro: true, names: BLOCKS.flatMap((name) => PRO_PRODUCTS.flatMap((product) => partsOfKind(product, "block").filter((part) => part.name === name).map(({ title, slug }) => ({ label: title, href: `/products/${product.slug}/${slug}` })))) },
   { title: "Components", href: "/components", names: PARTS.map((name) => ({ label: COMPONENTS.find((one) => one.name === name)!.title, href: `/components/${name}` })) },
   { title: "Icons", href: "/icons", names: ICON_CATEGORIES.map(({ id, label }) => ({ label: label.split(" and ")[0], href: `/icons#icons-${id}` })) },
 ];

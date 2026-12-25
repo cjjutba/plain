@@ -91,10 +91,12 @@ function Groups({ all, groups, current }: { all: { href: string; label: string }
 
 /** Every group with its first cards, and a link to the rest. */
 export function Overview({ title, text, kind, href, groups, first }: { title: string; text: string; kind: "screen" | "block"; href: string; groups: OverviewGroup[]; /** How many cards a group shows here. */ first: number }) {
+  const allPro = groups.every((group) => group.pro);
   return (
     <div className={cn("group/overview", FRAME)}>
-      <Title title={title} text={text}>
-        <Show noun={`${kind}s`} groups={groups} />
+      {/* With only Pro there is nothing to filter, and one badge says it for all of them. */}
+      <Title title={title} pro={allPro} text={text}>
+        {!allPro && <Show noun={`${kind}s`} groups={groups} />}
       </Title>
       <Groups all={{ href, label: "All" }} groups={groups} />
       <ListResults kind={kind}>
@@ -106,7 +108,7 @@ export function Overview({ title, text, kind, href, groups, first }: { title: st
                 {group.label}
               </Link>
             </h2>
-            {group.pro && <ProBadge />}
+            {group.pro && !allPro && <ProBadge />}
             {group.cards.length > first && (
               <Link href={group.href} aria-label={`See all ${group.cards.length} in ${group.label}`} className="group/all ml-auto flex shrink-0 items-center gap-1.5 rounded-sm text-[14px] text-ink-2 transition-colors hover:text-ink focus-ring">
                 See all {group.cards.length}

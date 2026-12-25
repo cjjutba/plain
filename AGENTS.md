@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Plain
 
-Plain is a white and black UI kit (tokens, components, blocks and screens)
+Plain is a white and black UI kit (tokens, components and screens)
 shipped as a shadcn registry and built on Radix. This repo is the registry and the public site at https://plain.cjjutba.dev.
 
 Read `DESIGN.md` before building or restyling anything. `README.md` has the
@@ -29,24 +29,22 @@ when a task leaves you a choice.
 
 - `registry/plain/tokens.css`: every colour, radius and density value.
 - `app/globals.css`: all the styles, for `/view`. `app/site.css` is the same
-  without the classes of the screens and the blocks, for every other page. So
-  draw a screen or a block in a `/view` frame or as a picture, never straight on
+  without the classes of the screens, for every other page. So
+  draw a screen in a `/view` frame or as a picture, never straight on
   a page of the site.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
-- `components/blocks/`: the blocks that ship, one file each, built only from
-  `components/ui/`. Each is a `registry:block` item in `registry.json`.
-- `lib/blocks.ts`: every block (category, description, usage, notes, props,
-  preview height). The sidebar, search, block pages, markdown and MCP server
-  read it. The live demo is in `components/docs/block-demos/`, and
-  `app/view/[name]/` shows it alone for the preview frames. `app/try/[name]/` is
+- `components/blocks/`: what several screens share, which is the sign in buttons. It
+  ships with them and is not listed anywhere. There are no free blocks: the ones on
+  `/blocks` are parts of the Pro products.
+- `components/screens/`: the screens that ship, one file each, built from
+  `components/ui/`. Their names end in `-screen`, so they never clash with
+  a component. Each is a `registry:block` item in `registry.json`.
+- `app/view/[name]/` shows a screen alone for the preview frames. `app/try/[name]/` is
   where people use one: that frame as large as the window, under a thin bar
   (`components/site/try-window.tsx`).
-- `components/screens/`: the screens that ship, one file each, built from
-  `components/blocks/`. Their names end in `-screen`, so they never clash with
-  a block. Each is a `registry:block` item in `registry.json`.
-- `lib/screens.ts`: every screen, the same shape as a block, with its own
+- `lib/screens.ts`: every screen (category, description, usage, notes, props), with its own
   categories in `SCREEN_CATEGORIES`. The screens page, the sidebar, the search
   and the MCP server group them by it. The live demos are in `components/docs/screen-demos/` and link
   to each other through `/view/<name>`.
@@ -74,18 +72,18 @@ when a task leaves you a choice.
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
 - `components/docs/built-page.tsx` and `frame-card.tsx`: the page with the live
-  preview and the overview card with a picture that blocks and screens share.
-  The picture of a free one has "Try it" on it (`components/site/try-link.tsx`),
+  preview of a free screen, and its card with a picture on the overview.
+  The picture has "Try it" on it (`components/site/try-link.tsx`),
   which opens it live. Put it on every new list of free pictures. The home page has
   none: its pictures are quiet, and the page of a screen opens it live.
 - `components/docs/overview.tsx`: the page with every screen or block, and the page
-  of one group (`/screens/auth`, `/blocks/data`). `groups.tsx` says what the groups
-  hold. A group never has the name of a block or a screen, because they share one
+  of one group (`/screens/auth`, `/blocks/ai-assistant-app`). `groups.tsx` says what the groups
+  hold. A group never has the name of a screen, because they share one
   address. A product's screens are only on its own page.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
-  `footer-art.tsx` draws the mark behind the links of the footer, with characters.
+  `footer-art.tsx` draws the hills behind the links of the footer, with dots that turn into characters near the mouse.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
   repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
@@ -121,14 +119,14 @@ when a task leaves you a choice.
   the `member:` and `visitor:` classes show the right one. The library has no login: every page of it is open.
 - `components/site/library-home.tsx` and `library-grid.tsx`: that library, with its names, tabs and
   pictures. A visitor sees the top of it in a window under the headline. `lib/latest.ts` has the order
-  of "Latest". Add a line there with a new set of screens.
+  of "Latest" and what the other tabs show. Add a line there with a new set of screens.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
   (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
   fan at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
   read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, for less motion and with the button.
-- `public/shots/`: pictures of the free screens and the blocks. The home page and the
+- `public/shots/`: pictures of the free screens. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
 - `app/(docs)/` and `components/docs/`: the docs (`/docs`), the design system
@@ -136,7 +134,7 @@ when a task leaves you a choice.
   `app/(product)/`, because every page carries the lists its sidebar gets and those
   get only their own. Full width, with a
   sidebar on the left that lists the section you are in (`sidebar.tsx`) and
-  shows a block or screen live when it is pointed at (`peek.tsx`). Its filter
+  shows a screen live when it is pointed at (`peek.tsx`). Its filter
   uses `ALIASES` from `lib/kit-search.ts`. Its groups fold, and
   `lib/folds.ts` keeps what someone folded. The name of a group opens the
   group and the arrow folds it. Screens and blocks start folded. The icons
@@ -156,7 +154,7 @@ when a task leaves you a choice.
   read it.
 - `components/docs/demos/`: one live demo per component, a file each, with a
   default export. `index.tsx` lists them by name and loads each one on its own,
-  so a page never downloads the others. `block-demos/` and `screen-demos/` work
+  so a page never downloads the others. `screen-demos/` works
   the same way.
 - `lib/details/`: the longer guide on each component page (when not to use
   it, examples, keyboard, accessibility, motion, small screens, notes for
@@ -187,8 +185,7 @@ when a task leaves you a choice.
   to be added to the script too.
 - `lib/accounts.ts`, `app/(site)/(account)/` and `components/site/account/`: the pages to sign in, for the
   account and after paying. They are off on the live site, and what they ask is answered by a server that is
-  not here. Read `docs/ACCOUNTS.md` before a change. Signing in is made of two blocks, the only ones a page
-  of the site draws, and `app/site.css` keeps their classes.
+  not here. Read `docs/ACCOUNTS.md` before a change. Signing in uses the sign in buttons of the screens.
 - `lib/install.ts`: the install steps, and the file names Plain shares with
   shadcn. `lib/registry.ts`: what each registry item writes and brings.
   `lib/kit-search.ts`: the search behind the MCP server, with its aliases.
@@ -214,7 +211,7 @@ when a task leaves you a choice.
   exceptions are the deliberately bad "generated" card in
   `components/site/compare.tsx`, the provider logos, and the `look` at the top
   of a screen that has its own.
-- The components, the blocks and the site are white and black with one blue
+- The components and the site are white and black with one blue
   accent, `--brand`. `DESIGN.md` says where it goes. The main button stays ink.
   An app sets `--brand` for a colour of its own. There is no `data-brand`, and
   don't add colour presets back.
@@ -227,7 +224,7 @@ when a task leaves you a choice.
   proportions with one `stone`, and a motion from `icon-motion.ts` that takes less
   than a second. The styles come by themselves. `DESIGN.md` has the rules. Then add it to the
   four places above.
-- A component, block or screen that uses an icon lists `@plain/icon-<name>`
+- A component or screen that uses an icon lists `@plain/icon-<name>`
   under `registryDependencies`.
 - Provider logos (Claude, ChatGPT, Grok Build and so on) live in
   `components/site/brand-icons.tsx` in their own colours. A logo whose real
@@ -257,24 +254,20 @@ when a task leaves you a choice.
   `components/docs/demos/`. Its page, its sidebar link, its search result
   and the counts come from those two. Then give it a guide in `lib/details/`
   and two to four examples in `components/docs/examples/`.
-- A new block is a file in `components/blocks/`, an item in `registry.json`
-  listing every Plain part it imports, an entry in `lib/blocks.ts` and a demo
-  in `block-demos/`. A block never ships sample people, bills or messages:
-  data props start empty and the samples live in
-  `components/docs/samples/` for the demos. Call back on every change so an
-  app can save it.
+- Don't add a block in Plain's own look. New parts come from real products.
 - Every callback that saves something may be async and is awaited. It fails by
   throwing or by answering `{ error: "Say why" }`, which `attempt` in
   `lib/block-utils.ts` reads. Any other answer means it worked, so its type is
-  `SaveAnswer`. On failure the block puts back what it showed and says so. A
+  `SaveAnswer`. On failure the screen puts back what it showed and says so. A
   create may answer the saved item, so the server's id is used. A control whose
   callback is missing is not drawn.
 - `lib/block-utils.ts` also has the shared link handler, initials, money, dates
   and ids. Use it instead of copying them.
 - A new screen is a file in `components/screens/`, an item in `registry.json`
-  listing every block and component it imports, an entry in `lib/screens.ts`
-  and a demo in `screen-demos/`. Build it from blocks. If a block needs a
-  small prop for it, add the prop to the block instead of copying its markup.
+  listing every component it imports, an entry in `lib/screens.ts`
+  and a demo in `screen-demos/`. Build it from the components. It never ships
+  sample people, bills or messages: data props start empty and the samples live in
+  `components/docs/samples/`. Call back on every change so an app can save it.
 - A new screen looks like a real product: its steps, layout, sizes, spacing,
   colours, corners and type. Never average several looks into one.
 - Never name a reference in this repo: no company or product that a screen was
@@ -294,7 +287,7 @@ when a task leaves you a choice.
   comes from an `@fontsource-variable` package, imported in the screen's file
   and listed under `dependencies`, so it never touches the app's own font.
   Set `mode` in `lib/screens.ts` to the mode its preview starts in.
-- Every component, block and screen in this repository is free. Don't put one
+- Every component and screen in this repository is free. Every block on the site is a part of a Pro product. Don't put one
   behind Pro.
 - Never put anything from Plain Pro here but its names, descriptions, search
   words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
@@ -302,7 +295,7 @@ when a task leaves you a choice.
 - Everything from Pro has `ProBadge` wherever it is listed or shown. In the sidebar a
   group that is all Pro has it once, on its name, and so do the lists on the home page.
   The products page and a product's own page have it once, beside the title. What is free has no badge and no
-  "Free" label. Only the filter on Screens and Blocks says Free.
+  "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
 - A new docs or design system page is a folder under `app/(docs)/` plus one
@@ -399,7 +392,7 @@ pnpm check   # lint, typecheck, check:consistency, test, build, check:size
 
 `pnpm typecheck` runs `next typegen` before `tsc`, so it works on a fresh
 clone. `pnpm check:consistency` (`scripts/check-consistency.ts`) fails when
-the lists above disagree: registry.json, public/r, the catalog, blocks,
+the lists above disagree: registry.json, public/r, the catalog,
 screens, demos, details, examples, the four icon places, the design tokens
 and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the

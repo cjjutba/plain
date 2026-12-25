@@ -1,15 +1,12 @@
 /*
- * The styles of every page but the previews. The screens and the blocks only
+ * The styles of every page but the previews. The screens only
  * run inside /view, and their own classes are most of globals.css, so a page
  * of the site leaves them out. /view loads all of globals.css.
  */
 @import "./globals.css";
 
 @source not "../components/screens";
-/* All but the two that people sign in to this site with. */
-@source not "../components/blocks/!(provider-buttons|verify-code).tsx";
 @source not "../components/docs/screen-demos";
-@source not "../components/docs/block-demos";
 /* These hold copies of the same code, as text. */
 @source not "../public";
 @source not "../tests";

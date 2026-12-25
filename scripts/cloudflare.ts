@@ -20,8 +20,7 @@ import { build } from "esbuild";
 
 import { drawingsOf } from "../components/docs/icon-outlines";
 import nextConfig from "../next.config";
-import { blockMarkdown, componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
-import { BLOCKS } from "../lib/blocks";
+import { componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
 import { COMPONENTS } from "../lib/catalog";
 import { packOf, writePack } from "../lib/icon-packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
@@ -61,7 +60,6 @@ function write(path: string, text: string) {
 function markdown() {
   const pages = [
     ["components", COMPONENTS, componentMarkdown],
-    ["blocks", BLOCKS, blockMarkdown],
     ["screens", SCREENS, screenMarkdown],
     ["icons", ICONS, iconMarkdown],
   ] as const;
@@ -155,7 +153,7 @@ function headers(files: string[], everywhere: Header[]) {
     lines("/*", everywhere),
     lines("/_next/static/*", [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]),
     ...["pro", "shots", "people"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
-    ...["components", "blocks", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
+    ...["components", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
     lines("/api/library", type("application/json")),
     lines("/api/icons/*", type("application/json")),
     ...[...pictures].map((path) => lines(path, type("image/png"))),

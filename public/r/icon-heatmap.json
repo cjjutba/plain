@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-heatmap",
+  "title": "Heatmap icon",
+  "description": "The cells light up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/heatmap.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cells\", as: \"body\", d: \"M2.5 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"cells\", as: \"body\", d: \"M7.25 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"cells\", as: \"body\", d: \"M12 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"cells\", as: \"body\", d: \"M2.5 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"cells\", as: \"body\", d: \"M7.25 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"cells\", as: \"body\", d: \"M12 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M7.25 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", stone: true },\n  { part: \"mark\", as: \"body\", d: \"M2.5 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", stone: true },\n  { part: \"mark\", as: \"body\", d: \"M12 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z\", stone: true },\n]\n\n/* The cells light up. */\nconst motion: IconMotion = {\n  cells: settle(0.4),\n  mark: blink(\"8px 8px\"),\n}\n\nfunction HeatmapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeatmapIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/heatmap.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

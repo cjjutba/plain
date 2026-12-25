@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-align-bottom",
+  "title": "Align text bottom icon",
+  "description": "It moves to the bottom.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/align-bottom.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"edge\", as: \"line\", d: \"M1.5 14h13\" },\n  { part: \"mark\", as: \"line\", d: \"M4 10.5h8M4 7h5\", stone: true },\n]\n\n/* It moves to the bottom. */\nconst motion: IconMotion = {\n  edge: settle(0.1),\n  mark: nudge(0, 0.9),\n}\n\nfunction AlignBottomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AlignBottomIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/align-bottom.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

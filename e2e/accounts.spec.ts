@@ -504,7 +504,7 @@ test("a window of the account is closed when someone comes back to the page", as
 });
 
 test("someone who is signed in opens the library in place of the landing page, and signing out brings that back", async ({ page, context, baseURL }) => {
-  await server(page, { email: "mara@example.com", saved: ["blocks/analytics", "screens/sky-auth-screen"] });
+  await server(page, { email: "mara@example.com", saved: ["products/ai-assistant-app/composer", "products/ai-assistant-app/flow-sign-up", "screens/sky-auth-screen"] });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   /* The right one is there before any script of the page has run. */
   await page.goto("/", { waitUntil: "commit" });
@@ -519,13 +519,31 @@ test("someone who is signed in opens the library in place of the landing page, a
   await expect(cards).toHaveCount(24);
   /* What is saved, the newest first. */
   await library.getByRole("button", { name: "Saved" }).press("Enter");
-  await expect(cards).toHaveCount(2);
-  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/blocks/analytics");
-  await library.getByRole("button", { name: "pro", exact: true }).press("Enter");
-  await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByRole("link")).toHaveAttribute("href", "/products/ai-assistant-app/composer");
+  await library.getByRole("button", { name: "free", exact: true }).press("Enter");
+  await expect(cards).toHaveCount(1);
 
   await page.getByRole("button", { name: "Your account" }).click();
   await context.clearCookies();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(landing).toBeVisible();
+  /* What they saved is gone with them. */
+  await expect(library.getByRole("button", { name: "Latest" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the library keeps its pictures when the rest does not load, and tries again", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  await page.route("**/api/library", (route) => route.abort());
+  await page.goto("/");
+  await settled(page);
+  const library = page.getByRole("region", { name: "The library" });
+  const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
+  await library.getByRole("button", { name: "Show more" }).press("Enter");
+  await expect(library.getByText("The library did not load.")).toBeVisible();
+  await expect(cards).toHaveCount(12);
+  await page.unroute("**/api/library");
+  await library.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(cards).toHaveCount(24);
 });

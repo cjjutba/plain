@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-chevrons-left-right",
+  "title": "Chevrons left right icon",
+  "description": "They move apart.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/chevrons-left-right.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M5.25 4.5L2.4 7.55c-.3.3-.3.6 0 .9L5.25 11.5\" },\n  { part: \"right\", as: \"line\", d: \"M10.75 4.5l2.85 3.05c.3.3.3.6 0 .9l-2.85 3.05\", stone: true },\n]\n\n/* They move apart. */\nconst motion: IconMotion = {\n  left: nudge(-1, 0),\n  right: nudge(1, 0),\n}\n\nfunction ChevronsLeftRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChevronsLeftRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/chevrons-left-right.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

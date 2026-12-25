@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lowercase",
+  "title": "Lowercase icon",
+  "description": "The letters sit down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lowercase.tsx",
+      "content": "import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M7 9.25a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0ZM7 6.5V12\" },\n  { part: \"two\", as: \"line\", d: \"M14.5 9.25a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0ZM9 3v9\", stone: true },\n]\n\n/* The letters sit down. */\nconst motion: IconMotion = {\n  one: hop(0.7, \"4.25px 12px\"),\n  two: hop(0.7, \"11.75px 12px\", { delay: 70 }),\n}\n\nfunction LowercaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LowercaseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lowercase.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

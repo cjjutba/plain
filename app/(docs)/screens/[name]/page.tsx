@@ -75,5 +75,5 @@ async function Content({ params }: Props) {
       )}
     </>
   );
-  return <BuiltPage above={above} kind="screen" item={screen} all={SCREENS} info={screenInfo(screen)} prompt={screenPrompt(screen)} />;
+  return <BuiltPage above={above} item={screen} all={SCREENS} info={screenInfo(screen)} prompt={screenPrompt(screen)} />;
 }

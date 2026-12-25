@@ -89,7 +89,8 @@
  */
 @keyframes home-row {
   from {
-    transform: translateX(-50%);
+    /* One of the three copies. */
+    transform: translateX(calc(-100% / 3));
   }
 }
 .home-row {

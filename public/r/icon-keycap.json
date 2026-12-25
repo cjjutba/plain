@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-keycap",
+  "title": "Keycap icon",
+  "description": "The key goes down.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/keycap.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"base\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M6 3.25h4c1.24 0 2 .76 2 2v3.25c0 1.24-.76 2-2 2h-4c-1.24 0-2-.76-2-2v-3.25c0-1.24 .76-2 2-2Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M6.6 6.9h2.8\", cut: true, stone: true },\n]\n\n/* The key goes down. */\nconst motion: IconMotion = {\n  base: settle(0.4),\n  top: nudge(0, 1.1),\n  mark: nudge(0, 1.1),\n}\n\nfunction KeycapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KeycapIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/keycap.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

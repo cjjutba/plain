@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-list-search",
+  "title": "List search icon",
+  "description": "It looks through the list.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/list-search.tsx",
+      "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rows\", as: \"line\", d: \"M1.5 3h13M1.5 8h6M1.5 13h6\" },\n  { part: \"mark\", as: \"line\", d: \"M13.5 9.75a2.25 2.25 0 1 1 -4.5 0a2.25 2.25 0 1 1 4.5 0ZM12.9 11.4l1.85 1.85\", stone: true },\n]\n\n/* It looks through the list. */\nconst motion: IconMotion = {\n  rows: settle(0.2),\n  mark: drift(0.7),\n}\n\nfunction ListSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ListSearchIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/list-search.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

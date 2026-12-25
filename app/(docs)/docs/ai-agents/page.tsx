@@ -21,7 +21,7 @@ export default function Page() {
             <>
               <p>
                 This is the one to set up if you use a coding agent. Plain&apos;s MCP server at <Code>{MCP_URL}</Code> lets the agent search the
-                components, blocks, screens and icons, read their props and source, and get the install command. It has no key.
+                components, screens and icons, read their props and source, and get the install command. It has no key.
               </p>
               <Snippet name="terminal" lang="bash" code={`claude mcp add --transport http plain ${MCP_URL}`} />
               <p>
@@ -36,7 +36,7 @@ export default function Page() {
           title: "Open a part in a chat",
           body: (
             <>
-              <p>Every component, block, screen and icon page has buttons that hand that part to an AI tool.</p>
+              <p>Every component, screen and icon page has buttons that hand that part to an AI tool.</p>
               <List
                 items={[
                   "The Claude, ChatGPT, Grok Build, Gemini and v0 buttons copy a prompt and open the tool. The prompt says what the part is, gives the install command and a usage example, lists the rules to keep, and links the docs, the markdown and the MCP server. Where the tool takes a prompt from a link, it is already in the box. Where it does not, paste it.",
@@ -61,7 +61,7 @@ export default function Page() {
                 <Snippet
                   name="terminal"
                   lang="bash"
-                  code={`curl ${SITE_URL}/components/dialog.md\ncurl ${SITE_URL}/blocks/app-shell.md\ncurl ${SITE_URL}/screens/meadow-home-screen.md\ncurl ${SITE_URL}/icons/bell.md`}
+                  code={`curl ${SITE_URL}/components/dialog.md\ncurl ${SITE_URL}/screens/meadow-home-screen.md\ncurl ${SITE_URL}/icons/bell.md`}
                 />
               </Sub>
               <Sub title="The registry item">

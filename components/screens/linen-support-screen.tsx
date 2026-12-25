@@ -583,13 +583,14 @@ export function LinenSupportScreen({
     const line = eventText(values, one, book, now)
     const event: SupportPart | undefined = line ? { id: newId("event"), kind: "event", by: mine, at, text: line } : undefined
     const gone = page === "inbox" && !inView({ ...one, ...values })
-    keepDraft(one.id, undefined)
     if (gone) leave([one.id])
     const what = draft.kind === "note" ? "Note added" : "Sent"
     if (values.status && values.status !== one.status) {
       const undone = { status: one.status, snoozedUntil: one.snoozedUntil ?? null }
       sayWithUndo(values.status === "closed" ? `${what} and closed` : values.status === "snoozed" ? `${what}, back ${aheadText(toWall(Date.parse(values.snoozedUntil!), zone), nowWall)}` : `${what} and open again`, () => {
         setOpenId(one.id)
+        /* What was sent is with the customer. */
+        say(`${draft.kind === "note" ? "The note stays" : "The answer stays sent"}. Only the status is back as it was`)
         void put([{ id: list.currentId(one.id), values: undone, drop: event?.id }])
       })
     } else setSaid(what)
@@ -932,7 +933,10 @@ export function LinenSupportScreen({
           onDraft={(draft) => keepDraft(open.id, draft)}
           onAttach={onAttach}
           onLate={(file) => addLate(open.id, file)}
-          onSend={(draft, then) => void send(open.id, draft, then)}
+          onSend={(draft, then) => {
+            keepDraft(open.id, undefined)
+            void send(open.id, draft, then)
+          }}
           onWindow={openWindow}
           onSay={(text) => say(text, { bad: true })}
         />

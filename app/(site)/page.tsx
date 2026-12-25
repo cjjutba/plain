@@ -80,7 +80,7 @@ const FOUND = [ITEM, "pill-auth-screen", "gallery-auth-screen"].map((name) => sh
 /* The small screens in the headline, free ones that are easy to tell apart. */
 const TINY = ["wallpaper-board-screen", "sky-auth-screen", "rainbow-projects-screen", "plum-chat-screen", "pastel-calendar-screen"];
 const TALL = ["mosaic-onboarding-screen", "lime-onboarding-screen", "plum-onboarding-screen", "chunky-onboarding-screen"];
-const PARTS_OF_A_PAGE = ["analytics", "event-calendar", "board"];
+const BLOCKS = ["alcove-colour-picker", "weft-finding", "tender-today", "latch-sign-in-box"];
 const ICONS = [HomeIcon, SearchIcon, BellIcon, CalendarIcon, MailIcon, HeartIcon, UserIcon, CameraIcon, CloudIcon, KeyIcon, StarIcon, FolderIcon, WalletIcon, LockIcon, ImageIcon, SettingsIcon];
 
 const GAP = "py-16 sm:py-28";
@@ -145,8 +145,8 @@ function Kinds() {
             ))}
           </span>
         </HomeKind>
-        <HomeKind title="Blocks" href="/blocks" className={`${tile} sm:col-span-2`}>
-          <HomeSwap every={3000} className="absolute inset-x-6 top-7 h-[280px] rounded-t-[18px] border border-line [&_img]:object-left-top" items={PARTS_OF_A_PAGE.map((name) => <Thumb key={name} name={name} />)} />
+        <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2`}>
+          <HomeSwap every={3000} className="absolute inset-x-6 top-1/2 aspect-[1.6] -translate-y-1/2 rounded-[18px] border border-line" items={BLOCKS.map((name) => <Thumb key={name} name={name} />)} />
         </HomeKind>
         <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2`}>
           <HomeParts />

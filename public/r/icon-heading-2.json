@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-heading-2",
+  "title": "Heading 2 icon",
+  "description": "The number steps in.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/heading-2.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M1.75 3v10M7.75 3v10M1.75 8h6\" },\n  { part: \"mark\", as: \"line\", d: \"M10.5 8.6c.1-1.05.8-1.6 1.85-1.6 1.1 0 1.85.6 1.85 1.6 0 1.6-2.7 2.2-3.7 4.4h3.75\", stone: true },\n]\n\n/* The number steps in. */\nconst motion: IconMotion = {\n  letter: settle(0.3),\n  mark: nudge(0, -0.9),\n}\n\nfunction Heading2Icon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { Heading2Icon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/heading-2.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

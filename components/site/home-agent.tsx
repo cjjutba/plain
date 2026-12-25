@@ -49,7 +49,7 @@ const TIMES = [300, 1300, 2900, 4600];
 
 /** A short talk with an agent that uses Plain. It plays once, and it is only for the eye. */
 export function AgentTalk({ ask, found, line, file }: { ask: string; found: Picture[]; line: string; file: string }) {
-  const [ref, seen] = useSeen<HTMLDivElement>(0.5);
+  const [ref, seen] = useSeen<HTMLDivElement>(0.3);
   const still = useLessMotion();
   const [played, setPlayed] = useState(0);
   useEffect(() => {

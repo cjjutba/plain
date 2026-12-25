@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-wifi-low",
+  "title": "Weak wifi icon",
+  "description": "Only a little gets through.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/wifi-low.tsx",
+      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"inner\", as: \"line\", d: \"M5.25 9.4c1.6-1.45 3.9-1.45 5.5 0\", low: true },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n]\n\n/* Only a little gets through. */\nconst motion: IconMotion = {\n  inner: nudge(0, -0.7),\n  dot: hop(0.8, \"8px 13.25px\"),\n}\n\nfunction WifiLowIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiLowIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi-low.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

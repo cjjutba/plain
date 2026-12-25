@@ -7,7 +7,6 @@ import { A, List, Sub, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Command } from "@/components/site/copy";
 import { Code } from "@/components/site/frame";
-import { BLOCK_COUNT } from "@/lib/blocks";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
 import { SCREEN_COUNT } from "@/lib/screens";
@@ -41,7 +40,7 @@ export default function Page() {
           body: (
             <>
               <p>
-                Plain has its own MCP server. Connect it once and your coding agent can search the {COUNT} components, {BLOCK_COUNT} blocks,{" "}
+                Plain has its own MCP server. Connect it once and your coding agent can search the {COUNT} components,{" "}
                 {SCREEN_COUNT} screens and {ICONS.length} icons, read the props and source of any of them, get the install command, and read the
                 design rules before it lays out a screen. The agent stops guessing props, because it reads them.
               </p>
@@ -170,7 +169,7 @@ export default function Page() {
               </Sub>
               <Sub title="Any part as markdown">
                 <p>
-                  Add <Code>.md</Code> to the URL of a component, a block, a screen or an icon. <Code>{SITE_URL}/components/button.md</Code> is the
+                  Add <Code>.md</Code> to the URL of a component, a screen or an icon. <Code>{SITE_URL}/components/button.md</Code> is the
                   button page as markdown, with the props, the usage and the source.
                 </p>
               </Sub>

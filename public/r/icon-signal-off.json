@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-signal-off",
+  "title": "No signal icon",
+  "description": "The bars are struck out.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/signal-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bars\", as: \"line\", d: \"M2.5 13.5V12M6.25 13.5V9M10 13.5V6M13.5 13.5V2.5\", low: true },\n  { part: \"slash\", as: \"line\", d: \"M2 2l12 12\", over: true, stone: true },\n]\n\n/* The bars are struck out. */\nconst motion: IconMotion = {\n  bars: settle(0.3),\n  slash: draw(),\n}\n\nfunction SignalOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignalOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/signal-off.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

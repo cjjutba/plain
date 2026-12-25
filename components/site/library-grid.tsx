@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { latestCards, type LibraryCard, type LibraryKind } from "@/lib/latest";
+import { blockCards, latestCards, savedCards, type LibraryCard } from "@/lib/latest";
 import type { Pictures } from "@/lib/pro";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
@@ -15,8 +15,10 @@ import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
 import { PagePicture } from "./page-picture";
 import { ProBadge } from "./pro-badge";
+import { PartPicture } from "./pro-picture";
+import { Thumb } from "./thumb";
 
-type Tab = "latest" | LibraryKind | "saved";
+type Tab = "latest" | "product" | "screen" | "block" | "saved";
 const TABS: { id: Tab; label: string }[] = [
   { id: "latest", label: "Latest" },
   { id: "product", label: "Products" },
@@ -31,14 +33,23 @@ type Price = (typeof PRICES)[number];
 const STEP = 12;
 
 /** A screen with a look of its own has the picture of its mode, and anything else follows the site. */
-const shownPictures = ({ pictures, mode }: LibraryCard): Pictures => (mode && pictures[mode] ? { [mode]: pictures[mode], phone: pictures.phone } : pictures);
+const shownPictures = (pictures: Pictures, mode: LibraryCard["mode"]): Pictures => (mode && pictures[mode] ? { [mode]: pictures[mode], phone: pictures.phone } : pictures);
+
+const WIDE = "aspect-[1/0.62]";
+const SIZES = "(min-width: 1024px) 352px, 50vw";
+
+function CardPicture({ card: { kind, pictures, thumb, mode }, eager }: { card: LibraryCard; eager?: boolean }) {
+  if (pictures && kind === "block") return <PartPicture pictures={pictures} alt="" eager={eager} sizes={SIZES} className={cn(WIDE, "rounded-card p-5")} imageClassName="max-h-full" />;
+  if (pictures) return <PagePicture pictures={shownPictures(pictures, mode)} eager={eager} sizes={SIZES} className={cn(!pictures.phone && WIDE)} />;
+  /* A part that someone saved, which has only the small picture of the search. */
+  return <span className={cn(WIDE, "relative block overflow-hidden rounded-card bg-fill after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line")}>{thumb && <Thumb {...thumb} />}</span>;
+}
 
 function Card({ card, eager }: { card: LibraryCard; eager?: boolean }) {
-  const pictures = shownPictures(card);
   return (
-    /* A block has no picture at phone size, so on a phone it takes the whole row. */
-    <li className={cn("relative min-w-0", !pictures.phone && "max-sm:col-span-2")}>
-      <PagePicture pictures={pictures} eager={eager} sizes="(min-width: 1024px) 352px, 50vw" className={cn(!pictures.phone && "aspect-[1/0.62]")} />
+    /* What has no picture at phone size takes the whole row on a phone. */
+    <li className={cn("relative min-w-0", !card.pictures?.phone && "max-sm:col-span-2")}>
+      <CardPicture card={card} eager={eager} />
       <p className="mt-3 flex items-center gap-2 text-[14px]">
         {/* The link covers the picture too. */}
         <Link href={card.href} prefetch={false} className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
@@ -50,7 +61,7 @@ function Card({ card, eager }: { card: LibraryCard; eager?: boolean }) {
   );
 }
 
-/** What someone saved, once the account answered. */
+/** What someone saved, once the account answered. Null when it did not. */
 function useSaved(on: boolean) {
   const [account, setAccount] = useState<Account | null>();
   useEffect(() => {
@@ -59,6 +70,8 @@ function useSaved(on: boolean) {
     void accountOnce().then((answer) => !over && setAccount(answer ?? null));
     return () => {
       over = true;
+      /* The next one to look can be someone else. */
+      setAccount(undefined);
     };
   }, [on]);
   const chosen = useChosen();
@@ -70,31 +83,33 @@ function useSaved(on: boolean) {
  * /api/library with the first press. A visitor sees one row of it at the top of the home page.
  */
 export function LibraryGrid({ first }: { first: LibraryCard[] }) {
-  const [tab, setTab] = useState<Tab>("latest");
+  const [picked, setPicked] = useState<Tab>("latest");
   const [price, setPrice] = useState<Price>("all");
   const [count, setCount] = useState(first.length);
   const { entries, failed, want } = useLibrary();
   const member = useWho() !== "visitor";
-  const saved = useSaved(member && tab === "saved");
+  /* What someone saved goes away with them. */
+  const tab = picked === "saved" && !member ? "latest" : picked;
+  const saved = useSaved(tab === "saved");
 
-  const all = useMemo(() => entries && latestCards(entries), [entries]);
-  const untouched = tab === "latest" && price === "all" && count <= first.length;
+  /* The first cards are here before the list is, and they stay while it loads. */
+  const early = tab === "latest" && price === "all" && !entries;
   const cards = useMemo(() => {
-    if (untouched) return first;
-    if (!all) return;
-    if (tab === "saved" && !saved) return;
-    const from = tab === "saved" ? saved!.flatMap((name) => all.find((card) => card.href === `/${name}`) ?? []) : tab === "latest" ? all : all.filter((card) => card.kind === tab);
+    if (early) return first;
+    if (!entries || (tab === "saved" && !saved)) return;
+    const from = tab === "saved" ? savedCards(entries, saved!) : tab === "block" ? blockCards(entries) : latestCards(entries).filter((card) => tab === "latest" || card.kind === tab);
     return from.filter((card) => price === "all" || card.pro === (price === "pro"));
-  }, [untouched, first, all, tab, saved, price]);
+  }, [early, first, entries, tab, saved, price]);
 
   function pick(next: { tab?: Tab; price?: Price }) {
     want();
     setCount(first.length);
-    if (next.tab) setTab(next.tab);
+    if (next.tab) setPicked(next.tab);
     if (next.price) setPrice(next.price);
   }
-  const lost = failed || saved === null;
-  const more = untouched || (cards && cards.length > count);
+  const lost = failed || (tab === "saved" && saved === null);
+  /* Someone asked for more than the page came with. */
+  const waiting = early && count > first.length;
 
   return (
     <div>
@@ -133,7 +148,7 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
         /* A visitor sees the first row, which the window cuts. */
         <ul role="list" className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-3 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:[&>li:nth-child(n+4)]:hidden">
           {cards.slice(0, count).map((card, n) => (
-            <Card key={card.href} card={card} eager={untouched && n < 3} />
+            <Card key={card.href} card={card} eager={tab === "latest" && n < 3} />
           ))}
         </ul>
       ) : (
@@ -155,19 +170,23 @@ export function LibraryGrid({ first }: { first: LibraryCard[] }) {
         </div>
       )}
 
-      {more && !lost && (
-        <div className="mt-12 flex justify-center visitor:hidden">
+      {cards && (early || cards.length > count) && (
+        <div className="mt-12 grid justify-items-center gap-4 visitor:hidden">
           <Button
             size="lg"
             variant="secondary"
             onPointerEnter={want}
             onClick={() => {
               want();
-              setCount((now) => now + STEP);
+              if (!waiting) setCount((now) => now + STEP);
             }}
           >
-            Show more
+            {waiting && !failed && <Spinner label="Loading the library" />}
+            {waiting && failed ? "Try again" : "Show more"}
           </Button>
+          <p role="status" className="text-[15px] text-ink-2 empty:hidden">
+            {waiting && failed && "The library did not load."}
+          </p>
         </div>
       )}
     </div>
