@@ -35,6 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { StillPictures } from "@/components/site/still";
 import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
@@ -128,7 +129,7 @@ export function Stage({
   /** Let the preview reach the edges, when it has a layout of its own. */
   flush?: boolean;
   /** Set for a block or a screen: which of the two it is, and the height of its window in pixels. */
-  frame?: { height: number; mode?: Mode };
+  frame?: { height: number; mode?: Mode; still?: StillPictures };
 }) {
   const [mcp, setMcp] = useState(false);
   const [more, setMore] = useState(false);
@@ -292,7 +293,7 @@ export function Stage({
 
       {frame ? (
         <TabsContent value="preview" className={cn("bg-page", PANEL)}>
-          <BlockFrame src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} />
+          <BlockFrame src={view} title={`${agent.title} preview`} width={DEVICES.find((d) => d.id === device)?.width} height={frame.height} still={frame.still} />
         </TabsContent>
       ) : (
         <TabsContent value="preview" className={cn("grid min-h-[380px] grid-cols-1 bg-page", !flush && "place-items-center p-6 sm:p-10", PANEL)}>

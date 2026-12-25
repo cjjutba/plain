@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { installCommand } from "@/lib/agent";
 import { findComponent } from "@/lib/catalog";
 import type { Screen } from "@/lib/screens";
+import { stillOf } from "@/lib/shots";
 
 /** The page of one free screen: the preview, install, usage, notes and props. */
 export function BuiltPage({
@@ -45,7 +46,7 @@ export function BuiltPage({
       top={
         <Stage
           name={name}
-          frame={{ height: item.height, mode: item.mode }}
+          frame={{ height: item.height, mode: item.mode, still: item.mode && stillOf(name, item.mode) }}
           code={<SourceView address={source} />}
           agent={{
             title: item.title,

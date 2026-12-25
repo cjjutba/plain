@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { Suspense, type ComponentType } from "react";
 
+import { ViewReady } from "@/components/site/view-talk";
+
 /*
  * One module per demo, loaded by name. A page that shows one screen gets the
  * code of that screen and not of the others.
@@ -56,5 +58,10 @@ const DEMOS: Record<string, ComponentType> = {
 /** The live screen, for /view/<name>, by registry name. It reads ?step= or ?view= from the address, which a page can only do inside a Suspense. */
 export function ScreenDemo({ name }: { name: string }) {
   const Preview = DEMOS[name];
-  return <Suspense>{Preview && <Preview />}</Suspense>;
+  return (
+    <Suspense>
+      {Preview && <Preview />}
+      <ViewReady />
+    </Suspense>
+  );
 }

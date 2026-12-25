@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { Still, useReady, type StillPictures } from "@/components/site/still";
 import { cn } from "@/lib/utils";
 
 /*
@@ -14,6 +15,7 @@ export function BlockFrame({
   title,
   width,
   height,
+  still,
   className,
 }: {
   src: string;
@@ -21,10 +23,14 @@ export function BlockFrame({
   /** Left out, it is a phone where there is little room and a desktop elsewhere. */
   width?: number;
   height: number;
+  /** Shown over the frame until it is drawn. */
+  still?: StillPictures;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [room, setRoom] = useState(0);
+  const ready = useReady(frame, room > 0);
 
   useEffect(() => {
     if (!box.current) return;
@@ -43,9 +49,10 @@ export function BlockFrame({
   const scale = room ? Math.min(1, room / wide) : 1;
 
   return (
-    <div ref={box} className={cn("overflow-hidden bg-page", !room && "aspect-[var(--wide)/var(--tall)] max-sm:aspect-[var(--narrow)/var(--tall)]", className)} style={room ? { height: height * scale } : guess}>
+    <div ref={box} className={cn("relative overflow-hidden bg-page", !room && "aspect-[var(--wide)/var(--tall)] max-sm:aspect-[var(--narrow)/var(--tall)]", className)} style={room ? { height: height * scale } : guess}>
       {room > 0 && (
         <iframe
+          ref={frame}
           src={src}
           title={title}
           loading="lazy"
@@ -53,6 +60,7 @@ export function BlockFrame({
           style={{ width: wide, height, scale, marginLeft: Math.max(0, (room - wide * scale) / 2) }}
         />
       )}
+      {still && <Still pictures={still} gone={ready} />}
     </div>
   );
 }
