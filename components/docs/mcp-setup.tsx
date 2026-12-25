@@ -3,23 +3,14 @@
 
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { PlugSparkleIcon } from "@/components/icons/plug-sparkle";
-import { ChatGPTIcon, ClaudeCodeIcon, ClaudeIcon, CodexIcon, CursorIcon, GeminiIcon, VSCodeIcon } from "@/components/site/brand-icons";
+import { AGENT_LOGOS, ChatGPTIcon, ClaudeIcon } from "@/components/site/brand-icons";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { cn } from "@/lib/utils";
 
-const LOGOS: Record<string, React.ComponentType<React.ComponentProps<"svg">>> = {
-  "claude-code": ClaudeCodeIcon,
-  "grok-build": CursorIcon,
-  vscode: VSCodeIcon,
-  codex: CodexIcon,
-  gemini: GeminiIcon,
-  claude: ClaudeIcon,
-  chatgpt: ChatGPTIcon,
-  other: PlugSparkleIcon,
-};
+const LOGOS: typeof AGENT_LOGOS = { ...AGENT_LOGOS, claude: ClaudeIcon, chatgpt: ChatGPTIcon, other: PlugSparkleIcon };
 
 /** How to connect the MCP server, one tab per client. Used on the docs page and in the dialog on a component page. */
 export function McpSetup({ className }: { className?: string }) {

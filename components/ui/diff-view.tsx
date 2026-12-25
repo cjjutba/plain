@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
+import { TOKEN_COLOUR, tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
 import { cn } from "@/lib/utils"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -433,15 +433,7 @@ const LANGUAGES: Record<string, CodeLanguage> = {
   html: "html", xml: "html", svg: "html", css: "css", yaml: "yaml", yml: "yaml", py: "python",
 }
 
-const TOKEN_CLASS: Record<CodeToken["kind"], string | undefined> = {
-  plain: "text-(--code-plain,var(--ink))",
-  keyword: "text-(--code-keyword,var(--ink-2))",
-  string: "text-(--code-string,var(--ink-2))",
-  number: "text-(--code-number,var(--ink))",
-  comment: "text-(--code-comment,var(--ink-2)) italic",
-  name: "text-(--code-name,var(--ink))",
-  punctuation: "text-(--code-punctuation,var(--ink-3))",
-}
+const TOKEN_CLASS = { ...TOKEN_COLOUR, comment: "text-(--code-comment,var(--ink-2)) italic" }
 
 /** The tokens of one line, cut again where a changed word or a search hit starts and ends. */
 function paint(text: string, tokens: CodeToken[] | undefined, words: Span[] | undefined, query: string, wordClass: string) {

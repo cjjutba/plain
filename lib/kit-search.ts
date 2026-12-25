@@ -6,6 +6,7 @@
  * Words match as whole words. "shipping" does not find what "pin" is for.
  */
 import { COMPONENTS } from "@/lib/catalog";
+import { single } from "@/lib/find";
 import { ICONS, iconStyles, searchIcons } from "@/lib/icons";
 import { SCREENS } from "@/lib/screens";
 import { SITE_URL } from "@/lib/site";
@@ -180,7 +181,6 @@ const LOOSE = new Set(["message", "status"]);
 const FILLER = new Set("a an and are as at be by can for from i in into is it me my need of on or our out page should some that the their this to ui up use want we when with you component components block blocks screen screens".split(" "));
 
 /* "Messages" and "message" are one word, and so are "uploading" and "upload". */
-const single = (word: string) => (word.length > 3 && word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
 const stem = (word: string) => single(word).replace(/^(\w{4,})ing$/, "$1");
 const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem);
 const contains = (words: string[], phrase: string[]) => words.some((_, at) => phrase.every((p, n) => words[at + n] === p));

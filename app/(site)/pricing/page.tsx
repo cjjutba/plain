@@ -9,14 +9,15 @@ import { Section } from "@/components/site/section";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { MCP_CLIENTS } from "@/lib/mcp-clients";
-import { PRICE } from "@/lib/pricing";
+import { REPO_URL } from "@/lib/install";
+import { terminalClients } from "@/lib/mcp-clients";
+import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS, picturesOf } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: `Plain is free. Plain Pro is $${PRICE.full} once, or $${PRICE.early} for the first ${PRICE.earlyBuyers} buyers, or $${PRICE.yearly} a year. It is not on sale yet.`,
+  description: `Plain is free. Plain Pro is $${PRICE.full} once, or $${PRICE.early} for the first ${PRICE.earlyBuyers} buyers, or $${PRICE.yearly} a year.${ON_SALE ? "" : " It is not on sale yet."}`,
 };
 
 const PRODUCT = {
@@ -25,13 +26,6 @@ const PRODUCT = {
   href: "/products",
   stops: PRO_PRODUCTS.map((one) => ({ id: one.slug, title: one.title, text: one.description, href: `/products/${one.slug}`, pictures: picturesOf(one.cover) })),
 };
-
-const AGENTS = ["claude-code", "codex", "grok-build", "gemini", "vscode"];
-const CLIENTS = AGENTS.flatMap((id) => {
-  const client = MCP_CLIENTS.find((one) => one.id === id);
-  const code = client?.blocks.find((block) => block.name === "terminal")?.code;
-  return client && code ? { id, label: client.label, code } : [];
-});
 
 const SETS = PRO_SETS.map((set) => ({ id: set.id, label: set.label, pictures: picturesOf(set.cover) }));
 
@@ -48,7 +42,7 @@ const ROWS = [
 ];
 
 const FAQ: QA[] = [
-  { q: "When can I buy Pro?", a: "Not yet, and there is no date." },
+  ...(ON_SALE ? [] : [{ q: "When can I buy Pro?", a: "Not yet, and there is no date." }]),
   { q: "Yearly or once?", a: "Both have everything in Pro. Yearly costs less today. Once costs less than two years of it, and nothing renews." },
   { q: "What happens if I stop paying yearly?", a: "You keep the code you have. New products and updates stop." },
   { q: "Is the free kit really free?", a: "Yes. You may use it in products you sell." },
@@ -76,7 +70,7 @@ export default function PricingPage() {
       <Section id="inside">
         <h2 className={TITLE}>See what you get</h2>
         <div className="mt-10 sm:mt-12">
-          <Inside product={PRODUCT} clients={CLIENTS} sets={SETS} screens={PRO_COUNT.screens} />
+          <Inside product={PRODUCT} clients={terminalClients()} sets={SETS} screens={PRO_COUNT.screens} />
         </div>
       </Section>
       <Section id="compare">
@@ -91,7 +85,7 @@ export default function PricingPage() {
           <Faq items={FAQ} />
           <p className="mt-8 text-center text-[15px] text-ink-2">
             Something else?{" "}
-            <a href="https://github.com/cjjutba/plain/issues" className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">
+            <a href={`${REPO_URL}/issues`} className="rounded-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink focus-ring">
               Ask on GitHub
             </a>
           </p>

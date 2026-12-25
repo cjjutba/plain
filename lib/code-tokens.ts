@@ -2,6 +2,17 @@ export type CodeLanguage = "sql" | "json" | "js" | "bash" | "html" | "css" | "ya
 
 export type CodeToken = { text: string; kind: "plain" | "keyword" | "string" | "number" | "comment" | "name" | "punctuation" }
 
+/** The class of each kind. An app sets the colours with the --code variables. */
+export const TOKEN_COLOUR: Record<CodeToken["kind"], string> = {
+  plain: "text-[var(--code-plain,var(--ink))]",
+  keyword: "text-[var(--code-keyword,var(--ink-2))]",
+  string: "text-[var(--code-string,var(--ink-2))]",
+  number: "text-[var(--code-number,var(--ink))]",
+  comment: "text-[var(--code-comment,var(--ink-3))]",
+  name: "text-[var(--code-name,var(--ink))]",
+  punctuation: "text-[var(--code-punctuation,var(--ink-3))]",
+}
+
 /*
  * A small tokenizer written by hand. It colours code, it does not parse it: it
  * never fails, and the texts of a line always join back to that line. Strings

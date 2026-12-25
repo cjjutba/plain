@@ -172,8 +172,7 @@ when a task leaves you a choice.
   exported function with no props, listed by its name in the component's
   `examples` in `lib/details/`. `lib/examples.ts` cuts the function and the
   imports it uses out of the file for the code view, so an example ends at
-  the first `}` in column 0 and keeps the data it shows inside it. Register
-  each file in the index for its category in the same folder.
+  the first `}` in column 0 and keeps the data it shows inside it.
 - `lib/highlight.ts`: syntax highlighting for code blocks, coloured by tokens.
 - `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.

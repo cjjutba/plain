@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 
 import { DocPage, docMeta } from "@/components/docs/doc";
 import { McpSetup } from "@/components/docs/mcp-setup";
-import { A, List, Table } from "@/components/docs/page";
+import { A, List, Names, Table } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Command } from "@/components/site/copy";
 import { Code } from "@/components/site/frame";
@@ -79,12 +78,7 @@ export default function Page() {
             <>
               <p>
                 Every tool answers in markdown. These {JSON_TOOLS.length} also return JSON:{" "}
-                {JSON_TOOLS.map((name, i) => (
-                  <Fragment key={name}>
-                    {i > 0 && (i === JSON_TOOLS.length - 1 ? " and " : ", ")}
-                    <Code>{name}</Code>
-                  </Fragment>
-                ))}
+                <Names names={JSON_TOOLS}>{(name) => <Code>{name}</Code>}</Names>
                 .
               </p>
               <Table head={["Tool", "Arguments", "What comes back"]} cols={["25%", "27%", "48%"]}>

@@ -10,7 +10,7 @@ import { DRAWINGS } from "@/components/docs/icon-drawings";
 import { drawingOf } from "@/components/docs/icon-outlines";
 import { IconLink } from "@/components/docs/icon-link";
 import { IconStage, IconStyleViews } from "@/components/docs/icon-stage";
-import { A, DocShell, List, Table, type DocSection } from "@/components/docs/page";
+import { A, DocShell, List, PropsTable, type DocSection } from "@/components/docs/page";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
@@ -193,18 +193,7 @@ async function Content({ params }: Props) {
     {
       id: "props",
       title: "Props",
-      body: (
-        <Table head={["Prop", "Type", "Default", "What it does"]} cols={["19%", "29%", "14%", "38%"]}>
-          {ICON_PROPS.map(([prop, type, fallback, text]) => (
-            <tr key={prop}>
-              <td className="font-mono text-[12.5px] text-ink">{prop}</td>
-              <td className="font-mono text-[12px] leading-relaxed break-words">{type}</td>
-              <td className="font-mono text-[12px] break-words">{fallback || <span className="text-ink-2">none</span>}</td>
-              <td>{text}</td>
-            </tr>
-          ))}
-        </Table>
-      ),
+      body: <PropsTable props={ICON_PROPS} cols={["19%", "29%", "14%", "38%"]} />,
     },
     uses.length > 0 && {
       id: "used",
