@@ -16,7 +16,7 @@ export function ProParts() {
           <A href={`/products/${product.slug}`}>See all</A>
         </p>
       </div>
-      <div className="mt-5 grid gap-4 md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5">
+      <div className="mt-5 grid gap-4 md:grid-cols-2 min-[90rem]:grid-cols-3 3xl:grid-cols-4">
         {partsOfKind(product, "component").map((part) => (
           <ProCard key={part.name} part href={`/products/${product.slug}/${part.slug}`} title={part.title} pictures={picturesOf(part.name)} />
         ))}

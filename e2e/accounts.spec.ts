@@ -446,7 +446,8 @@ test("the picture from Google is in the header, the menu and the account, and go
   await expect(menu.getByText("mara@example.com")).toBeVisible();
   await page.keyboard.press("Escape");
 
-  /* The next page has it without a question. */
+  /* The next page has it without a question. The mouse goes away first: on the button it asks for the menu ahead. */
+  await page.mouse.move(400, 400);
   now.asked.length = 0;
   await open(page, "/docs");
   await expect(button).toBeVisible();

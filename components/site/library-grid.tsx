@@ -34,7 +34,7 @@ type Price = (typeof PRICES)[number]["id"];
 const STEP = 12;
 
 /* A visitor sees the first row, which the window cuts. */
-const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:max-4xl:[&>li:nth-child(n+5)]:hidden visitor:4xl:[&>li:nth-child(n+7)]:hidden");
+const GRID = cn(PICTURES, "mt-6 visitor:max-lg:[&>li:nth-child(n+3)]:hidden visitor:lg:max-3xl:[&>li:nth-child(n+4)]:hidden visitor:3xl:[&>li:nth-child(n+5)]:hidden");
 
 /** Cards that are on their way, as large as the ones that come. */
 const placeholders = Array.from({ length: STEP }, (_, n) => (

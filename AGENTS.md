@@ -96,7 +96,7 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
-- `components/site/frame.tsx`: how wide the site is. `GUTTER` is the room at the sides of the window,
+- `components/site/frame.tsx`: how wide the site is. `WIDTH` is where it stops growing, `GUTTER` the same with the room at the sides,
   `COLUMN` the column in the middle for prices and text, and `PICTURES` the grid of whole pages. Use
   these and never a width of your own on a page.
 - `components/site/main-nav.tsx`: the links in the middle of the nav, and the panel the bar
