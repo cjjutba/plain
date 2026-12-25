@@ -76,7 +76,8 @@ const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
 /* A button on top of a picture. */
 const OVER = "border border-line bg-raised text-ink shadow-float";
-const SIZES = "(min-width: 1200px) max(880px, calc((100vh - 268px) * 1.6)), 100vw";
+/** The page of a product shows it from side to side. Beside a sidebar or in a dialog there is less room. */
+const sizesOf = (product?: string) => (product ? "100vw" : "(min-width: 1200px) 1152px, 100vw");
 
 /**
  * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
@@ -165,7 +166,7 @@ export function ProStage({
     if (!picture) return;
     const img = new Image();
     if (picture.srcSet) {
-      img.sizes = SIZES;
+      img.sizes = sizesOf(product);
       img.srcset = picture.srcSet;
     }
     img.src = picture.src;
@@ -205,7 +206,7 @@ export function ProStage({
             <>
               {(follows || !phone) && (
                 <div className={cn(PAGE, WIDE, follows && "max-sm:hidden")}>
-                  <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={SIZES} eager={!follows} />
+                  <ProPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} sizes={sizesOf(product)} eager={!follows} />
                   {layer("wide")}
                 </div>
               )}

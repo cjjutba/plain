@@ -32,7 +32,7 @@ const isOn = (path: string, page: Page) => under(path, page.href) || (page.also 
 type NavProps = {
   /** What Plain has, from library-pages.tsx. */
   library: LibraryPage[];
-  /** Full width with a search field, for the docs and components pages. */
+  /** Full width with a line under it, for the docs and components pages. */
   wide?: boolean;
   /** The pages of the section you are in, for the phone menu. The library above them is then a short list. */
   menu?: React.ReactNode;
@@ -74,11 +74,11 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
             covered && "pointer-events-none opacity-0 has-focus-visible:opacity-100",
           )}
         >
-          <Search field={wide} />
+          <Search />
           {/* "Join free" needs the room on a small phone. The menu has the switch then. */}
           <ModePair className={cn(BAR, "gap-0 p-1", ACCOUNTS_ON && "max-[400px]:hidden")} />
-          <NavAccount className={cn("max-sm:hidden", wide ? "lg:max-2xl:hidden" : "lg:max-xl:hidden")}>
-            <Button asChild className={cn("hidden sm:inline-flex", !wide && "lg:hidden xl:inline-flex")}>
+          <NavAccount className="max-sm:hidden lg:max-xl:hidden">
+            <Button asChild className="hidden sm:inline-flex lg:hidden xl:inline-flex">
               <Link href="/docs/installation">Get started</Link>
             </Button>
           </NavAccount>
