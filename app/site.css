@@ -35,10 +35,10 @@
   }
 }
 .phone-menu[data-state="open"] {
-  animation: phone-menu-in 480ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: phone-menu-in var(--motion-slow) var(--motion-out);
 }
 .phone-menu[data-state="closed"] {
-  animation: phone-menu-out 340ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: phone-menu-out var(--motion-base) var(--motion-out) forwards;
 }
 @keyframes phone-menu-show {
   from {
@@ -86,13 +86,13 @@
   }
 }
 .search-box[data-state="open"] {
-  animation: search-in 460ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: search-in var(--motion-slow) var(--motion-out);
 }
 .search-box[data-state="open"] > * {
-  animation: phone-menu-show 260ms 60ms ease-out backwards;
+  animation: phone-menu-show var(--motion-base) 30ms ease-out backwards;
 }
 .search-box[data-state="closed"] {
-  animation: search-out 320ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: search-out var(--motion-base) var(--motion-out) forwards;
 }
 .search-box[data-state="closed"] > * {
   animation: phone-menu-hide 110ms forwards;
@@ -106,6 +106,232 @@
   }
   .search-box[data-state] > * {
     animation: none;
+  }
+}
+
+/*
+ * The drawings in the library at the top move for as long as their tile is
+ * pointed at (main-nav.tsx). A round takes as long as a swing of the icons and
+ * has their curve. It starts and ends at rest: it goes round without a jump, and
+ * stops at the end of a round.
+ */
+[data-tile] svg * {
+  transform-box: fill-box;
+}
+.art-page-far,
+.art-page-near,
+.art-bar-a,
+.art-bar-b,
+.art-bar-main {
+  transform-origin: bottom;
+}
+.art-row-a,
+.art-row-b,
+.art-row-c,
+.art-word {
+  transform-origin: left;
+}
+.art-bell {
+  transform-origin: top;
+}
+.art-dot {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-play] svg * {
+    animation-duration: var(--art-round);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  [data-play] .art-page-far {
+    animation-name: art-page-far;
+  }
+  [data-play] .art-page-near {
+    animation-name: art-page-near;
+  }
+  [data-play] .art-bar-a {
+    animation-name: art-bar-a;
+  }
+  [data-play] .art-bar-b {
+    animation-name: art-bar-b;
+  }
+  [data-play] .art-bar-main {
+    animation-name: art-bar-main;
+  }
+  [data-play] .art-pick {
+    animation-name: art-pick;
+  }
+  [data-play] .art-row-a {
+    animation-name: art-row-a;
+  }
+  [data-play] .art-row-b {
+    animation-name: art-row-b;
+  }
+  [data-play] .art-row-c {
+    animation-name: art-row-c;
+  }
+  [data-play] .art-word {
+    animation-name: art-word;
+  }
+  [data-play] .art-on {
+    animation-name: art-on;
+  }
+  [data-play] .art-knob {
+    animation-name: art-knob;
+  }
+  [data-play] .art-check {
+    animation-name: art-check;
+  }
+  [data-play] .art-bell {
+    animation-name: art-bell;
+  }
+  [data-play] .art-clapper {
+    animation-name: art-clapper;
+  }
+  [data-play] .art-dot {
+    animation-name: art-dot;
+  }
+}
+@keyframes art-page-far {
+  52% {
+    translate: 2px -3px;
+    rotate: 12deg;
+  }
+}
+@keyframes art-page-near {
+  46% {
+    translate: 1px -1.5px;
+    rotate: 6deg;
+  }
+}
+@keyframes art-bar-a {
+  34% {
+    scale: 1 1.45;
+  }
+  68% {
+    scale: 1 0.7;
+  }
+}
+@keyframes art-bar-b {
+  30% {
+    scale: 1 0.6;
+  }
+  66% {
+    scale: 1 1.35;
+  }
+}
+@keyframes art-bar-main {
+  38% {
+    scale: 1 1.32;
+  }
+  72% {
+    scale: 1 0.75;
+  }
+}
+@keyframes art-pick {
+  28% {
+    translate: 0 12px;
+  }
+  70% {
+    translate: 0 -12px;
+  }
+}
+@keyframes art-row-a {
+  44% {
+    scale: 1 1;
+  }
+  70% {
+    scale: 1.3 1;
+  }
+}
+@keyframes art-row-b {
+  28%,
+  70% {
+    scale: 0.8 1;
+  }
+  49% {
+    scale: 1 1;
+  }
+}
+@keyframes art-row-c {
+  28% {
+    scale: 1.5 1;
+  }
+  54% {
+    scale: 1 1;
+  }
+}
+@keyframes art-word {
+  26% {
+    scale: 0.35 1;
+  }
+  74% {
+    scale: 1.2 1;
+  }
+}
+@keyframes art-on {
+  34%,
+  50% {
+    opacity: 0;
+  }
+  84% {
+    opacity: 1;
+  }
+}
+@keyframes art-knob {
+  34%,
+  50% {
+    translate: -13px 0;
+  }
+  84% {
+    translate: 0 0;
+  }
+}
+@keyframes art-check {
+  30% {
+    stroke-dashoffset: 1;
+  }
+  72% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-bell {
+  14% {
+    rotate: 13deg;
+  }
+  34% {
+    rotate: -12deg;
+  }
+  54% {
+    rotate: 9deg;
+  }
+  74% {
+    rotate: -6deg;
+  }
+}
+@keyframes art-clapper {
+  18% {
+    translate: -4px 0;
+  }
+  38% {
+    translate: 4px 0;
+  }
+  58% {
+    translate: -3px 0;
+  }
+  78% {
+    translate: 2px 0;
+  }
+}
+@keyframes art-dot {
+  24% {
+    scale: 1.2;
+  }
+  48% {
+    scale: 1;
+  }
+  72% {
+    scale: 1.2;
   }
 }
 

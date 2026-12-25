@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { MidnightOnboardingScreen, type MidnightAddress, type MidnightOnboardingStep } from "@/components/screens/midnight-onboarding-screen";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: MidnightOnboardingStep; label: string }[] = [
   { value: "country", label: "Country" },
@@ -33,10 +33,9 @@ const ENDINGS = ["Studio", "Supplies", "Holdings", "Workshop"];
 const STREETS = ["Example Street", "Sample Avenue", "Placeholder Road", "Test Lane"];
 const place = (n: number): MidnightAddress => ({ line1: `${100 + n * 12} ${STREETS[n]}`, line2: "", city: "Springfield", postcode: `1234${5 + n}` });
 
-function MidnightOnboardingDemo() {
-  const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "The application is with us", "max-sm:right-auto max-sm:left-14");
+export default function MidnightOnboardingScreenPreview() {
+  const { from, picked, setAt, finish, past, picker } = useSteps(STEPS, false, "The application is with us", "max-sm:right-auto max-sm:left-14");
   const [language, setLanguage] = useState("en-US");
-  const past = (step: MidnightOnboardingStep) => STEPS.findIndex((s) => s.value === from) > STEPS.findIndex((s) => s.value === step);
   return (
     <>
       <MidnightOnboardingScreen
@@ -99,13 +98,5 @@ function MidnightOnboardingDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function MidnightOnboardingScreenPreview() {
-  return (
-    <Asked>
-      <MidnightOnboardingDemo />
-    </Asked>
   );
 }

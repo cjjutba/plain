@@ -3,7 +3,7 @@
 import { PanelAuthScreen, type PanelAuthStep } from "@/components/screens/panel-auth-screen";
 import { PlainMark } from "@/components/site/logo";
 
-import { Asked, later, useSteps } from "./shared";
+import { later, useSteps } from "./shared";
 
 const STEPS: { value: PanelAuthStep; label: string }[] = [
   { value: "log-in", label: "Log in" },
@@ -17,7 +17,7 @@ const STEPS: { value: PanelAuthStep; label: string }[] = [
   { value: "changed", label: "Password changed" },
 ];
 
-function PanelAuthDemo() {
+export default function PanelAuthScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, true);
   return (
     <>
@@ -52,13 +52,5 @@ function PanelAuthDemo() {
       />
       {picker}
     </>
-  );
-}
-
-export default function PanelAuthScreenPreview() {
-  return (
-    <Asked>
-      <PanelAuthDemo />
-    </Asked>
   );
 }
