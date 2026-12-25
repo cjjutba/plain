@@ -640,8 +640,13 @@ test("Back comes to the same card of a list that grew, and Shift and Tab never g
   await card.focus();
   for (let n = 0; n < 12; n++) {
     await page.keyboard.press("Shift+Tab");
-    const [link, row] = await Promise.all([page.evaluate(() => document.activeElement!.getBoundingClientRect().top), show.boundingBox()]);
-    expect(link).toBeGreaterThanOrEqual(row!.y + row!.height);
+    /* Safari scrolls to a link just after it has the focus. */
+    await expect
+      .poll(async () => {
+        const [link, row] = await Promise.all([page.evaluate(() => document.activeElement!.getBoundingClientRect().top), show.boundingBox()]);
+        return link - (row!.y + row!.height);
+      })
+      .toBeGreaterThanOrEqual(0);
   }
 });
 
