@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-prism",
+  "title": "Prism icon",
+  "description": "The light splits.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/prism.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M7.19 3.55C7.69 2.59 8.31 2.59 8.81 3.55L12.79 11.2C13.29 12.16 12.93 12.75 11.85 12.75L4.15 12.75C3.07 12.75 2.71 12.16 3.21 11.2Z\", low: true },\n  { part: \"ray\", as: \"line\", d: \"M.75 9.5L5.6 7.9\" },\n  { part: \"light\", as: \"line\", d: \"M10.7 7.1l4.3-.6M11.4 8.9l3.8.9\", stone: true },\n]\n\n/* The light splits. */\nconst motion: IconMotion = {\n  glass: settle(0.1),\n  ray: nudge(0.7, -0.2),\n  light: nudge(0.8, 0, { delay: 90 }),\n}\n\nfunction PrismIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PrismIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/prism.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

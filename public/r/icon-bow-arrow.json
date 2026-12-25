@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-bow-arrow",
+  "title": "Bow and arrow icon",
+  "description": "The string is drawn.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/bow-arrow.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bow\", as: \"line\", d: \"M4.5 1.75C10.25 2.5 13.5 5.75 14.25 11.5\" },\n  { part: \"string\", as: \"line\", d: \"M4.5 1.75l9.75 9.75\", low: true },\n  { part: \"arrow\", as: \"line\", d: \"M1.75 14.25L13.75 2.25M10.46 2L13.36 2Q14.11 1.89 14 2.64L14 5.54M1.75 11.5v2.75H4.5\", stone: true },\n]\n\n/* The string is drawn. */\nconst motion: IconMotion = {\n  bow: settle(0.3),\n  string: nudge(-0.6, 0.6),\n  arrow: nudge(-1, 1),\n}\n\nfunction BowArrowIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BowArrowIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bow-arrow.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

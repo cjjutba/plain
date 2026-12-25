@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-pie",
+  "title": "Pie icon",
+  "description": "Fresh from the oven.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/pie.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"crust\", as: \"body\", d: \"M2 7.75a6 4.75 0 0 1 12 0Z\", low: true },\n  { part: \"slits\", as: \"line\", d: \"M8 4.6v1.4M5.6 5.4l.45 1.1M10.4 5.4l-.45 1.1\", cut: true, stone: true },\n  { part: \"dish\", as: \"body\", d: \"M2.25 7.75h11.5c.6 0 .85.3.7.9l-.9 3.4c-.25.95-.8 1.45-1.75 1.45H4.2c-.95 0-1.5-.5-1.75-1.45l-.9-3.4c-.15-.6.1-.9.7-.9Z\", over: true },\n]\n\n/* Fresh from the oven. */\nconst motion: IconMotion = {\n  crust: nudge(0, -0.6),\n  slits: nudge(0, -0.6),\n  dish: settle(0.3),\n}\n\nfunction PieIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PieIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pie.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
