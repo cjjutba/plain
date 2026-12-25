@@ -78,7 +78,7 @@ const ITEM = "sky-auth-screen";
 const FOUND = [ITEM, "pill-auth-screen", "gallery-auth-screen"].map((name) => shotOf(name).phone);
 
 /* The small screens in the headline, free ones that are easy to tell apart. */
-const TINY = ["meadow-home-screen", "sky-auth-screen", "rainbow-projects-screen", "pastel-calendar-screen", "wallpaper-board-screen"];
+const TINY = ["wallpaper-board-screen", "sky-auth-screen", "rainbow-projects-screen", "plum-chat-screen", "pastel-calendar-screen"];
 const TALL = ["mosaic-onboarding-screen", "lime-onboarding-screen", "plum-onboarding-screen", "chunky-onboarding-screen"];
 const PARTS_OF_A_PAGE = ["analytics", "event-calendar", "board"];
 const ICONS = [HomeIcon, SearchIcon, BellIcon, CalendarIcon, MailIcon, HeartIcon, UserIcon, CameraIcon, CloudIcon, KeyIcon, StarIcon, FolderIcon, WalletIcon, LockIcon, ImageIcon, SettingsIcon];
