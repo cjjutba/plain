@@ -73,7 +73,7 @@ export const TOOLS = [
     title: "List screens",
     json: true,
     description:
-      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page built from Plain blocks, such as an overview, an inbox, an issue list, one issue, a board, a calendar, projects, settings, a plans page, a chat with an agent, sign in, sign up, a forgotten password, onboarding, documents, a CRM, team chat, mail, support, files, analytics, a table, orders or a not found page. Call this first when the user asks for a page or an app, before list_blocks.",
+      "List every Plain screen with its registry name, category and a one-line description. A screen is a whole page or a whole flow with a look of its own, such as sign in, sign up, a forgotten password, onboarding, an issue tracker, a board, projects, a timeline, a calendar, documents, a CRM, team chat, mail, support, files, analytics, a table, orders or a home page. Call this first when the user asks for a page or an app, before list_blocks.",
     args: [],
   },
   {

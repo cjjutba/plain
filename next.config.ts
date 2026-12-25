@@ -86,6 +86,7 @@ const nextConfig: NextConfig = {
       /* The first screens, in Plain's own look. The ones with a look of their own took their place. */
       { source: "/screens/onboarding-screen", destination: "/screens/onboarding", permanent: true },
       { source: "/screens/:name(overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen|ask-screen|chat-screen|settings-screen|plans-screen|status-screen)", destination: "/screens", permanent: true },
+      { source: "/try/:name(onboarding-screen|overview-screen|inbox-screen|issues-screen|issue-detail-screen|board-screen|projects-screen|calendar-screen|ask-screen|chat-screen|settings-screen|plans-screen|status-screen)", destination: "/screens", permanent: true },
       /* Ten design system pages became five. */
       { source: "/design-system/:name(shadows|layers)", destination: "/design-system/colour#:name", permanent: true },
       { source: "/design-system/spacing", destination: "/design-system/typography#grid", permanent: true },

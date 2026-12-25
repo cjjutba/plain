@@ -49,7 +49,7 @@ How to work with it:
 2. Call get_component before you write code with a component. It returns the props, a usage example and the source. Do not guess props.
 3. If the component is not in the project yet (no file at components/ui/<name>.tsx), run the command from get_install_command. If components.json has no "@plain" registry, follow get_setup_guide first. Run it with --dry-run first when the project already has files in components/ui: with no terminal the CLI stops at its first question about an existing file and leaves the rest out.
 4. For a larger part of an app, such as the frame, a members list or a table with filters, call list_blocks before you build it. get_block returns the source, and get_install_command installs it like a component.
-5. For a whole page, such as an overview, a list with details, settings, a chat or a sign in, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
+5. For a whole page, such as a sign in, onboarding, an issue tracker, a calendar or a mailbox, call list_screens first. get_screen returns the source, and installing it brings the blocks it is built from.
 6. For an icon, call search_icons, then install it as @plain/icon-<name>. Plain has its own set with motion built in. Do not add lucide-react or another icon package.
 7. Call get_design_rules once before you lay out a screen of your own. Use token classes (bg-surface, text-ink-2, border-line, rounded-full), never raw colours. The project's own token values go in its global stylesheet, not in styles/plain.css. One ink button per view. No gradients, glow or emoji.
 
