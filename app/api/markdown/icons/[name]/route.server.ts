@@ -1,9 +1,10 @@
 import { iconMarkdown } from "@/lib/agent";
+import { ahead } from "@/lib/ahead";
 import { ICONS } from "@/lib/icons";
 
 /* An icon page as markdown. next.config.ts rewrites /icons/<name>.md here. */
 export function generateStaticParams() {
-  return ICONS.map((i) => ({ name: i.name }));
+  return ahead(ICONS.map((i) => ({ name: i.name })));
 }
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/markdown/icons/[name]">) {

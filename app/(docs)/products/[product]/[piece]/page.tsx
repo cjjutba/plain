@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 
 import { BuiltPageLoading } from "@/components/docs/built-page";
 import { ProPiecePage } from "@/components/docs/pro-page";
+import { ahead } from "@/lib/ahead";
 import { PRO_PRODUCTS, findProduct, piecesOf } from "@/lib/pro";
 
 type Props = { params: Promise<{ product: string; piece: string }> };
 
 export function generateStaticParams() {
-  return PRO_PRODUCTS.flatMap((product) => piecesOf(product).map((piece) => ({ product: product.slug, piece: piece.slug })));
+  return ahead(PRO_PRODUCTS.flatMap((product) => piecesOf(product).map((piece) => ({ product: product.slug, piece: piece.slug }))));
 }
 
 async function find({ params }: Props) {
