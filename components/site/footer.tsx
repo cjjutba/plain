@@ -50,7 +50,8 @@ const LEGAL = [
 export function Footer({ wide = false }: { wide?: boolean }) {
   const inside = wide ? "px-5 sm:px-8 xl:px-12" : GUTTER;
   return (
-    <footer className={cn("relative isolate overflow-hidden", wide && "border-t border-line")}>
+    /* A list above it can grow while it is in the window. Then it moves down, and the browser doesn't hold it in place. */
+    <footer className={cn("relative isolate overflow-hidden [overflow-anchor:none]", wide && "border-t border-line")}>
       {/* On the smallest phones the last row takes two lines, so it starts above both. */}
       <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[400px] max-[359px]:bottom-8 sm:h-[500px]" />
       <div className={cn(inside, "grid grid-cols-2 gap-x-6 gap-y-10 pt-14 sm:grid-cols-[1.6fr_repeat(3,1fr)] sm:pt-20 xl:grid-cols-[1fr_repeat(3,220px)]")}>

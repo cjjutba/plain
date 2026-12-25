@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Grab } from "@/components/site/grab";
-import { MEMBER_SCRIPT } from "@/lib/accounts";
 import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
+import { MEMBER_SCRIPT } from "@/lib/member-script";
 import { SITE_URL } from "@/lib/site";
 import { FONTS } from "./fonts";
 import "./site.css";
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* Puts the saved look, and whether someone is signed in, on <html> before the first paint. */}
+        {/* Puts the saved look, and who is signed in, on <html> before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: `${LOOK_SCRIPT};${FOLD_SCRIPT};${MEMBER_SCRIPT}` }} />
         {/* Sections fade in with script. Without it they are simply there. */}
         <noscript>
