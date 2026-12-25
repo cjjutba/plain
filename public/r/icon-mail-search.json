@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-mail-search",
+  "title": "Mail search icon",
+  "description": "It looks for a message.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/mail-search.tsx",
+      "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mail\", as: \"body\", d: \"M4.25 3h7.5c1.85 0 2.75.9 2.75 2.75V8a4.2 4.2 0 0 0-6.6 4.99L4.25 13C2.4 13 1.5 12.1 1.5 10.25v-4.5C1.5 3.9 2.4 3 4.25 3Z\", low: true },\n  { part: \"flap\", as: \"line\", d: \"M2 5l4.75 3.4c.8.55 1.7.55 2.5 0L14 5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M13.5 11.4a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0ZM13 12.8l1.5 1.5\", stone: true },\n]\n\n/* It looks for a message. */\nconst motion: IconMotion = {\n  mail: settle(0.3),\n  flap: settle(0.3),\n  mark: drift(0.7),\n}\n\nfunction MailSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MailSearchIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mail-search.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

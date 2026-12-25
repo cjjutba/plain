@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-message-dots",
+  "title": "Typing icon",
+  "description": "The dots bounce.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/message-dots.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bubble\", as: \"body\", d: \"M5 2.5h6c2.35 0 3.5 1.15 3.5 3.5v2.5c0 2.35-1.15 3.5-3.5 3.5H8.6c-.5 0-.85.1-1.25.4L5 14.1c-.55.4-1.25.05-1.25-.6v-.75c0-.5-.15-.75-.6-1C2.05 11.15 1.5 10.1 1.5 8.5V6C1.5 3.65 2.65 2.5 5 2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M4.95 7.25h.1M7.95 7.25h.1M10.95 7.25h.1\", cut: true, stone: true },\n]\n\n/* The dots bounce. */\nconst motion: IconMotion = {\n  bubble: settle(0.4),\n  mark: hop(0.8, \"8px 7.25px\"),\n}\n\nfunction MessageDotsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MessageDotsIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/message-dots.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
