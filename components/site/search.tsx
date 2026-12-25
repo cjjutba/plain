@@ -8,6 +8,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { readListQuery } from "@/lib/list-query";
 import { cn } from "@/lib/utils";
 
+import { BAR } from "./main-nav";
 import { ModKey } from "./mod-key";
 import { useCallOff, useOnDemand } from "./on-demand";
 
@@ -81,7 +82,7 @@ export function Search({ field = false }: { field?: boolean }) {
             onPointerEnter={want}
             onFocus={want}
             onClick={() => show()}
-            className="hidden h-control w-60 min-w-36 shrink items-center gap-2 rounded-pill border border-line bg-field pr-1.5 pl-3 text-left text-ink-2 transition-colors hover:border-line-strong hover:text-ink-2 focus-ring xl:flex"
+            className={cn(BAR, "hidden h-(--control) w-60 min-w-36 shrink items-center gap-2 rounded-pill pr-2 pl-3.5 text-left text-ink-2 transition-colors hover:border-line-strong hover:text-ink focus-ring xl:flex")}
           >
             <SearchIcon className="size-4 shrink-0" />
             <span className="flex-1 truncate">Search</span>
@@ -93,7 +94,7 @@ export function Search({ field = false }: { field?: boolean }) {
             </KbdGroup>
           </button>
         )}
-        <Button variant="ghost" size="icon" aria-label="Search" className={cn(field && "xl:hidden")} onPointerEnter={want} onFocus={want} onClick={() => show()}>
+        <Button variant="ghost" size="icon" aria-label="Search" className={cn(BAR, field && "xl:hidden")} onPointerEnter={want} onFocus={want} onClick={() => show()}>
           <SearchIcon />
         </Button>
       </div>

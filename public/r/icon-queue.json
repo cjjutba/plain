@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-queue",
+  "title": "Queue icon",
+  "description": "The next one moves up.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/queue.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rails\", as: \"line\", d: \"M1.5 3.25h13M1.5 12.75h13\" },\n  { part: \"box\", as: \"body\", d: \"M2.85 6h1.8c.68 0 1.1 .42 1.1 1.1v1.8c0 .68-.42 1.1-1.1 1.1h-1.8c-.68 0-1.1-.42-1.1-1.1v-1.8c0-.68 .42-1.1 1.1-1.1Z\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M8.5 8h5.75M12.4 6L13.95 7.55Q14.56 8 13.95 8.45L12.4 10\" },\n]\n\n/* The next one moves up. */\nconst motion: IconMotion = {\n  rails: settle(0.2),\n  box: nudge(1.4, 0),\n  arrow: nudge(0.8, 0),\n}\n\nfunction QueueIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { QueueIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/queue.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

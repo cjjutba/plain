@@ -16,13 +16,16 @@ export async function call<T = unknown>(path: string, method = "GET", body?: unk
 }
 
 export type Account = { email: string; /** Both come from Google. */ name?: string; picture?: string; news: boolean; pro: boolean; bought: boolean; saved: string[] };
+type Renewal = { state: "on" | "off" | "failed" | "ended"; until: string };
 export type Purchase = {
   email: string;
   pro: boolean;
   key?: string;
   plan?: "once" | "yearly";
   since?: string;
-  renewal?: { state: "on" | "off" | "failed" | "ended"; until: string };
+  renewal?: Renewal;
+  /** The yearly plan someone had before they paid once, while it still runs. */
+  yearly?: Renewal;
   receipts: { id: string; date: string; amount: number; currency: string; refunded: boolean }[];
 };
 

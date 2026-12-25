@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The swirl spins on its stick. */
 const motion: IconMotion = {
   stick: settle(0.3),
-  candy: turn(180, "8px 5.75px"),
-  swirl: turn(180, "8px 5.75px"),
+  candy: turn(360, "8px 5.75px", { duration: 900 }),
+  swirl: turn(360, "8px 5.75px", { duration: 900 }),
 }
 
 function LollipopIcon(props: IconProps) {

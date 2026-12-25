@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-server-check",
+  "title": "Server check icon",
+  "description": "It is up and well.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/server-check.tsx",
+      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"top\", as: \"dot\", d: \"M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"top\", as: \"line\", d: \"M8.5 4h3\", cut: true },\n  { part: \"bottom\", as: \"body\", d: \"M3.25 9.5h3c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-3c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"bottom\", as: \"dot\", d: \"M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M10.15 12.41l1.42 1.42 2.78 -3.15\", stone: true },\n]\n\n/* It is up and well. */\nconst motion: IconMotion = {\n  top: nudge(-0.7, 0),\n  bottom: nudge(0.5, 0, { delay: 60 }),\n  mark: draw(),\n}\n\nfunction ServerCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/server-check.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
