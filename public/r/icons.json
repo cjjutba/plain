@@ -206,6 +206,12 @@
       "target": "@components/icons/armchair.tsx"
     },
     {
+      "path": "components/icons/array.tsx",
+      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4.5 2.5H3c-.65 0-1 .35-1 1v9c0 .65.35 1 1 1h1.5\" },\n  { part: \"right\", as: \"line\", d: \"M11.5 2.5H13c.65 0 1 .35 1 1v9c0 .65-.35 1-1 1h-1.5\" },\n  { part: \"dots\", as: \"dot\", d: \"M6.05 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n  { part: \"dots\", as: \"dot\", d: \"M8.8 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n  { part: \"dots\", as: \"dot\", d: \"M11.55 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n]\n\n/* The items hop by. */\nconst motion: IconMotion = {\n  left: nudge(-0.6, 0),\n  right: nudge(0.6, 0),\n  dots: hop(1, \"8px 9px\"),\n}\n\nfunction ArrayIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrayIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/array.tsx"
+    },
+    {
       "path": "components/icons/arrow-big-down.tsx",
       "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"body\", d: \"M7.25 13.8L2 8.4c-.5-.5-.3-1.15 .4-1.15l2.35 0l0-4c0-.8 .45-1.25 1.25-1.25l4 0c.8 0 1.25 .45 1.25 1.25l0 4l2.35 0c.7 0 .9 .65 .4 1.15L8.75 13.8c-.5 .5-1 .5-1.5 0Z\", stone: true },\n]\n\n/* It pushes down. */\nconst motion: IconMotion = {\n  arrow: nudge(0, 1.1),\n}\n\nfunction ArrowBigDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowBigDownIcon }\n",
       "type": "registry:component",
@@ -608,6 +614,18 @@
       "target": "@components/icons/battery.tsx"
     },
     {
+      "path": "components/icons/battery-alert.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M3.75 4.5h7c1.4 0 2.25 .86 2.25 2.25v2.5c0 1.4-.85 2.25-2.25 2.25h-7c-1.39 0-2.25-.85-2.25-2.25v-2.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"tip\", as: \"line\", d: \"M15 7v2\" },\n  { part: \"mark\", as: \"line\", d: \"M7.25 6.4v1.7M7.25 9.75v.05\", cut: true, stone: true },\n]\n\n/* Something is wrong with it. */\nconst motion: IconMotion = {\n  cell: settle(0.3),\n  tip: settle(0.3),\n  mark: hop(0.7, \"7.25px 9.8px\"),\n}\n\nfunction BatteryAlertIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BatteryAlertIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/battery-alert.tsx"
+    },
+    {
+      "path": "components/icons/battery-cell.tsx",
+      "content": "import { Icon, jiggle, stretch, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tip\", as: \"body\", d: \"M7 1.5h2c.47 0 .75 .29 .75 .75v.75c0 .47-.29 .75-.75 .75h-2c-.46 0-.75-.29-.75-.75v-.75c0-.46 .29-.75 .75-.75Z\", stone: true },\n  { part: \"cell\", as: \"body\", d: \"M6 3.75h4c1.24 0 2 .76 2 2v6.75c0 1.24-.76 2-2 2h-4c-1.24 0-2-.76-2-2v-6.75c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"plus\", as: \"line\", d: \"M8 5.5v3M6.5 7h3\", cut: true },\n  { part: \"minus\", as: \"line\", d: \"M6.5 11.5h3\", cut: true },\n]\n\n/* It rolls a little. */\nconst motion: IconMotion = {\n  tip: jiggle(6),\n  cell: jiggle(6),\n  plus: turn(90, \"8px 7px\"),\n  minus: stretch(0.5, \"8px 11.5px\"),\n}\n\nfunction BatteryCellIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BatteryCellIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/battery-cell.tsx"
+    },
+    {
       "path": "components/icons/battery-charging.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M3.75 4.5h7c1.4 0 2.25 .86 2.25 2.25v2.5c0 1.4-.85 2.25-2.25 2.25h-7c-1.39 0-2.25-.85-2.25-2.25v-2.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"tip\", as: \"line\", d: \"M15 7v2\" },\n  { part: \"bolt\", as: \"line\", d: \"M7.75 6.25L6.35 8h1.8L6.75 9.75\", cut: true, stone: true },\n]\n\n/* The bolt strikes and the battery jumps. */\nconst motion: IconMotion = {\n  cell: settle(0.4, { delay: 120 }),\n  tip: settle(0.4, { delay: 120 }),\n  bolt: nudge(0, 1),\n}\n\nfunction BatteryChargingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BatteryChargingIcon }\n",
       "type": "registry:component",
@@ -630,6 +648,12 @@
       "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M3.75 4.5h7c1.4 0 2.25 .86 2.25 2.25v2.5c0 1.4-.85 2.25-2.25 2.25h-7c-1.39 0-2.25-.85-2.25-2.25v-2.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"tip\", as: \"line\", d: \"M15 7v2\" },\n  { part: \"one\", as: \"line\", d: \"M4.25 7v2\", cut: true },\n  { part: \"two\", as: \"line\", d: \"M7.25 7v2\", cut: true, stone: true },\n]\n\n/* The bars rise one after the other. */\nconst motion: IconMotion = {\n  cell: settle(0.3),\n  tip: settle(0.3),\n  one: stretchY(0.2, \"4.25px 9px\"),\n  two: stretchY(0.2, \"7.25px 9px\", { delay: 90 }),\n}\n\nfunction BatteryMediumIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BatteryMediumIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/battery-medium.tsx"
+    },
+    {
+      "path": "components/icons/battery-plus.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M3.75 4.5h7c1.4 0 2.25 .86 2.25 2.25v2.5c0 1.4-.85 2.25-2.25 2.25h-7c-1.39 0-2.25-.85-2.25-2.25v-2.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"tip\", as: \"line\", d: \"M15 7v2\" },\n  { part: \"mark\", as: \"line\", d: \"M7.25 6.25v3.5M5.5 8h3.5\", cut: true, stone: true },\n]\n\n/* It lasts longer. */\nconst motion: IconMotion = {\n  cell: settle(0.3),\n  tip: settle(0.3),\n  mark: turn(90, \"7.25px 8px\"),\n}\n\nfunction BatteryPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BatteryPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/battery-plus.tsx"
     },
     {
       "path": "components/icons/beach.tsx",
@@ -818,6 +842,18 @@
       "target": "@components/icons/bluetooth.tsx"
     },
     {
+      "path": "components/icons/bluetooth-connected.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"line\", d: \"M4.75 4.75l6.5 6L8 14V2l3.25 3.25L4.75 11.25\" },\n  { part: \"dots\", as: \"line\", d: \"M1.75 8h.1M14.15 8h.1\", stone: true },\n]\n\n/* The two sides light up. */\nconst motion: IconMotion = {\n  sign: settle(0.3),\n  dots: stretch(1.12),\n}\n\nfunction BluetoothConnectedIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BluetoothConnectedIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bluetooth-connected.tsx"
+    },
+    {
+      "path": "components/icons/bluetooth-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"line\", d: \"M4.5 4.75l7 6L8 14V2l3.5 3.25L4.5 11.25\" },\n  { part: \"slash\", as: \"line\", d: \"M2 2.5l12 11\", over: true, stone: true },\n]\n\n/* The sign is struck out. */\nconst motion: IconMotion = {\n  sign: settle(0.3),\n  slash: draw(),\n}\n\nfunction BluetoothOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BluetoothOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bluetooth-off.tsx"
+    },
+    {
       "path": "components/icons/boarding-pass.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pass\", as: \"body\", d: \"M3.5 3.25h9c1.24 0 2 .76 2 2v5.5c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v-5.5c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"tear\", as: \"line\", d: \"M10.5 5v1M10.5 7.5v1M10.5 10v1\", cut: true },\n  { part: \"plane\", as: \"line\", d: \"M4 8h4M6.25 5.75L8 8l-1.75 2.25\", cut: true, stone: true },\n]\n\n/* The stub is torn off. */\nconst motion: IconMotion = {\n  pass: settle(0.3),\n  tear: settle(0.3),\n  plane: nudge(0.9, 0),\n}\n\nfunction BoardingPassIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BoardingPassIcon }\n",
       "type": "registry:component",
@@ -938,6 +974,18 @@
       "target": "@components/icons/bot.tsx"
     },
     {
+      "path": "components/icons/bot-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"light\", as: \"line\", d: \"M8 5.5V3.25\" },\n  { part: \"light\", as: \"dot\", d: \"M9 2.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"face\", as: \"body\", d: \"M6.25 5.5h3.5c1.71 0 2.75 1.05 2.75 2.75v2.5c0 1.71-1.04 2.75-2.75 2.75h-3.5c-1.7 0-2.75-1.04-2.75-2.75v-2.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"ears\", as: \"line\", d: \"M1.5 8.75v1.75M14.5 8.75v1.75\" },\n  { part: \"slash\", as: \"line\", d: \"M2 2l12 12\", over: true, stone: true },\n]\n\n/* The robot is switched off. */\nconst motion: IconMotion = {\n  light: settle(0.3),\n  face: settle(0.3),\n  ears: settle(0.3),\n  slash: draw(),\n}\n\nfunction BotOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BotOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bot-off.tsx"
+    },
+    {
+      "path": "components/icons/bot-sparkle.tsx",
+      "content": "import { Icon, blink, shift, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M4.5 5.75h4.5c1.86 0 3 1.14 3 3v2.25c0 1.86-1.14 3-3 3h-4.5c-1.86 0-3-1.14-3-3v-2.25c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.25 9.1v1.5M8.25 9.1v1.5\", cut: true },\n  { part: \"mark\", as: \"body\", d: \"M12.25 1.1C12.65 2.84 13.01 3.2 14.75 3.6C13.01 4 12.65 4.36 12.25 6.1C11.85 4.36 11.49 4 9.75 3.6C11.49 3.2 11.85 2.84 12.25 1.1Z\", stone: true },\n]\n\n/* The agent is awake. */\nconst motion: IconMotion = {\n  face: shift(0, 0.8),\n  eyes: blink(\"6.75px 9.85px\"),\n  mark: turn(90, \"12.25px 3.6px\"),\n}\n\nfunction BotSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BotSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bot-sparkle.tsx"
+    },
+    {
       "path": "components/icons/bottle.tsx",
       "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cap\", as: \"body\", d: \"M6.45 1.25h3.1c.43 0 .7 .27 .7 .7v.85c0 .43-.27 .7-.7 .7h-3.1c-.43 0-.7-.27-.7-.7v-.85c0-.43 .27-.7 .7-.7Z\" },\n  { part: \"bottle\", as: \"body\", d: \"M6 3.5h4c0 1.35 2.25 1.75 2.25 3.9V12c0 1.65-.85 2.5-2.5 2.5h-3.5c-1.65 0-2.5-.85-2.5-2.5V7.4C3.75 5.25 6 4.85 6 3.5Z\", low: true },\n  { part: \"water\", as: \"line\", d: \"M4 9.25c.95-.75 1.75-.75 2.65 0s1.8.75 2.7 0 1.75-.75 2.65 0\", cut: true, stone: true },\n]\n\n/* The water sloshes from side to side. */\nconst motion: IconMotion = {\n  cap: settle(0.4),\n  bottle: swing(6, \"8px 14px\"),\n  water: swing(-6, \"8px 9px\"),\n}\n\nfunction BottleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BottleIcon }\n",
       "type": "registry:component",
@@ -1010,6 +1058,12 @@
       "target": "@components/icons/breadcrumb.tsx"
     },
     {
+      "path": "components/icons/breakpoint.tsx",
+      "content": "import { Icon, beat, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M8.5 8h6M1.5 3.5h9.5M1.5 12.5h11.5\" },\n  { part: \"dot\", as: \"dot\", d: \"M6 8a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", stone: true },\n]\n\n/* The line lights up. */\nconst motion: IconMotion = {\n  lines: settle(0.2),\n  dot: beat(\"4px 8px\"),\n}\n\nfunction BreakpointIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BreakpointIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/breakpoint.tsx"
+    },
+    {
       "path": "components/icons/brick-wall.tsx",
       "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"wall\", as: \"body\", d: \"M3.25 2.5h9.5c1.09 0 1.75 .67 1.75 1.75v7.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-7.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"rows\", as: \"line\", d: \"M1.75 6.15h12.5M1.75 9.85h12.5\", cut: true },\n  { part: \"joints\", as: \"line\", d: \"M8 2.75V6M5 6.4v3.25M11 6.4v3.25M8 10.1v3.15\", cut: true, stone: true },\n]\n\n/* The bricks settle. */\nconst motion: IconMotion = {\n  wall: settle(0.4),\n  rows: settle(0.3),\n  joints: settle(0.6),\n}\n\nfunction BrickWallIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BrickWallIcon }\n",
       "type": "registry:component",
@@ -1068,6 +1122,12 @@
       "content": "import { Icon, hop, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4.6 7.6L2 6.25M4.5 10.25h-3M4.9 12.5l-2.4 1.6\", low: true },\n  { part: \"right\", as: \"line\", d: \"M11.4 7.6L14 6.25M11.5 10.25h3M11.1 12.5l2.4 1.6\", low: true },\n  { part: \"feelers\", as: \"line\", d: \"M6.4 4.85C6.3 3.5 5.8 2.5 4.9 1.75M9.6 4.85c.1-1.35.6-2.35 1.5-3.1\", low: true },\n  { part: \"body\", as: \"body\", d: \"M8 4.5h0c2.03 0 3.5 1.47 3.5 3.5v3c0 2.03-1.47 3.5-3.5 3.5h0c-2.03 0-3.5-1.47-3.5-3.5v-3c0-2.03 1.47-3.5 3.5-3.5Z\" },\n  { part: \"spots\", as: \"line\", d: \"M8 8v6.5\", cut: true, through: true, stone: true },\n]\n\n/* The legs scuttle, one side after the other, and the body bobs along. */\nconst motion: IconMotion = {\n  left: swing(9, \"4.5px 9.5px\"),\n  right: swing(-9, \"11.5px 9.5px\", { delay: 60 }),\n  body: hop(0.8, \"8px 14px\"),\n  spots: hop(1.1, \"8px 14px\"),\n  feelers: swing(7, \"8px 5px\"),\n}\n\nfunction BugIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BugIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/bug.tsx"
+    },
+    {
+      "path": "components/icons/bug-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"legs\", as: \"line\", d: \"M4.6 7.6L2 6.25M4.5 10.25h-3M4.9 12.5l-2.4 1.6M11.4 7.6L14 6.25M11.5 10.25h3M6.4 4.85C6.3 3.5 5.8 2.5 4.9 1.75M9.6 4.85c.1-1.35.6-2.35 1.5-3.1\", low: true },\n  { part: \"body\", as: \"body\", d: \"M8 4.5h0c2.17 0 3.5 1.33 3.5 3.5v3c0 2.17-1.33 3.5-3.5 3.5h0c-2.17 0-3.5-1.33-3.5-3.5v-3c0-2.17 1.33-3.5 3.5-3.5Z\" },\n  { part: \"slash\", as: \"line\", d: \"M2 2l12 12\", over: true, stone: true },\n]\n\n/* The bug is struck out. */\nconst motion: IconMotion = {\n  legs: settle(0.3),\n  body: settle(0.3),\n  slash: draw(),\n}\n\nfunction BugOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BugOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/bug-off.tsx"
     },
     {
       "path": "components/icons/bug-scan.tsx",
@@ -1260,6 +1320,12 @@
       "content": "import { Icon, drift, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M9.2 10a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0ZM8.75 11.15l1.35 1.35\", cut: true, stone: true },\n  { part: \"line\", as: \"line\", d: \"M2.5 6.5h11\", lined: true },\n  { part: \"line\", as: \"body\", d: \"M5.25 2.5h5.5c1.85 0 2.75.9 2.75 2.75V6.5h-11V5.25C2.5 3.4 3.4 2.5 5.25 2.5Z\", over: true, filled: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", lined: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", over: true, filled: true },\n]\n\n/* It looks for a day. */\nconst motion: IconMotion = {\n  rings: hop(0.9, \"8px 4px\"),\n  page: settle(0.5, { delay: 200 }),\n  line: settle(0.2, { delay: 200 }),\n  mark: drift(0.7),\n}\n\nfunction CalendarSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CalendarSearchIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/calendar-search.tsx"
+    },
+    {
+      "path": "components/icons/calendar-sparkle.tsx",
+      "content": "import { Icon, hop, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 7.65C8.44 9.56 8.84 9.96 10.75 10.4C8.84 10.84 8.44 11.24 8 13.15C7.56 11.24 7.16 10.84 5.25 10.4C7.16 9.96 7.56 9.56 8 7.65Z\", cut: true, stone: true },\n  { part: \"line\", as: \"line\", d: \"M2.5 6.5h11\", lined: true },\n  { part: \"line\", as: \"body\", d: \"M5.25 2.5h5.5c1.85 0 2.75.9 2.75 2.75V6.5h-11V5.25C2.5 3.4 3.4 2.5 5.25 2.5Z\", over: true, filled: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", lined: true },\n  { part: \"rings\", as: \"line\", d: \"M5.5 1.25v2.5M10.5 1.25v2.5\", over: true, filled: true },\n]\n\n/* It plans the day. */\nconst motion: IconMotion = {\n  rings: hop(0.9, \"8px 4px\"),\n  page: settle(0.5, { delay: 200 }),\n  line: settle(0.2, { delay: 200 }),\n  mark: turn(90, \"8px 10.4px\"),\n}\n\nfunction CalendarSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CalendarSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/calendar-sparkle.tsx"
     },
     {
       "path": "components/icons/calendar-stack.tsx",
@@ -1524,6 +1590,12 @@
       "content": "import { Icon, draw, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 1.5v9.75c0 2.1 1.15 3.25 3.25 3.25h9.75\" },\n  { part: \"line\", as: \"line\", d: \"M4.75 11l2.3-2.6c.4-.45.9-.45 1.3-.05l.65.6c.4.4.9.35 1.3-.1L13 5.75\" },\n  { part: \"mark\", as: \"body\", d: \"M8 1.25C8.38 2.89 8.71 3.22 10.35 3.6C8.71 3.98 8.38 4.31 8 5.95C7.62 4.31 7.29 3.98 5.65 3.6C7.29 3.22 7.62 2.89 8 1.25Z\", stone: true },\n]\n\n/* It finds a pattern. */\nconst motion: IconMotion = {\n  axis: settle(0.25, { delay: 200 }),\n  line: draw(),\n  mark: turn(90, \"8px 3.6px\"),\n}\n\nfunction ChartSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChartSparkleIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chart-sparkle.tsx"
+    },
+    {
+      "path": "components/icons/chatbot.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bubble\", as: \"body\", d: \"M5 2.5h6c2.35 0 3.5 1.15 3.5 3.5v2.5c0 2.35-1.15 3.5-3.5 3.5H8.6c-.5 0-.85.1-1.25.4L5 14.1c-.55.4-1.25.05-1.25-.6v-.75c0-.5-.15-.75-.6-1C2.05 11.15 1.5 10.1 1.5 8.5V6C1.5 3.65 2.65 2.5 5 2.5Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M6.25 6.1v1.6M9.75 6.1v1.6\", cut: true, stone: true },\n]\n\n/* It blinks at you. */\nconst motion: IconMotion = {\n  bubble: settle(0.5),\n  eyes: blink(\"8px 6.9px\"),\n}\n\nfunction ChatbotIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChatbotIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/chatbot.tsx"
     },
     {
       "path": "components/icons/check.tsx",
@@ -1844,6 +1916,12 @@
       "target": "@components/icons/circle-rupee.tsx"
     },
     {
+      "path": "components/icons/circle-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.4C8.58 6.91 9.09 7.42 11.6 8C9.09 8.58 8.58 9.09 8 11.6C7.42 9.09 6.91 8.58 4.4 8C6.91 7.42 7.42 6.91 8 4.4Z\", cut: true, stone: true },\n]\n\n/* It lights up. */\nconst motion: IconMotion = {\n  ring: settle(0.2),\n  mark: turn(90),\n}\n\nfunction CircleSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/circle-sparkle.tsx"
+    },
+    {
       "path": "components/icons/circle-stop.tsx",
       "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"stop\", as: \"body\", d: \"M6.85 5.75h2.3c.68 0 1.1 .42 1.1 1.1v2.3c0 .68-.42 1.1-1.1 1.1h-2.3c-.68 0-1.1-.42-1.1-1.1v-2.3c0-.68 .42-1.1 1.1-1.1Z\", cut: true, stone: true },\n]\n\n/* The square is pressed in. */\nconst motion: IconMotion = {\n  ring: pop(0.95),\n  stop: pop(0.75),\n}\n\nfunction CircleStopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CircleStopIcon }\n",
       "type": "registry:component",
@@ -2102,6 +2180,12 @@
       "target": "@components/icons/club.tsx"
     },
     {
+      "path": "components/icons/cluster.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M7.22 1.9C7.7 1.62 8.3 1.62 8.78 1.9L9.99 2.6C10.48 2.88 10.77 3.39 10.77 3.95L10.77 5.35C10.77 5.91 10.48 6.42 9.99 6.7L8.78 7.4C8.3 7.68 7.7 7.68 7.22 7.4L6.01 6.7C5.52 6.42 5.23 5.91 5.23 5.35L5.23 3.95C5.23 3.39 5.52 2.88 6.01 2.6Z\", stone: true },\n  { part: \"low\", as: \"body\", d: \"M3.57 8.55C4.05 8.27 4.65 8.27 5.13 8.55L6.34 9.25C6.83 9.53 7.12 10.04 7.12 10.6L7.12 12C7.12 12.56 6.83 13.07 6.34 13.35L5.13 14.05C4.65 14.33 4.05 14.33 3.57 14.05L2.36 13.35C1.87 13.07 1.58 12.56 1.58 12L1.58 10.6C1.58 10.04 1.87 9.53 2.36 9.25Z\", low: true },\n  { part: \"low\", as: \"body\", d: \"M10.87 8.55C11.35 8.27 11.95 8.27 12.43 8.55L13.64 9.25C14.13 9.53 14.42 10.04 14.42 10.6L14.42 12C14.42 12.56 14.13 13.07 13.64 13.35L12.43 14.05C11.95 14.33 11.35 14.33 10.87 14.05L9.66 13.35C9.17 13.07 8.88 12.56 8.88 12L8.88 10.6C8.88 10.04 9.17 9.53 9.66 9.25Z\", low: true },\n]\n\n/* The nodes pull together. */\nconst motion: IconMotion = {\n  top: nudge(0, 0.7),\n  low: nudge(0, -0.7),\n}\n\nfunction ClusterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClusterIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/cluster.tsx"
+    },
+    {
       "path": "components/icons/coat.tsx",
       "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"coat\", as: \"body\", d: \"M5.25 1.5h5.5l2.2 1.4c.5.3.75.7.8 1.3l.75 7.05c0 .5-.25.75-.75.75h-1.5v1.5c0 .65-.35 1-1 1h-6.5c-.65 0-1-.35-1-1V12h-1.5c-.5 0-.75-.25-.75-.75l.75-7.05c.05-.6.3-1 .8-1.3Z\", low: true },\n  { part: \"arms\", as: \"line\", d: \"M3.75 12V7M12.25 12V7\", cut: true },\n  { part: \"front\", as: \"line\", d: \"M5.5 1.75L8 5.5l2.5-3.75M8 5.5v8.75\", cut: true },\n  { part: \"buttons\", as: \"line\", d: \"M10 8.25h.1M10 10.75h.1\", cut: true, stone: true },\n]\n\n/* It is buttoned up. */\nconst motion: IconMotion = {\n  coat: settle(0.4),\n  arms: settle(0.4),\n  front: settle(0.4),\n  buttons: hop(0.7, \"10px 9.5px\"),\n}\n\nfunction CoatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CoatIcon }\n",
       "type": "registry:component",
@@ -2118,6 +2202,12 @@
       "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4.75 11.25L1.95 8.45Q1.34 8 1.95 7.55L4.75 4.75\" },\n  { part: \"right\", as: \"line\", d: \"M11.25 4.75L14.05 7.55Q14.66 8 14.05 8.45L11.25 11.25\" },\n  { part: \"slash\", as: \"line\", d: \"M9.25 3l-2.5 10\", stone: true },\n]\n\n/* The brackets part, the slash leans further over, and they spring back. */\nconst motion: IconMotion = {\n  left: nudge(-0.8, 0),\n  right: nudge(0.8, 0),\n  slash: swing(13),\n}\n\nfunction CodeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CodeIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/code.tsx"
+    },
+    {
+      "path": "components/icons/code-sparkle.tsx",
+      "content": "import { Icon, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4.75 4.5L1.7 7.5Q1.3 8 1.7 8.5L4.75 11.5\", low: true },\n  { part: \"right\", as: \"line\", d: \"M11.25 4.5l3.05 3Q14.7 8 14.3 8.5l-3.05 3\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.9C8.5 7.06 8.94 7.5 11.1 8C8.94 8.5 8.5 8.94 8 11.1C7.5 8.94 7.06 8.5 4.9 8C7.06 7.5 7.5 7.06 8 4.9Z\", stone: true },\n]\n\n/* It writes the code. */\nconst motion: IconMotion = {\n  left: nudge(-0.5, 0),\n  right: nudge(0.5, 0),\n  mark: turn(90),\n}\n\nfunction CodeSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CodeSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/code-sparkle.tsx"
     },
     {
       "path": "components/icons/coffee.tsx",
@@ -2214,6 +2304,12 @@
       "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M8.49 1.84l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", stone: true },\n  { part: \"right\", as: \"body\", d: \"M13.09 6.44l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", low: true },\n  { part: \"bottom\", as: \"body\", d: \"M8.49 11.04l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", stone: true },\n  { part: \"left\", as: \"body\", d: \"M3.89 6.44l1.06 1.06c.3 .3 .3 .69 0 .99l-1.06 1.06c-.3 .3-.69 .3-.99 0l-1.06-1.06c-.3-.3-.3-.69 0-.99l1.06-1.06c.3-.3 .69-.3 .99 0Z\", low: true },\n]\n\n/* The parts come together. */\nconst motion: IconMotion = {\n  top: nudge(0, 0.6),\n  right: nudge(-0.6, 0),\n  bottom: nudge(0, -0.6),\n  left: nudge(0.6, 0),\n}\n\nfunction ComponentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ComponentIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/component.tsx"
+    },
+    {
+      "path": "components/icons/computer-tower.tsx",
+      "content": "import { Icon, beat, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"slots\", as: \"line\", d: \"M6.25 4.25h3.5M6.25 6.5h3.5\", cut: true },\n  { part: \"button\", as: \"dot\", d: \"M9.1 11a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", cut: true, stone: true },\n]\n\n/* It starts up. */\nconst motion: IconMotion = {\n  case: settle(0.2),\n  slots: stretch(0.6, \"8px 5.4px\"),\n  button: beat(\"8px 11px\"),\n}\n\nfunction ComputerTowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ComputerTowerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/computer-tower.tsx"
     },
     {
       "path": "components/icons/confetti.tsx",
@@ -2438,10 +2534,40 @@
       "target": "@components/icons/database-check.tsx"
     },
     {
+      "path": "components/icons/database-down.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 8.35v4M9.6 10.9L8.45 12.05Q8 12.66 7.55 12.05L6.4 10.9\", cut: true, stone: true },\n]\n\n/* The data comes down. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: nudge(0, 0.7),\n}\n\nfunction DatabaseDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseDownIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-down.tsx"
+    },
+    {
+      "path": "components/icons/database-minus.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M6 10.4h4\", cut: true, stone: true },\n]\n\n/* One less. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: stretch(0.4, \"8px 10.4px\"),\n}\n\nfunction DatabaseMinusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseMinusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-minus.tsx"
+    },
+    {
       "path": "components/icons/database-plus.tsx",
       "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 8.65v3.5M6.25 10.4h3.5\", cut: true, stone: true },\n]\n\n/* A table is added. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: turn(90, \"8px 10.4px\"),\n}\n\nfunction DatabasePlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabasePlusIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/database-plus.tsx"
+    },
+    {
+      "path": "components/icons/database-search.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M9.3 10.1a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0ZM9 11.4l1.25 1.25\", cut: true, stone: true },\n]\n\n/* It looks through the data. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: nudge(0.6, -0.3),\n}\n\nfunction DatabaseSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseSearchIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-search.tsx"
+    },
+    {
+      "path": "components/icons/database-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"body\", d: \"M8 7.8C8.42 9.61 8.79 9.98 10.6 10.4C8.79 10.82 8.42 11.19 8 13C7.58 11.19 7.21 10.82 5.4 10.4C7.21 9.98 7.58 9.61 8 7.8Z\", cut: true, stone: true },\n]\n\n/* Ask your data. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: turn(90, \"8px 10.4px\"),\n}\n\nfunction DatabaseSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-sparkle.tsx"
+    },
+    {
+      "path": "components/icons/database-up.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"data\", as: \"body\", d: \"M8 1.5c3.4 0 5.5 1 5.5 2.5v8c0 1.5-2.1 2.5-5.5 2.5S2.5 13.5 2.5 12V4C2.5 2.5 4.6 1.5 8 1.5Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M2.75 4.5C3.4 5.75 5.35 6.5 8 6.5s4.6-.75 5.25-2\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 12.5v-4M6.4 10L7.55 8.85Q8 8.24 8.45 8.85L9.6 10\", cut: true, stone: true },\n]\n\n/* The data goes up. */\nconst motion: IconMotion = {\n  data: settle(0.4),\n  top: settle(0.4),\n  mark: nudge(0, -0.7),\n}\n\nfunction DatabaseUpIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DatabaseUpIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/database-up.tsx"
     },
     {
       "path": "components/icons/database-x.tsx",
@@ -2466,6 +2592,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M1.5 4h13M2.5 4.25V13.5\" },\n  { part: \"drawers\", as: \"body\", d: \"M8 4h5.5v8.5c0 .62-.38 1-1 1h-3.5c-.62 0-1-.38-1-1v-8.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M8.25 8.5h5\", cut: true },\n  { part: \"handles\", as: \"line\", d: \"M10.4 6.25h.7M10.4 11h.7\", cut: true, stone: true },\n]\n\n/* The drawer slides out. */\nconst motion: IconMotion = {\n  top: settle(0.3),\n  drawers: settle(0.3),\n  line: settle(0.3),\n  handles: nudge(0, 0.6),\n}\n\nfunction DeskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DeskIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/desk.tsx"
+    },
+    {
+      "path": "components/icons/desktop-computer.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M3.25 2.5h4.5c1.09 0 1.75 .67 1.75 1.75v3.5c0 1.09-.66 1.75-1.75 1.75h-4.5c-1.08 0-1.75-.66-1.75-1.75v-3.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"stand\", as: \"line\", d: \"M5.5 9.5v4M3.25 13.5h4.5\" },\n  { part: \"tower\", as: \"body\", d: \"M12.6 2.5h.8c.68 0 1.1 .42 1.1 1.1v8.8c0 .68-.42 1.1-1.1 1.1h-.8c-.68 0-1.1-.42-1.1-1.1v-8.8c0-.68 .42-1.1 1.1-1.1Z\", stone: true },\n  { part: \"light\", as: \"line\", d: \"M13 5h.05\", cut: true },\n]\n\n/* The screen comes on. */\nconst motion: IconMotion = {\n  screen: settle(0.5),\n  stand: settle(0.2),\n  tower: settle(0.5, { delay: 80 }),\n  light: blink(\"13px 5px\"),\n}\n\nfunction DesktopComputerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DesktopComputerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/desktop-computer.tsx"
     },
     {
       "path": "components/icons/dialog.tsx",
@@ -2648,6 +2780,12 @@
       "target": "@components/icons/drumstick.tsx"
     },
     {
+      "path": "components/icons/dual-monitor.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M3.1 3h2.2c.99 0 1.6 .61 1.6 1.6v3.55c0 .99-.61 1.6-1.6 1.6h-2.2c-.99 0-1.6-.61-1.6-1.6v-3.55c0-.99 .61-1.6 1.6-1.6Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M10.7 3h2.2c.99 0 1.6 .61 1.6 1.6v3.55c0 .99-.61 1.6-1.6 1.6h-2.2c-.99 0-1.6-.61-1.6-1.6v-3.55c0-.99 .61-1.6 1.6-1.6Z\", stone: true },\n  { part: \"stand\", as: \"line\", d: \"M4.2 9.75V13M11.8 9.75V13M2.6 13h3.2M10.2 13h3.2\" },\n]\n\n/* The second one comes on. */\nconst motion: IconMotion = {\n  one: nudge(0, -0.6),\n  two: nudge(0, -0.6, { delay: 90 }),\n  stand: settle(0.2),\n}\n\nfunction DualMonitorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DualMonitorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/dual-monitor.tsx"
+    },
+    {
       "path": "components/icons/duck.tsx",
       "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"body\", as: \"body\", d: \"M8.25 7.25c0-.75-.75-1.3-.75-2.6 0-1.85 1.25-3.15 3.1-3.15 1.7 0 2.9 1.1 3.1 2.75.05.45.2.8.55 1 .4.25.3.8-.2.9-.6.15-1 .5-1 1.15 0 .8.7 1.3.7 2.9 0 2.65-1.75 4.3-4.6 4.3H6c-2.9 0-4.75-1.9-4.75-4.9 0-1.6.95-1.95 1.95-.95.8.8 1.9 1.1 3.1.8 1.25-.3 1.95-1.1 1.95-2.2Z\", low: true },\n  { part: \"eye\", as: \"line\", d: \"M10.75 4.25h.1\", cut: true },\n  { part: \"wing\", as: \"line\", d: \"M6 11.25c1.5.6 2.9.25 3.75-1\", cut: true, stone: true },\n]\n\n/* It bobs on the water. */\nconst motion: IconMotion = {\n  body: swing(6, \"8px 13px\"),\n  eye: swing(6, \"8px 13px\"),\n  wing: swing(6, \"8px 13px\"),\n}\n\nfunction DuckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DuckIcon }\n",
       "type": "registry:component",
@@ -2678,6 +2816,12 @@
       "target": "@components/icons/earbuds.tsx"
     },
     {
+      "path": "components/icons/earbuds-case.tsx",
+      "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5.5 3.5h5c2.48 0 4 1.52 4 4v1.5c0 2.48-1.52 4-4 4h-5c-2.48 0-4-1.52-4-4v-1.5c0-2.48 1.52-4 4-4Z\", low: true },\n  { part: \"lid\", as: \"line\", d: \"M1.75 7h12.5\", cut: true },\n  { part: \"light\", as: \"line\", d: \"M8 9.75h.05\", cut: true, stone: true },\n]\n\n/* The lid lifts. */\nconst motion: IconMotion = {\n  case: settle(0.5),\n  lid: nudge(0, -0.6),\n  light: blink(\"8px 9.75px\"),\n}\n\nfunction EarbudsCaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EarbudsCaseIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/earbuds-case.tsx"
+    },
+    {
       "path": "components/icons/earrings.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"hooks\", as: \"line\", d: \"M4.75 5V3.25c0-1.2-.6-1.75-1.5-1.75M11.25 5V3.25c0-1.2.6-1.75 1.5-1.75\" },\n  { part: \"pearls\", as: \"body\", d: \"M4.75 5C6 7.2 7 8.9 7 10.6C7 12 6 13 4.75 13C3.5 13 2.5 12 2.5 10.6C2.5 8.9 3.5 7.2 4.75 5Z\", low: true },\n  { part: \"pearls\", as: \"body\", d: \"M11.25 5C12.5 7.2 13.5 8.9 13.5 10.6C13.5 12 12.5 13 11.25 13C10 13 9 12 9 10.6C9 8.9 10 7.2 11.25 5Z\", low: true },\n  { part: \"dots\", as: \"line\", d: \"M4.75 10.4h.1M11.25 10.4h.1\", cut: true, stone: true },\n]\n\n/* The two earrings swing. */\nconst motion: IconMotion = {\n  hooks: settle(0.2),\n  pearls: nudge(0, 0.7),\n  dots: nudge(0, 0.7),\n}\n\nfunction EarringsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EarringsIcon }\n",
       "type": "registry:component",
@@ -2700,6 +2844,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sun\", as: \"body\", d: \"M10.5 8a4.5 4.5 0 1 1 -9 0a4.5 4.5 0 1 1 9 0Z\", low: true },\n  { part: \"moon\", as: \"body\", d: \"M14.5 8a4.5 4.5 0 1 1 -9 0a4.5 4.5 0 1 1 9 0Z\", over: true, stone: true },\n]\n\n/* The moon moves in front. */\nconst motion: IconMotion = {\n  sun: settle(0.2),\n  moon: nudge(-1.3, 0),\n}\n\nfunction EclipseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EclipseIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/eclipse.tsx"
+    },
+    {
+      "path": "components/icons/edge-network.tsx",
+      "content": "import { Icon, beat, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"links\", as: \"line\", d: \"M4 4l1.9 1.9M12 4l-1.9 1.9M4 12l1.9-1.9M12 12l-1.9-1.9\" },\n  { part: \"core\", as: \"body\", d: \"M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n  { part: \"ends\", as: \"dot\", d: \"M4.4 3a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\" },\n  { part: \"ends\", as: \"dot\", d: \"M14.4 3a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\" },\n  { part: \"ends\", as: \"dot\", d: \"M4.4 13a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\" },\n  { part: \"ends\", as: \"dot\", d: \"M14.4 13a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\" },\n]\n\n/* It reaches every corner. */\nconst motion: IconMotion = {\n  links: settle(0.1),\n  core: beat(),\n  ends: pop(1.06),\n}\n\nfunction EdgeNetworkIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EdgeNetworkIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/edge-network.tsx"
     },
     {
       "path": "components/icons/egg.tsx",
@@ -2756,6 +2906,12 @@
       "target": "@components/icons/eraser.tsx"
     },
     {
+      "path": "components/icons/ethernet-port.tsx",
+      "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plate\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"hole\", as: \"line\", d: \"M4 10.75V7.5c0-.3.2-.5.5-.5h1.25V5.25c0-.3.2-.5.5-.5h3.5c.3 0 .5.2.5.5V7h1.25c.3 0 .5.2.5.5v3.25c0 .3-.2.5-.5.5h-7c-.3 0-.5-.2-.5-.5Z\", cut: true },\n  { part: \"pins\", as: \"line\", d: \"M6.5 9.25v1.75M9.5 9.25v1.75\", cut: true, stone: true },\n]\n\n/* The lights blink. */\nconst motion: IconMotion = {\n  plate: settle(0.2),\n  hole: settle(0.2),\n  pins: blink(\"8px 10px\"),\n}\n\nfunction EthernetPortIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EthernetPortIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/ethernet-port.tsx"
+    },
+    {
       "path": "components/icons/ev-charger.tsx",
       "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pump\", as: \"body\", d: \"M4.5 1.5h3c1.4 0 2.25 .86 2.25 2.25v10.75h-7.5v-10.75c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"bolt\", as: \"line\", d: \"M6.5 4.75L4.9 8h2.3l-1.6 3.25\", cut: true, stone: true },\n  { part: \"base\", as: \"line\", d: \"M1.25 14.5h9.5\" },\n  { part: \"hose\", as: \"line\", d: \"M9.75 8.5h.5c.65 0 1 .35 1 1v1.75a1.4 1.4 0 0 0 2.8 0V7.5M12.65 7.25h2.8M13.1 7V5.25M15 7V5.25\" },\n]\n\n/* The bolt lights up as it charges. */\nconst motion: IconMotion = {\n  pump: settle(0.3),\n  bolt: pop(1.25, \"6px 8px\"),\n  base: settle(0.2),\n  hose: nudge(0, -0.6),\n}\n\nfunction EvChargerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EvChargerIcon }\n",
       "type": "registry:component",
@@ -2802,6 +2958,12 @@
       "content": "import { Icon, pop, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"corners\", as: \"line\", d: \"M1.5 4.75V4c0-1.65.85-2.5 2.5-2.5h.75M11.25 1.5H12c1.65 0 2.5.85 2.5 2.5v.75M14.5 11.25V12c0 1.65-.85 2.5-2.5 2.5h-.75M4.75 14.5H4c-1.65 0-2.5-.85-2.5-2.5v-.75\" },\n  { part: \"eye\", as: \"body\", d: \"M3.6 8C4.6 6.2 6.1 5.1 8 5.1S11.4 6.2 12.4 8C11.4 9.8 9.9 10.9 8 10.9S4.6 9.8 3.6 8Z\", low: true },\n  { part: \"mark\", as: \"dot\", d: \"M9.2 8a1.2 1.2 0 1 1 -2.4 0a1.2 1.2 0 1 1 2.4 0Z\", cut: true, stone: true },\n]\n\n/* It looks you in the eye. */\nconst motion: IconMotion = {\n  corners: pop(0.92),\n  eye: stretchY(0.8, \"8px 8px\"),\n  mark: pop(0.8),\n}\n\nfunction EyeScanIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EyeScanIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/eye-scan.tsx"
+    },
+    {
+      "path": "components/icons/eye-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"eye\", as: \"body\", d: \"M8 3.5c2.75 0 4.85 1.3 6.2 3.3.55.8.55 1.6 0 2.4-1.35 2-3.45 3.3-6.2 3.3s-4.85-1.3-6.2-3.3c-.55-.8-.55-1.6 0-2.4C3.15 4.8 5.25 3.5 8 3.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 5C8.48 7.09 8.91 7.52 11 8C8.91 8.48 8.48 8.91 8 11C7.52 8.91 7.09 8.48 5 8C7.09 7.52 7.52 7.09 8 5Z\", cut: true, stone: true },\n]\n\n/* It sees more. */\nconst motion: IconMotion = {\n  eye: settle(0.3),\n  mark: turn(90),\n}\n\nfunction EyeSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EyeSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/eye-sparkle.tsx"
     },
     {
       "path": "components/icons/face-mask.tsx",
@@ -2894,6 +3056,12 @@
       "target": "@components/icons/file-code.tsx"
     },
     {
+      "path": "components/icons/file-diff.tsx",
+      "content": "import { Icon, settle, stretch, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"plus\", as: \"line\", d: \"M8 6.4v3.2M6.4 8h3.2\", cut: true, stone: true },\n  { part: \"minus\", as: \"line\", d: \"M6.4 12h3.2\", cut: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* Something in, something out. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  plus: turn(90, \"8px 8px\"),\n  minus: stretch(0.4, \"8px 12px\"),\n}\n\nfunction FileDiffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileDiffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/file-diff.tsx"
+    },
+    {
       "path": "components/icons/file-down.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 8.25v3.5\", cut: true, stone: true },\n  { part: \"mark\", as: \"line\", d: \"M9.75 10.25L8.45 11.55Q8 12.16 7.55 11.55L6.25 10.25\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* The arrow drops down the page. */\nconst motion: IconMotion = {\n  page: settle(0.4, { delay: 160 }),\n  mark: nudge(0, 1.1),\n}\n\nfunction FileDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileDownIcon }\n",
       "type": "registry:component",
@@ -2910,6 +3078,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"hill\", as: \"line\", d: \"M4.75 11.75l2-2.25 1.5 1.5 1-1 2 1.75\", cut: true },\n  { part: \"sun\", as: \"line\", d: \"M6 6.9h.1\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* The sun comes up. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  hill: settle(0.4),\n  sun: nudge(0, -0.6),\n}\n\nfunction FileImageIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileImageIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/file-image.tsx"
+    },
+    {
+      "path": "components/icons/file-json.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"left\", as: \"line\", d: \"M6.9 7.25h-.2c-.65 0-1 .35-1 1v.65c0 .55-.25.95-.8 1.1.55.15.8.55.8 1.1v.65c0 .65.35 1 1 1h.2\", cut: true },\n  { part: \"right\", as: \"line\", d: \"M9.1 7.25h.2c.65 0 1 .35 1 1v.65c0 .55.25.95.8 1.1-.55.15-.8.55-.8 1.1v.65c0 .65-.35 1-1 1h-.2\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* The braces open. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  left: nudge(-0.6, 0),\n  right: nudge(0.6, 0),\n}\n\nfunction FileJsonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileJsonIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/file-json.tsx"
     },
     {
       "path": "components/icons/file-key.tsx",
@@ -2960,10 +3134,22 @@
       "target": "@components/icons/file-signature.tsx"
     },
     {
+      "path": "components/icons/file-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 6.85C8.48 8.94 8.91 9.37 11 9.85C8.91 10.33 8.48 10.76 8 12.85C7.52 10.76 7.09 10.33 5 9.85C7.09 9.37 7.52 8.94 8 6.85Z\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* A page writes itself. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  mark: turn(90, \"8px 9.85px\"),\n}\n\nfunction FileSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/file-sparkle.tsx"
+    },
+    {
       "path": "components/icons/file-table.tsx",
       "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.9 7h4.2c.56 0 .9 .34 .9 .9v2.95c0 .56-.34 .9-.9 .9h-4.2c-.56 0-.9-.34-.9-.9v-2.95c0-.56 .34-.9 .9-.9ZM5 9.4h6M8 7v4.75\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* The rows fill in. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  mark: settle(0.6),\n}\n\nfunction FileTableIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileTableIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/file-table.tsx"
+    },
+    {
+      "path": "components/icons/file-terminal.tsx",
+      "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h3.9c.55 0 1 .2 1.4.6l2.6 2.6c.4.4.6.85.6 1.4V12c0 1.65-.85 2.5-2.5 2.5H5c-1.65 0-2.5-.85-2.5-2.5V4C2.5 2.35 3.35 1.5 5 1.5Z\", low: true },\n  { part: \"arrow\", as: \"line\", d: \"M5.25 8.25L7 10l-1.75 1.75\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8.5 11.75h2.25\", cut: true, stone: true },\n  { part: \"page\", as: \"line\", d: \"M8.5 1.5v3c0 1.35.65 2 2 2h3\", lined: true },\n  { part: \"page\", as: \"body\", d: \"M9 1.75c.35.05.7.2 1 .5l2.75 2.75c.3.3.45.6.5 1h-2.5C9.6 6 9 5.4 9 4.25Z\", over: true, filled: true },\n]\n\n/* The prompt waits. */\nconst motion: IconMotion = {\n  page: settle(0.4),\n  arrow: nudge(0.7, 0),\n  mark: blink(\"9.5px 11.75px\"),\n}\n\nfunction FileTerminalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FileTerminalIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/file-terminal.tsx"
     },
     {
       "path": "components/icons/file-text.tsx",
@@ -3024,6 +3210,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M3 1.5h2.5c.93 0 1.5 .57 1.5 1.5v2.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-2.5c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M10.5 9h2.5c.93 0 1.5 .57 1.5 1.5v2.5c0 .93-.57 1.5-1.5 1.5h-2.5c-.93 0-1.5-.57-1.5-1.5v-2.5c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"arrows\", as: \"line\", d: \"M9.5 3.5h1.25c1.1 0 1.75.65 1.75 1.75V6.4M10.9 5.15l1.6 1.6 1.6-1.6M6.5 12.5H5.25c-1.1 0-1.75-.65-1.75-1.75V9.6M1.9 10.85l1.6-1.6 1.6 1.6\" },\n]\n\n/* One word becomes another. */\nconst motion: IconMotion = {\n  one: nudge(0.5, 0.5),\n  mark: nudge(-0.5, -0.5),\n  arrows: settle(0.3),\n}\n\nfunction FindReplaceIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FindReplaceIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/find-replace.tsx"
+    },
+    {
+      "path": "components/icons/fine-tune.tsx",
+      "content": "import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lines\", as: \"line\", d: \"M1.5 4.25h3.75M9.25 4.25h5.25M1.5 11.75H3\" },\n  { part: \"one\", as: \"body\", d: \"M9.25 4.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"two\", as: \"body\", d: \"M7 11.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"mark\", as: \"body\", d: \"M11.75 8.5C12.23 10.59 12.66 11.02 14.75 11.5C12.66 11.98 12.23 12.41 11.75 14.5C11.27 12.41 10.84 11.98 8.75 11.5C10.84 11.02 11.27 10.59 11.75 8.5Z\", stone: true },\n]\n\n/* The model is set just so. */\nconst motion: IconMotion = {\n  lines: settle(0.2),\n  one: nudge(1.5, 0),\n  two: nudge(-1, 0),\n  mark: turn(90, \"11.75px 11.5px\"),\n}\n\nfunction FineTuneIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FineTuneIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/fine-tune.tsx"
     },
     {
       "path": "components/icons/fingerprint.tsx",
@@ -3240,6 +3432,12 @@
       "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"folder\", as: \"body\", d: \"M4 2.5h1.75c.6 0 1.05.2 1.4.65l.7.85c.25.35.55.5 1 .5H12c1.65 0 2.5.85 2.5 2.5v4c0 1.65-.85 2.5-2.5 2.5H4c-1.65 0-2.5-.85-2.5-2.5V5C1.5 3.35 2.35 2.5 4 2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M9.25 8.5a1.75 1.75 0 1 1 -3.5 0a1.75 1.75 0 1 1 3.5 0ZM8.75 9.75l1.35 1.35\", cut: true, stone: true },\n]\n\n/* It looks for something. */\nconst motion: IconMotion = {\n  folder: settle(0.4),\n  mark: drift(0.7),\n}\n\nfunction FolderSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FolderSearchIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/folder-search.tsx"
+    },
+    {
+      "path": "components/icons/folder-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"folder\", as: \"body\", d: \"M4 2.5h1.75c.6 0 1.05.2 1.4.65l.7.85c.25.35.55.5 1 .5H12c1.65 0 2.5.85 2.5 2.5v4c0 1.65-.85 2.5-2.5 2.5H4c-1.65 0-2.5-.85-2.5-2.5V5C1.5 3.35 2.35 2.5 4 2.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 5.6C8.48 7.69 8.91 8.12 11 8.6C8.91 9.08 8.48 9.51 8 11.6C7.52 9.51 7.09 9.08 5 8.6C7.09 8.12 7.52 7.69 8 5.6Z\", cut: true, stone: true },\n]\n\n/* It tidies up. */\nconst motion: IconMotion = {\n  folder: settle(0.4),\n  mark: turn(90, \"8px 8.6px\"),\n}\n\nfunction FolderSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FolderSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/folder-sparkle.tsx"
     },
     {
       "path": "components/icons/folder-star.tsx",
@@ -3482,10 +3680,22 @@
       "target": "@components/icons/git-branch.tsx"
     },
     {
+      "path": "components/icons/git-branch-plus.tsx",
+      "content": "import { Icon, draw, pop, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"trunk\", as: \"line\", d: \"M4.5 1.5v8.75\", low: true },\n  { part: \"root\", as: \"body\", d: \"M6.5 12.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"branch\", as: \"line\", d: \"M4.5 10.25C4.5 8.75 5.4 8 6.75 8h2.5c1.35 0 2.25-.75 2.25-2.25\", low: true },\n  { part: \"tip\", as: \"body\", d: \"M13.5 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"mark\", as: \"line\", d: \"M12 10.25v4M10 12.25h4\", stone: true },\n]\n\n/* A new branch grows. */\nconst motion: IconMotion = {\n  trunk: settle(0.25),\n  root: pop(0.85, \"4.5px 12.25px\"),\n  branch: draw(),\n  tip: pop(0.7, \"11.5px 3.75px\"),\n  mark: turn(90, \"12px 12.25px\"),\n}\n\nfunction GitBranchPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitBranchPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/git-branch-plus.tsx"
+    },
+    {
       "path": "components/icons/git-commit.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.25 8H5M11 8h3.75\", low: true },\n  { part: \"commit\", as: \"body\", d: \"M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n]\n\n/* The commit draws back, slides along the line and springs home. */\nconst motion: IconMotion = {\n  commit: nudge(1.5, 0),\n  line: settle(0.1),\n}\n\nfunction GitCommitIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitCommitIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/git-commit.tsx"
+    },
+    {
+      "path": "components/icons/git-compare.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M6 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"left\", as: \"line\", d: \"M4 5.75v4c0 1.65.85 2.5 2.5 2.5h1.75\", low: true },\n  { part: \"left\", as: \"line\", d: \"M6.65 10.5L7.95 11.8Q8.56 12.25 7.95 12.7L6.65 14\", low: true },\n  { part: \"two\", as: \"body\", d: \"M14 12.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", stone: true },\n  { part: \"right\", as: \"line\", d: \"M12 10.25v-4c0-1.65-.85-2.5-2.5-2.5H7.75\", stone: true },\n  { part: \"right\", as: \"line\", d: \"M9.35 5.5L8.05 4.2Q7.44 3.75 8.05 3.3L9.35 2\", stone: true },\n]\n\n/* The two sides trade places. */\nconst motion: IconMotion = {\n  one: pop(0.85, \"4px 3.75px\"),\n  two: pop(0.85, \"12px 12.25px\"),\n  left: nudge(1, 0),\n  right: nudge(-1, 0),\n}\n\nfunction GitCompareIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitCompareIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/git-compare.tsx"
     },
     {
       "path": "components/icons/git-fork.tsx",
@@ -3504,6 +3714,18 @@
       "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M6 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"trunk\", as: \"line\", d: \"M4 5.75v8.75\", low: true },\n  { part: \"two\", as: \"body\", d: \"M14 12.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"pull\", as: \"line\", d: \"M12 10.25V6.5c0-1.75-1-2.75-2.75-2.75H7.75\", stone: true },\n  { part: \"pull\", as: \"line\", d: \"M9.5 5.75L7.95 4.2Q7.34 3.75 7.95 3.3L9.5 1.75\", stone: true },\n]\n\n/* The change is pulled across and the branch it comes from gives a start. */\nconst motion: IconMotion = {\n  pull: nudge(-1, 0),\n  one: pop(0.85, \"3.5px 4px\", { delay: 80 }),\n  two: pop(0.85, \"12.4px 12px\"),\n  trunk: settle(0.25, { delay: 120 }),\n}\n\nfunction GitPullRequestIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitPullRequestIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/git-pull-request.tsx"
+    },
+    {
+      "path": "components/icons/git-pull-request-closed.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M6 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"trunk\", as: \"line\", d: \"M4 5.75v8.75\", low: true },\n  { part: \"two\", as: \"body\", d: \"M14 12.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"line\", as: \"line\", d: \"M12 10.25V8\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M10.4 2.4l3.2 3.2M13.6 2.4l-3.2 3.2\", stone: true },\n]\n\n/* The request is turned down. */\nconst motion: IconMotion = {\n  one: pop(0.85, \"4px 3.75px\"),\n  trunk: settle(0.25),\n  two: pop(0.85, \"12px 12.25px\"),\n  line: settle(0.2),\n  mark: pop(0.6, \"12px 4px\"),\n}\n\nfunction GitPullRequestClosedIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitPullRequestClosedIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/git-pull-request-closed.tsx"
+    },
+    {
+      "path": "components/icons/git-pull-request-draft.tsx",
+      "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M6 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"trunk\", as: \"line\", d: \"M4 5.75v8.75\", low: true },\n  { part: \"two\", as: \"body\", d: \"M14 12.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\" },\n  { part: \"mark\", as: \"line\", d: \"M12 7.75v.6M12 4.75v.6M12 1.75v.6\", stone: true },\n]\n\n/* The line is not finished yet. */\nconst motion: IconMotion = {\n  one: pop(0.85, \"4px 3.75px\"),\n  trunk: settle(0.25),\n  two: pop(0.85, \"12px 12.25px\"),\n  mark: nudge(0, -0.8),\n}\n\nfunction GitPullRequestDraftIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitPullRequestDraftIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/git-pull-request-draft.tsx"
     },
     {
       "path": "components/icons/glasses.tsx",
@@ -3656,6 +3878,12 @@
       "target": "@components/icons/hanger.tsx"
     },
     {
+      "path": "components/icons/hard-disk.tsx",
+      "content": "import { Icon, pop, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"disk\", as: \"line\", d: \"M11.25 6.75a3.25 3.25 0 1 1 -6.5 0a3.25 3.25 0 1 1 6.5 0Z\", cut: true },\n  { part: \"hub\", as: \"dot\", d: \"M8.8 6.75a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", cut: true },\n  { part: \"arm\", as: \"line\", d: \"M11 12.25L8.9 9.4\", cut: true, stone: true },\n]\n\n/* The disk spins. */\nconst motion: IconMotion = {\n  case: settle(0.2),\n  disk: pop(1.06, \"8px 6.75px\"),\n  hub: pop(1.3, \"8px 6.75px\"),\n  arm: swing(12, \"11px 12.25px\"),\n}\n\nfunction HardDiskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HardDiskIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/hard-disk.tsx"
+    },
+    {
       "path": "components/icons/hard-drive.tsx",
       "content": "import { Icon, blink, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M4.9 2.5h6.2c.9 0 1.5.4 1.85 1.25L14.3 8.5h-12.6l1.35-4.75C3.4 2.9 4 2.5 4.9 2.5Z\", low: true },\n  { part: \"drive\", as: \"body\", d: \"M3.75 7.5h8.5c1.4 0 2.25 .86 2.25 2.25v1.25c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-1.25c0-1.39 .86-2.25 2.25-2.25Z\", over: true },\n  { part: \"line\", as: \"line\", d: \"M4.5 10.5h3\", cut: true },\n  { part: \"light\", as: \"dot\", d: \"M12.3 10.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", cut: true, stone: true },\n]\n\n/* The light blinks as it reads. */\nconst motion: IconMotion = {\n  top: settle(0.3),\n  drive: settle(0.3),\n  line: stretch(0.6, \"4.5px 10.5px\"),\n  light: blink(\"11.5px 10.5px\"),\n}\n\nfunction HardDriveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HardDriveIcon }\n",
       "type": "registry:component",
@@ -3714,6 +3942,12 @@
       "content": "import { Icon, beat, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"band\", as: \"line\", d: \"M2.5 8.75V7.5a5.5 5.5 0 0 1 11 0v1.25\", low: true },\n  { part: \"left\", as: \"body\", d: \"M2.75 8.75h.5c.78 0 1.25 .48 1.25 1.25v2.25c0 .78-.47 1.25-1.25 1.25h-.5c-.77 0-1.25-.47-1.25-1.25v-2.25c0-.77 .48-1.25 1.25-1.25Z\", stone: true },\n  { part: \"right\", as: \"body\", d: \"M12.75 8.75h.5c.78 0 1.25 .48 1.25 1.25v2.25c0 .78-.47 1.25-1.25 1.25h-.5c-.77 0-1.25-.47-1.25-1.25v-2.25c0-.77 .48-1.25 1.25-1.25Z\", stone: true },\n]\n\n/* The cups thump twice, in time with the beat. */\nconst motion: IconMotion = {\n  left: beat(\"3.5px 11.4px\"),\n  right: beat(\"12.5px 11.4px\"),\n  band: settle(0.4),\n}\n\nfunction HeadphonesIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeadphonesIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/headphones.tsx"
+    },
+    {
+      "path": "components/icons/headset.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"band\", as: \"line\", d: \"M2.75 7V6.9a5.25 5.25 0 0 1 10.5 0V7\", low: true },\n  { part: \"cups\", as: \"body\", d: \"M2.75 7h.5c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-.5c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\" },\n  { part: \"cups\", as: \"body\", d: \"M12.75 7h.5c.78 0 1.25 .48 1.25 1.25v2c0 .78-.47 1.25-1.25 1.25h-.5c-.77 0-1.25-.47-1.25-1.25v-2c0-.77 .48-1.25 1.25-1.25Z\" },\n  { part: \"mic\", as: \"line\", d: \"M13 11.5c0 1.5-.85 2.25-2.25 2.25H9.5\", stone: true },\n  { part: \"mic\", as: \"dot\", d: \"M9.5 13.75a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", stone: true },\n]\n\n/* The microphone swings in. */\nconst motion: IconMotion = {\n  band: settle(0.2),\n  cups: settle(0.4),\n  mic: swing(-7, \"13px 11.5px\"),\n}\n\nfunction HeadsetIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeadsetIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/headset.tsx"
     },
     {
       "path": "components/icons/heart.tsx",
@@ -4058,6 +4292,12 @@
       "target": "@components/icons/keyboard.tsx"
     },
     {
+      "path": "components/icons/keycap.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"base\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"top\", as: \"line\", d: \"M6 3.25h4c1.24 0 2 .76 2 2v3.25c0 1.24-.76 2-2 2h-4c-1.24 0-2-.76-2-2v-3.25c0-1.24 .76-2 2-2Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M6.6 6.9h2.8\", cut: true, stone: true },\n]\n\n/* The key goes down. */\nconst motion: IconMotion = {\n  base: settle(0.4),\n  top: nudge(0, 1.1),\n  mark: nudge(0, 1.1),\n}\n\nfunction KeycapIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KeycapIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/keycap.tsx"
+    },
+    {
       "path": "components/icons/kidneys.tsx",
       "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M4.25 2.5c1.75 0 2.75 1.15 2.75 2.6C7 6.5 5.9 6.9 5.9 8c0 1.15 1.1 1.4 1.1 2.75 0 1.4-1 2.5-2.75 2.5C2.4 13.25 1.5 11 1.5 8s.9-5.5 2.75-5.5Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M11.75 2.5C10 2.5 9 3.65 9 5.1c0 1.4 1.1 1.8 1.1 2.9 0 1.15-1.1 1.4-1.1 2.75 0 1.4 1 2.5 2.75 2.5 1.85 0 2.75-2.25 2.75-5.25s-.9-5.5-2.75-5.5Z\", low: true },\n  { part: \"tubes\", as: \"line\", d: \"M5.9 8h1c.75 0 1.1.4 1.1 1.15v5.35M10.1 8h-1C8.35 8 8 8.4 8 9.15\", stone: true },\n]\n\n/* They work side by side. */\nconst motion: IconMotion = {\n  left: pop(1.07, \"4px 8px\"),\n  right: pop(1.07, \"12px 8px\", { delay: 90 }),\n  tubes: settle(0.2),\n}\n\nfunction KidneysIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KidneysIcon }\n",
       "type": "registry:component",
@@ -4106,6 +4346,12 @@
       "target": "@components/icons/ladybug.tsx"
     },
     {
+      "path": "components/icons/lambda.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"long\", as: \"line\", d: \"M3.75 2.5h.9c1.35 0 2.1.6 2.6 1.9l3 7.7c.35.95.85 1.4 1.75 1.4h.5\" },\n  { part: \"leg\", as: \"line\", d: \"M7.5 7.25L3.75 13.5\", stone: true },\n]\n\n/* The leg swings out. */\nconst motion: IconMotion = {\n  long: settle(0.3),\n  leg: swing(-10, \"7.5px 7.25px\"),\n}\n\nfunction LambdaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LambdaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lambda.tsx"
+    },
+    {
       "path": "components/icons/lamp.tsx",
       "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shade\", as: \"body\", d: \"M4.94 2.61C5.23 1.92 5.86 1.5 6.6 1.5L9.4 1.5C10.14 1.5 10.77 1.92 11.06 2.61L13.02 7.33C13.25 7.9 13.02 8.25 12.4 8.25L3.6 8.25C2.98 8.25 2.75 7.9 2.98 7.33Z\", stone: true },\n  { part: \"stand\", as: \"line\", d: \"M8 8.5v6M5 14.5h6\" },\n  { part: \"chain\", as: \"line\", d: \"M10.75 8.5v2.25\" },\n]\n\n/* The chain is pulled. */\nconst motion: IconMotion = {\n  shade: swing(4, \"8px 14px\"),\n  stand: swing(4, \"8px 14px\"),\n  chain: nudge(0, 0.9),\n}\n\nfunction LampIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LampIcon }\n",
       "type": "registry:component",
@@ -4134,6 +4380,18 @@
       "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M4.75 3h6.5c1.4 0 2.25 .86 2.25 2.25v5.25c0 .31-.19 .5-.5 .5h-10c-.31 0-.5-.19-.5-.5v-5.25c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"base\", as: \"line\", d: \"M1.5 13h13\", stone: true },\n]\n\n/* The lid opens a little wider. */\nconst motion: IconMotion = {\n  screen: stretchY(0.86, \"8px 11px\"),\n  base: settle(0.3, { delay: 160 }),\n}\n\nfunction LaptopIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LaptopIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/laptop.tsx"
+    },
+    {
+      "path": "components/icons/laptop-check.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M4.75 3h6.5c1.4 0 2.25 .86 2.25 2.25v5.25c0 .31-.19 .5-.5 .5h-10c-.31 0-.5-.19-.5-.5v-5.25c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.9 7.51l1.42 1.42 2.78 -3.15\", cut: true, stone: true },\n  { part: \"base\", as: \"line\", d: \"M1.5 13h13\" },\n]\n\n/* The computer is ready. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  mark: draw(),\n  base: settle(0.3),\n}\n\nfunction LaptopCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LaptopCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/laptop-check.tsx"
+    },
+    {
+      "path": "components/icons/laptop-code.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M4.75 3h6.5c1.4 0 2.25 .86 2.25 2.25v5.25c0 .31-.19 .5-.5 .5h-10c-.31 0-.5-.19-.5-.5v-5.25c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.6 5.4L5 7l1.6 1.6M9.4 5.4L11 7 9.4 8.6\", cut: true, stone: true },\n  { part: \"base\", as: \"line\", d: \"M1.5 13h13\" },\n]\n\n/* Code on the screen. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  mark: stretch(1.15, \"8px 7px\"),\n  base: settle(0.3),\n}\n\nfunction LaptopCodeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LaptopCodeIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/laptop-code.tsx"
     },
     {
       "path": "components/icons/lasso.tsx",
@@ -4236,6 +4494,12 @@
       "content": "import { Icon, beat, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bulb\", as: \"body\", d: \"M8 1.5C11 1.5 13 3.5 13 6.3C13 7.9 12.3 9.1 11.35 10C10.75 10.55 10.4 11.05 10.3 11.75C10.27 11.92 10.15 12 10 12L8 12L6 12C5.85 12 5.73 11.92 5.7 11.75C5.6 11.05 5.25 10.55 4.65 10C3.7 9.1 3 7.9 3 6.3C3 3.5 5 1.5 8 1.5Z\" },\n  { part: \"glint\", as: \"line\", d: \"M5.5 6.25C5.6 5 6.4 4.1 7.6 4\", cut: true },\n  { part: \"cap\", as: \"line\", d: \"M6.5 14.5h3\", low: true, stone: true },\n]\n\n/* It flickers twice and swells as it comes on. */\nconst motion: IconMotion = {\n  bulb: beat(\"8px 11px\"),\n  glint: beat(\"8px 11px\", { delay: 50 }),\n  cap: settle(0.3),\n}\n\nfunction LightbulbIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LightbulbIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/lightbulb.tsx"
+    },
+    {
+      "path": "components/icons/lightbulb-sparkle.tsx",
+      "content": "import { Icon, beat, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bulb\", as: \"body\", d: \"M8 1.5C11 1.5 13 3.5 13 6.3C13 7.9 12.3 9.1 11.35 10C10.75 10.55 10.4 11.05 10.3 11.75C10.27 11.92 10.15 12 10 12L8 12L6 12C5.85 12 5.73 11.92 5.7 11.75C5.6 11.05 5.25 10.55 4.65 10C3.7 9.1 3 7.9 3 6.3C3 3.5 5 1.5 8 1.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 3.65C8.44 5.56 8.84 5.96 10.75 6.4C8.84 6.84 8.44 7.24 8 9.15C7.56 7.24 7.16 6.84 5.25 6.4C7.16 5.96 7.56 5.56 8 3.65Z\", cut: true, stone: true },\n  { part: \"cap\", as: \"line\", d: \"M6.5 14.5h3\" },\n]\n\n/* A bright idea. */\nconst motion: IconMotion = {\n  bulb: beat(\"8px 11px\"),\n  mark: turn(90, \"8px 6.4px\"),\n  cap: settle(0.3),\n}\n\nfunction LightbulbSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LightbulbSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lightbulb-sparkle.tsx"
     },
     {
       "path": "components/icons/lighthouse.tsx",
@@ -4380,6 +4644,12 @@
       "content": "import { Icon, blink, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"near\", as: \"line\", d: \"M5.35 10.65a3.75 3.75 0 0 1 0-5.3M10.65 5.35a3.75 3.75 0 0 1 0 5.3\" },\n  { part: \"far\", as: \"line\", d: \"M3.4 12.6a6.5 6.5 0 0 1 0-9.2M12.6 3.4a6.5 6.5 0 0 1 0 9.2\" },\n  { part: \"mark\", as: \"body\", d: \"M9.25 8a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z\", stone: true },\n]\n\n/* The signal goes out. */\nconst motion: IconMotion = {\n  near: pop(0.85),\n  far: pop(0.92, \"8px 8px\", { delay: 80 }),\n  mark: blink(\"8px 8px\"),\n}\n\nfunction LiveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LiveIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/live.tsx"
+    },
+    {
+      "path": "components/icons/load-balancer.tsx",
+      "content": "import { Icon, draw, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M5.5 1.5h5c.93 0 1.5 .57 1.5 1.5v1c0 .93-.57 1.5-1.5 1.5h-5c-.93 0-1.5-.57-1.5-1.5v-1c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"lines\", as: \"line\", d: \"M8 5.5v4.75M3 10.25V9.5c0-.95.55-1.5 1.5-1.5h7c.95 0 1.5.55 1.5 1.5v.75\" },\n  { part: \"low\", as: \"dot\", d: \"M4.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n  { part: \"low\", as: \"dot\", d: \"M9.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n  { part: \"low\", as: \"dot\", d: \"M14.5 12.5a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\" },\n]\n\n/* The traffic is shared. */\nconst motion: IconMotion = {\n  top: settle(0.5),\n  lines: draw(),\n  low: pop(1.2, \"8px 12.5px\"),\n}\n\nfunction LoadBalancerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LoadBalancerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/load-balancer.tsx"
     },
     {
       "path": "components/icons/loader.tsx",
@@ -4556,6 +4826,12 @@
       "target": "@components/icons/mail-search.tsx"
     },
     {
+      "path": "components/icons/mail-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mail\", as: \"body\", d: \"M4.25 3H8.4c.1 2.6 1.6 4.25 4.1 4.6.8.1 1.4.1 2-.1v3.25c0 1.85-.9 2.75-2.75 2.75h-7.5c-1.85 0-2.75-.9-2.75-2.75v-5C1.5 3.9 2.4 3 4.25 3Z\", low: true },\n  { part: \"flap\", as: \"line\", d: \"M2 5.25l4.6 3.5c.95.7 1.85.7 2.8 0l.7-.55\", cut: true },\n  { part: \"mark\", as: \"body\", d: \"M12.5 1.15C12.92 2.96 13.29 3.33 15.1 3.75C13.29 4.17 12.92 4.54 12.5 6.35C12.08 4.54 11.71 4.17 9.9 3.75C11.71 3.33 12.08 2.96 12.5 1.15Z\", stone: true },\n]\n\n/* It writes the reply. */\nconst motion: IconMotion = {\n  mail: settle(0.3),\n  flap: settle(0.3),\n  mark: turn(90, \"12.5px 3.75px\"),\n}\n\nfunction MailSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MailSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mail-sparkle.tsx"
+    },
+    {
       "path": "components/icons/mail-x.tsx",
       "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mail\", as: \"body\", d: \"M4.25 3h7.5c1.85 0 2.75.9 2.75 2.75V8a4.2 4.2 0 0 0-6.6 4.99L4.25 13C2.4 13 1.5 12.1 1.5 10.25v-4.5C1.5 3.9 2.4 3 4.25 3Z\", low: true },\n  { part: \"flap\", as: \"line\", d: \"M2 5l4.75 3.4c.8.55 1.7.55 2.5 0L14 5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M10.4 10.15l3.2 3.2M13.6 10.15l-3.2 3.2\", stone: true },\n]\n\n/* It is turned away. */\nconst motion: IconMotion = {\n  mail: settle(0.3),\n  flap: settle(0.3),\n  mark: jiggle(10, \"12px 11.75px\"),\n}\n\nfunction MailXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MailXIcon }\n",
       "type": "registry:component",
@@ -4620,6 +4896,12 @@
       "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bottom\", as: \"body\", d: \"M3.5 10.5h9c1.24 0 2 .76 2 2v0c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v0c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"middle\", as: \"body\", d: \"M5 6.5h6c1.24 0 2 .76 2 2v0c0 1.24-.76 2-2 2h-6c-1.24 0-2-.76-2-2v0c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"top\", as: \"body\", d: \"M6.85 2.75h2.3c1.15 0 1.85 .7 1.85 1.85v.05c0 1.15-.7 1.85-1.85 1.85h-2.3c-1.15 0-1.85-.7-1.85-1.85v-.05c0-1.15 .7-1.85 1.85-1.85Z\", stone: true },\n]\n\n/* The top stone wobbles. */\nconst motion: IconMotion = {\n  bottom: settle(0.2),\n  middle: settle(0.3),\n  top: swing(9, \"8px 6.5px\"),\n}\n\nfunction MassageIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MassageIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/massage.tsx"
+    },
+    {
+      "path": "components/icons/matrix.tsx",
+      "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"line\", d: \"M4 1.5H2.5c-.65 0-1 .35-1 1v11c0 .65.35 1 1 1H4\" },\n  { part: \"right\", as: \"line\", d: \"M12 1.5h1.5c.65 0 1 .35 1 1v11c0 .65-.35 1-1 1H12\" },\n  { part: \"mark\", as: \"dot\", d: \"M6.05 4.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n  { part: \"dots\", as: \"dot\", d: \"M8.8 4.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"dots\", as: \"dot\", d: \"M11.55 4.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"dots\", as: \"dot\", d: \"M6.05 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"mark\", as: \"dot\", d: \"M8.8 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n  { part: \"dots\", as: \"dot\", d: \"M11.55 8a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"dots\", as: \"dot\", d: \"M6.05 11.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"dots\", as: \"dot\", d: \"M8.8 11.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\" },\n  { part: \"mark\", as: \"dot\", d: \"M11.55 11.5a.8 .8 0 1 1 -1.6 0a.8 .8 0 1 1 1.6 0Z\", stone: true },\n]\n\n/* The numbers shift. */\nconst motion: IconMotion = {\n  left: nudge(-0.5, 0),\n  right: nudge(0.5, 0),\n  dots: settle(0.3),\n  mark: pop(1.4),\n}\n\nfunction MatrixIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MatrixIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/matrix.tsx"
     },
     {
       "path": "components/icons/maximize.tsx",
@@ -4850,6 +5132,12 @@
       "target": "@components/icons/monitor-down.tsx"
     },
     {
+      "path": "components/icons/monitor-lock.tsx",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M3.75 2h8.5c1.4 0 2.25 .86 2.25 2.25v4.5c0 1.4-.85 2.25-2.25 2.25h-8.5c-1.39 0-2.25-.85-2.25-2.25v-4.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.75 6.5v-1a1.25 1.25 0 0 1 2.5 0v1M6 6.5h4v2.25H6Z\", cut: true, stone: true },\n  { part: \"foot\", as: \"line\", d: \"M8 11v3M5.25 14h5.5\" },\n]\n\n/* The screen is locked. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  mark: hop(0.7, \"8px 8.75px\"),\n  foot: settle(0.3),\n}\n\nfunction MonitorLockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MonitorLockIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/monitor-lock.tsx"
+    },
+    {
       "path": "components/icons/monitor-play.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M3.75 2h8.5c1.4 0 2.25 .86 2.25 2.25v4.5c0 1.4-.85 2.25-2.25 2.25h-8.5c-1.39 0-2.25-.85-2.25-2.25v-4.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M6.75 4.9c0-.6.5-.9 1-.6l2.4 1.6c.45.3.45.9 0 1.2l-2.4 1.6c-.5.3-1 0-1-.6Z\", cut: true, stone: true },\n  { part: \"foot\", as: \"line\", d: \"M8 11v3M5.25 14h5.5\" },\n]\n\n/* It starts to play. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  foot: settle(0.1),\n  mark: nudge(0.7, 0),\n}\n\nfunction MonitorPlayIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MonitorPlayIcon }\n",
       "type": "registry:component",
@@ -4910,6 +5198,12 @@
       "target": "@components/icons/mosque.tsx"
     },
     {
+      "path": "components/icons/motherboard.tsx",
+      "content": "import { Icon, beat, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"board\", as: \"body\", d: \"M4.25 1.5h7.5c1.71 0 2.75 1.05 2.75 2.75v7.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-7.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"chip\", as: \"line\", d: \"M5 4h2.75c.62 0 1 .38 1 1v2.75c0 .62-.38 1-1 1h-2.75c-.62 0-1-.38-1-1v-2.75c0-.62 .38-1 1-1Z\", cut: true, stone: true },\n  { part: \"slots\", as: \"line\", d: \"M11.75 4v4.75M4 11.75h1.25M7.5 11.75h4.25\", cut: true },\n]\n\n/* The board wakes up. */\nconst motion: IconMotion = {\n  board: settle(0.2),\n  chip: beat(\"6.4px 6.4px\"),\n  slots: blink(\"8px 8px\"),\n}\n\nfunction MotherboardIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MotherboardIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/motherboard.tsx"
+    },
+    {
       "path": "components/icons/motion-sensor.tsx",
       "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sensor\", as: \"body\", d: \"M2 2.5h12c.35 0 .5.15.5.5v.75c0 1.65-.85 2.5-2.5 2.5H4c-1.65 0-2.5-.85-2.5-2.5V3c0-.35.15-.5.5-.5Z\", low: true },\n  { part: \"mark\", as: \"dot\", d: \"M8.75 4.35a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true, stone: true },\n  { part: \"near\", as: \"line\", d: \"M5.75 8.5c1.35.9 3.15.9 4.5 0\" },\n  { part: \"far\", as: \"line\", d: \"M3.75 11.25c2.55 1.85 5.95 1.85 8.5 0\" },\n]\n\n/* It notices you. */\nconst motion: IconMotion = {\n  sensor: settle(0.2),\n  mark: blink(\"8px 4.35px\"),\n  near: nudge(0, 0.6),\n  far: nudge(0, 0.9, { delay: 60 }),\n}\n\nfunction MotionSensorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MotionSensorIcon }\n",
       "type": "registry:component",
@@ -4938,6 +5232,24 @@
       "content": "import { Icon, blink, jiggle, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ears\", as: \"body\", d: \"M6.75 4.75a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\", low: true },\n  { part: \"ears\", as: \"body\", d: \"M14.75 4.75a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\", low: true },\n  { part: \"face\", as: \"body\", d: \"M8 4.75C10.9 4.75 12.75 6.75 12.75 9.25C12.75 12 10.5 14.25 8 14.25C5.5 14.25 3.25 12 3.25 9.25C3.25 6.75 5.1 4.75 8 4.75Z\", over: true, low: true },\n  { part: \"eyes\", as: \"line\", d: \"M6 9h.1M9.9 9h.1\", cut: true },\n  { part: \"nose\", as: \"line\", d: \"M7.6 11.75h.8\", cut: true, stone: true },\n]\n\n/* It twitches its nose. */\nconst motion: IconMotion = {\n  ears: jiggle(6, \"8px 9px\"),\n  face: settle(0.3),\n  eyes: blink(\"8px 9px\"),\n  nose: stretch(1.6, \"8px 11.75px\"),\n}\n\nfunction MouseAnimalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MouseAnimalIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/mouse-animal.tsx"
+    },
+    {
+      "path": "components/icons/mouse-left.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mouse\", as: \"body\", d: \"M8 1.5h0c2.79 0 4.5 1.71 4.5 4.5v4c0 2.79-1.71 4.5-4.5 4.5h0c-2.79 0-4.5-1.71-4.5-4.5v-4c0-2.79 1.71-4.5 4.5-4.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M8 1.75V7M3.75 7h8.5\", cut: true },\n  { part: \"mark\", as: \"dot\", d: \"M6.75 4.75a.85 .85 0 1 1 -1.7 0a.85 .85 0 1 1 1.7 0Z\", cut: true, stone: true },\n]\n\n/* The left button goes down. */\nconst motion: IconMotion = {\n  mouse: settle(0.4),\n  line: settle(0.4),\n  mark: pop(1.5, \"5.9px 4.75px\"),\n}\n\nfunction MouseLeftIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MouseLeftIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mouse-left.tsx"
+    },
+    {
+      "path": "components/icons/mouse-right.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mouse\", as: \"body\", d: \"M8 1.5h0c2.79 0 4.5 1.71 4.5 4.5v4c0 2.79-1.71 4.5-4.5 4.5h0c-2.79 0-4.5-1.71-4.5-4.5v-4c0-2.79 1.71-4.5 4.5-4.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M8 1.75V7M3.75 7h8.5\", cut: true },\n  { part: \"mark\", as: \"dot\", d: \"M10.95 4.75a.85 .85 0 1 1 -1.7 0a.85 .85 0 1 1 1.7 0Z\", cut: true, stone: true },\n]\n\n/* The right button goes down. */\nconst motion: IconMotion = {\n  mouse: settle(0.4),\n  line: settle(0.4),\n  mark: pop(1.5, \"10.1px 4.75px\"),\n}\n\nfunction MouseRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MouseRightIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mouse-right.tsx"
+    },
+    {
+      "path": "components/icons/mouse-scroll.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mouse\", as: \"body\", d: \"M8 1.5h0c2.79 0 4.5 1.71 4.5 4.5v4c0 2.79-1.71 4.5-4.5 4.5h0c-2.79 0-4.5-1.71-4.5-4.5v-4c0-2.79 1.71-4.5 4.5-4.5Z\", low: true },\n  { part: \"up\", as: \"line\", d: \"M6.4 5.75L8 4.15l1.6 1.6\", cut: true, stone: true },\n  { part: \"down\", as: \"line\", d: \"M6.4 10.25L8 11.85l1.6-1.6\", cut: true, stone: true },\n]\n\n/* It scrolls up and down. */\nconst motion: IconMotion = {\n  mouse: settle(0.2),\n  up: nudge(0, -0.9),\n  down: nudge(0, 0.9),\n}\n\nfunction MouseScrollIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MouseScrollIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/mouse-scroll.tsx"
     },
     {
       "path": "components/icons/moustache.tsx",
@@ -5196,6 +5508,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M3 1.5v2.75c0 .85.4 1.25 1.25 1.25h7.5c.85 0 1.25-.4 1.25-1.25V1.5\" },\n  { part: \"bottom\", as: \"line\", d: \"M3 14.5v-2.75c0-.85.4-1.25 1.25-1.25h7.5c.85 0 1.25.4 1.25 1.25v2.75\" },\n  { part: \"mark\", as: \"line\", d: \"M1.5 8h2.25M6.9 8h2.25M12.25 8h2.25\", stone: true },\n]\n\n/* The pages part. */\nconst motion: IconMotion = {\n  top: nudge(0, -0.6),\n  bottom: nudge(0, 0.6),\n  mark: settle(0.1),\n}\n\nfunction PageBreakIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PageBreakIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/page-break.tsx"
+    },
+    {
+      "path": "components/icons/pager.tsx",
+      "content": "import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M4 3.5h8c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"screen\", as: \"line\", d: \"M4.6 5.75h6.8c.37 0 .6 .23 .6 .6v1.3c0 .37-.23 .6-.6 .6h-6.8c-.37 0-.6-.23-.6-.6v-1.3c0-.37 .23-.6 .6-.6Z\", cut: true },\n  { part: \"keys\", as: \"line\", d: \"M4.75 10.5h.1M11.25 10.5h.1\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M7 10.5h2\", cut: true, stone: true },\n]\n\n/* It beeps. */\nconst motion: IconMotion = {\n  case: jiggle(6),\n  screen: blink(\"8px 7px\"),\n  keys: jiggle(6),\n  mark: jiggle(6),\n}\n\nfunction PagerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PagerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pager.tsx"
     },
     {
       "path": "components/icons/pagination.tsx",
@@ -5540,6 +5858,12 @@
       "target": "@components/icons/pipe.tsx"
     },
     {
+      "path": "components/icons/pipeline.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M4.6 8a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z\" },\n  { part: \"two\", as: \"body\", d: \"M9.6 8a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z\" },\n  { part: \"three\", as: \"body\", d: \"M14.6 8a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z\", stone: true },\n  { part: \"links\", as: \"line\", d: \"M4.6 8h1.8M9.6 8h1.8\" },\n]\n\n/* One step after the other. */\nconst motion: IconMotion = {\n  one: pop(1.15, \"3.25px 8px\"),\n  two: pop(1.15, \"8px 8px\", { delay: 90 }),\n  three: pop(1.15, \"12.75px 8px\", { delay: 180 }),\n  links: settle(0.1),\n}\n\nfunction PipelineIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PipelineIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/pipeline.tsx"
+    },
+    {
       "path": "components/icons/pipette.tsx",
       "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M7.6 6.25l2.35 2.35l-3.76 3.76c-.34 .34-.67 .47-1.14 .47L3.4 12.8l-.03-1.65c0-.47 .13-.81 .47-1.14Z\", low: true },\n  { part: \"glass\", as: \"line\", d: \"M5.08 8.77l2.35 2.35\", cut: true },\n  { part: \"bulb\", as: \"body\", d: \"M12.97 3.23c.91 .91 .74 1.95-.07 2.75l-2.79 2.79l-2.69-2.69l2.79-2.79c.81-.81 1.85-.97 2.75-.07Z\" },\n  { part: \"collar\", as: \"body\", d: \"M7.76 4.74l3.69 3.69c.32 .32 .31 .7 0 1.01l-.17 .17c-.32 .32-.7 .31-1.01 0l-3.69-3.69c-.31-.31-.31-.7 0-1.01l.17-.17c.31-.31 .7-.31 1.01 0Z\", over: true, stone: true },\n]\n\n/* It dips, takes a drop and springs back. */\nconst motion: IconMotion = {\n  glass: nudge(-1.4, 1.4),\n  bulb: nudge(-1.4, 1.4),\n  collar: nudge(-1.4, 1.4),\n}\n\nfunction PipetteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PipetteIcon }\n",
       "type": "registry:component",
@@ -5654,6 +5978,18 @@
       "target": "@components/icons/power.tsx"
     },
     {
+      "path": "components/icons/power-bank.tsx",
+      "content": "import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M6 1.5h4c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8.6 4.75L6 8.4h4L7.4 12\", cut: true, stone: true },\n]\n\n/* It is full of power. */\nconst motion: IconMotion = {\n  case: jiggle(6),\n  mark: blink(\"8px 8px\"),\n}\n\nfunction PowerBankIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PowerBankIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/power-bank.tsx"
+    },
+    {
+      "path": "components/icons/power-strip.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"strip\", as: \"body\", d: \"M4 4.25h8c1.55 0 2.5 .95 2.5 2.5v2.5c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-2.5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"one\", as: \"line\", d: \"M3.75 7v2M5 7v2\", cut: true },\n  { part: \"two\", as: \"line\", d: \"M7.4 7v2M8.6 7v2\", cut: true },\n  { part: \"three\", as: \"line\", d: \"M11 7v2M12.25 7v2\", cut: true, stone: true },\n]\n\n/* Every outlet is live. */\nconst motion: IconMotion = {\n  strip: settle(0.2),\n  one: nudge(0, -0.6),\n  two: nudge(0, -0.6, { delay: 80 }),\n  three: nudge(0, -0.6, { delay: 160 }),\n}\n\nfunction PowerStripIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PowerStripIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/power-strip.tsx"
+    },
+    {
       "path": "components/icons/presentation.tsx",
       "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"legs\", as: \"line\", d: \"M8 11v1.25M5.25 14.5L8 12.25l2.75 2.25\", low: true },\n  { part: \"rail\", as: \"line\", d: \"M1.5 2h13\" },\n  { part: \"board\", as: \"body\", d: \"M2.5 2h11v6.75c0 1.5-.75 2.25-2.25 2.25h-6.5c-1.5 0-2.25-.75-2.25-2.25Z\", low: true },\n  { part: \"trend\", as: \"line\", d: \"M5.25 8l1.9-2 1.6 1.35L11 5\", cut: true, stone: true },\n]\n\n/* The chart is drawn on the board. */\nconst motion: IconMotion = {\n  legs: settle(0.3, { delay: 200 }),\n  rail: settle(0.3, { delay: 160 }),\n  board: settle(0.3, { delay: 160 }),\n  trend: draw(),\n}\n\nfunction PresentationIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PresentationIcon }\n",
       "type": "registry:component",
@@ -5670,6 +6006,12 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M4.5 5.5V3.25C4.5 2 5 1.5 6.25 1.5h3.5c1.25 0 1.75.5 1.75 1.75V5.5\", low: true },\n  { part: \"printer\", as: \"body\", d: \"M4 5.5h8c1.55 0 2.5 .95 2.5 2.5v1.5c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-1.5c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"sheet\", as: \"body\", d: \"M5.25 9.5h5.5c.47 0 .75 .29 .75 .75v2.75c0 .93-.57 1.5-1.5 1.5h-4c-.93 0-1.5-.57-1.5-1.5v-2.75c0-.46 .29-.75 .75-.75Z\", over: true, stone: true },\n]\n\n/* The sheet is pulled in and feeds back out. */\nconst motion: IconMotion = {\n  sheet: nudge(0, 1),\n  top: nudge(0, 0.8),\n  printer: settle(0.3),\n}\n\nfunction PrinterIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PrinterIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/printer.tsx"
+    },
+    {
+      "path": "components/icons/printer-3d.tsx",
+      "content": "import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"frame\", as: \"line\", d: \"M2.5 14.5V4c0-1.65.85-2.5 2.5-2.5h6c1.65 0 2.5.85 2.5 2.5v10.5\", low: true },\n  { part: \"bed\", as: \"line\", d: \"M1.5 14.5h13\" },\n  { part: \"nozzle\", as: \"line\", d: \"M8 1.75v2.5M6.5 4.5h3v1.25L8 7.25 6.5 5.75Z\" },\n  { part: \"print\", as: \"body\", d: \"M7.57 9.8C7.84 9.46 8.16 9.46 8.43 9.8L10.32 12.2C10.59 12.54 10.48 12.75 10.05 12.75L5.95 12.75C5.52 12.75 5.41 12.54 5.68 12.2Z\", stone: true },\n]\n\n/* It prints layer by layer. */\nconst motion: IconMotion = {\n  frame: settle(0.1),\n  bed: settle(0.1),\n  nozzle: nudge(1.2, 0),\n  print: stretchY(0.5, \"8px 12.75px\"),\n}\n\nfunction Printer3dIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { Printer3dIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/printer-3d.tsx"
     },
     {
       "path": "components/icons/prison.tsx",
@@ -5750,6 +6092,12 @@
       "target": "@components/icons/qr-code.tsx"
     },
     {
+      "path": "components/icons/queue.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rails\", as: \"line\", d: \"M1.5 3.25h13M1.5 12.75h13\" },\n  { part: \"box\", as: \"body\", d: \"M2.85 6h1.8c.68 0 1.1 .42 1.1 1.1v1.8c0 .68-.42 1.1-1.1 1.1h-1.8c-.68 0-1.1-.42-1.1-1.1v-1.8c0-.68 .42-1.1 1.1-1.1Z\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M8.5 8h5.75M12.4 6L13.95 7.55Q14.56 8 13.95 8.45L12.4 10\" },\n]\n\n/* The next one moves up. */\nconst motion: IconMotion = {\n  rails: settle(0.2),\n  box: nudge(1.4, 0),\n  arrow: nudge(0.8, 0),\n}\n\nfunction QueueIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { QueueIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/queue.tsx"
+    },
+    {
       "path": "components/icons/quote.tsx",
       "content": "import { Icon, hop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"body\", d: \"M4.25 3.5C2.6 3.5 1.5 4.6 1.5 6.25S2.6 9 4.1 9c.4 0 .75-.05 1.1-.2-.2 1.3-.9 2.25-2.1 2.9-.55.3-.35 1.05.3.95C5.9 12.2 7 10.2 7 6.9 7 4.7 6 3.5 4.25 3.5Z\", low: true },\n  { part: \"two\", as: \"body\", d: \"M11.75 3.5C10.1 3.5 9 4.6 9 6.25S10.1 9 11.6 9c.4 0 .75-.05 1.1-.2-.2 1.3-.9 2.25-2.1 2.9-.55.3-.35 1.05.3.95 2.5-.45 3.6-2.45 3.6-5.75 0-2.2-1-3.4-2.75-3.4Z\", stone: true },\n]\n\n/* The two marks hop and bounce, one after the other. */\nconst motion: IconMotion = {\n  one: hop(1.6, \"4px 12px\"),\n  two: hop(1.6, \"11.2px 12px\", { delay: 80 }),\n}\n\nfunction QuoteIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { QuoteIcon }\n",
       "type": "registry:component",
@@ -5796,6 +6144,12 @@
       "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M10.5 8a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 1 1 5 0Z\", cut: true, stone: true },\n]\n\n/* It is chosen. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: pop(1.25),\n}\n\nfunction RadioButtonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RadioButtonIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/radio-button.tsx"
+    },
+    {
+      "path": "components/icons/radio-tower.tsx",
+      "content": "import { Icon, beat, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mast\", as: \"line\", d: \"M7.6 7.25L5 14.5M8.4 7.25L11 14.5M6.15 11.5h3.7\" },\n  { part: \"top\", as: \"dot\", d: \"M9.4 5a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z\", stone: true },\n  { part: \"near\", as: \"line\", d: \"M10.76 2.85A3.5 3.5 0 0 1 10.76 7.15M5.24 7.15A3.5 3.5 0 0 1 5.24 2.85\" },\n  { part: \"far\", as: \"line\", d: \"M13.18 1.51A6.25 6.25 0 0 1 13.18 8.49M2.82 8.49A6.25 6.25 0 0 1 2.82 1.51\" },\n]\n\n/* It sends in all directions. */\nconst motion: IconMotion = {\n  mast: settle(0.2),\n  top: beat(\"8px 5px\"),\n  near: stretch(1.12, \"8px 5px\"),\n  far: stretch(1.08, \"8px 5px\", { delay: 80 }),\n}\n\nfunction RadioTowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RadioTowerIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/radio-tower.tsx"
     },
     {
       "path": "components/icons/rainbow.tsx",
@@ -5868,6 +6222,12 @@
       "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 11V5H8.4a1.75 1.75 0 0 1 0 3.5H6.25M8.25 8.5L10 11\", cut: true, stone: true },\n]\n\n/* It is registered. */\nconst motion: IconMotion = {\n  ring: settle(0.3),\n  mark: pop(0.85),\n}\n\nfunction RegisteredIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RegisteredIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/registered.tsx"
+    },
+    {
+      "path": "components/icons/remote-control.tsx",
+      "content": "import { Icon, beat, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M7 1.5h2c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-2c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"power\", as: \"dot\", d: \"M9.1 4.6a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", cut: true, stone: true },\n  { part: \"keys\", as: \"line\", d: \"M6.75 8h.1M9.15 8h.1M6.75 10.25h.1M9.15 10.25h.1M6.75 12.35h.1M9.15 12.35h.1\", cut: true },\n]\n\n/* A button is pressed. */\nconst motion: IconMotion = {\n  case: settle(0.3),\n  power: beat(\"8px 4.6px\"),\n  keys: blink(\"8px 10px\"),\n}\n\nfunction RemoteControlIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RemoteControlIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/remote-control.tsx"
     },
     {
       "path": "components/icons/repeat.tsx",
@@ -6140,6 +6500,18 @@
       "target": "@components/icons/scooter.tsx"
     },
     {
+      "path": "components/icons/screen-mirror.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"line\", d: \"M4 11.5c-1.65 0-2.5-.85-2.5-2.5V5c0-1.65.85-2.5 2.5-2.5h8c1.65 0 2.5.85 2.5 2.5v4c0 1.65-.85 2.5-2.5 2.5\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M7.42 9.56C7.78 9.06 8.22 9.06 8.58 9.56L11.17 13.19C11.53 13.69 11.37 14 10.75 14L5.25 14C4.63 14 4.47 13.69 4.83 13.19Z\", stone: true },\n]\n\n/* It goes up on the big screen. */\nconst motion: IconMotion = {\n  screen: settle(0.2),\n  mark: nudge(0, -0.9),\n}\n\nfunction ScreenMirrorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScreenMirrorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/screen-mirror.tsx"
+    },
+    {
+      "path": "components/icons/screen-share.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"screen\", as: \"body\", d: \"M3.75 2h8.5c1.4 0 2.25 .86 2.25 2.25v4.5c0 1.4-.85 2.25-2.25 2.25h-8.5c-1.39 0-2.25-.85-2.25-2.25v-4.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 8.75v-4M6.25 6.35L7.55 5.05Q8 4.44 8.45 5.05L9.75 6.35\", cut: true, stone: true },\n  { part: \"foot\", as: \"line\", d: \"M8 11v3M5.25 14h5.5\" },\n]\n\n/* The screen goes out to others. */\nconst motion: IconMotion = {\n  screen: settle(0.3),\n  mark: nudge(0, -0.8),\n  foot: settle(0.3),\n}\n\nfunction ScreenShareIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScreenShareIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/screen-share.tsx"
+    },
+    {
       "path": "components/icons/screw.tsx",
       "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M10.81 .52l4.66 4.66c.47 .47 .47 1.04 0 1.51l-.55 .55c-.47 .47-1.04 .47-1.51 0l-4.66-4.66c-.47-.47-.47-1.04 0-1.51l.55-.55c.47-.47 1.04-.47 1.51 0Z\", stone: true },\n  { part: \"shaft\", as: \"body\", d: \"M9.71 3.54l2.74 2.74l-6 6L3.03 12.97l.69-3.43Z\", low: true },\n  { part: \"threads\", as: \"line\", d: \"M6.56 5.33l5.14 3.09M4.5 7.38l5.14 3.09\", over: true },\n]\n\n/* It is driven in. */\nconst motion: IconMotion = {\n  head: nudge(-1, 1),\n  shaft: nudge(-1, 1),\n  threads: nudge(-1, 1),\n}\n\nfunction ScrewIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ScrewIcon }\n",
       "type": "registry:component",
@@ -6194,10 +6566,34 @@
       "target": "@components/icons/server.tsx"
     },
     {
+      "path": "components/icons/server-check.tsx",
+      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"top\", as: \"dot\", d: \"M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"top\", as: \"line\", d: \"M8.5 4h3\", cut: true },\n  { part: \"bottom\", as: \"body\", d: \"M3.25 9.5h3c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-3c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"bottom\", as: \"dot\", d: \"M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M10.15 12.41l1.42 1.42 2.78 -3.15\", stone: true },\n]\n\n/* It is up and well. */\nconst motion: IconMotion = {\n  top: nudge(-0.7, 0),\n  bottom: nudge(0.5, 0, { delay: 60 }),\n  mark: draw(),\n}\n\nfunction ServerCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/server-check.tsx"
+    },
+    {
+      "path": "components/icons/server-plus.tsx",
+      "content": "import { Icon, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"top\", as: \"dot\", d: \"M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"top\", as: \"line\", d: \"M8.5 4h3\", cut: true },\n  { part: \"bottom\", as: \"body\", d: \"M3.25 9.5h3c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-3c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"bottom\", as: \"dot\", d: \"M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M12.25 9.75v4.5M10 12h4.5\", stone: true },\n]\n\n/* One more server. */\nconst motion: IconMotion = {\n  top: nudge(-0.7, 0),\n  bottom: nudge(0.5, 0, { delay: 60 }),\n  mark: turn(90, \"12.25px 12px\"),\n}\n\nfunction ServerPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/server-plus.tsx"
+    },
+    {
       "path": "components/icons/server-rack.tsx",
       "content": "import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rack\", as: \"body\", d: \"M4.75 1.5h6.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-6.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"rows\", as: \"line\", d: \"M2.75 5.8h10.5M2.75 10.2h10.5\", cut: true },\n  { part: \"lights\", as: \"line\", d: \"M5.25 3.65h.1M5.25 8h.1M5.25 12.35h.1\", cut: true, stone: true },\n  { part: \"slots\", as: \"line\", d: \"M8.5 3.65h2.25M8.5 8h2.25M8.5 12.35h2.25\", cut: true },\n]\n\n/* The lights blink. */\nconst motion: IconMotion = {\n  rack: settle(0.2),\n  rows: settle(0.2),\n  lights: blink(\"5.25px 8px\"),\n  slots: settle(0.2),\n}\n\nfunction ServerRackIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerRackIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/server-rack.tsx"
+    },
+    {
+      "path": "components/icons/server-up.tsx",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"top\", as: \"dot\", d: \"M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"top\", as: \"line\", d: \"M8.5 4h3\", cut: true },\n  { part: \"bottom\", as: \"body\", d: \"M3.25 9.5h3c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-3c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"bottom\", as: \"dot\", d: \"M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M12.25 14.5v-4.75M10.25 11.6L11.8 10.05Q12.25 9.44 12.7 10.05L14.25 11.6\", stone: true },\n]\n\n/* The new version goes up. */\nconst motion: IconMotion = {\n  top: nudge(-0.7, 0),\n  bottom: nudge(0.5, 0, { delay: 60 }),\n  mark: nudge(0, -0.9),\n}\n\nfunction ServerUpIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerUpIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/server-up.tsx"
+    },
+    {
+      "path": "components/icons/server-x.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"body\", d: \"M3.25 1.5h9.5c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-9.5c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"top\", as: \"dot\", d: \"M5.25 4a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"top\", as: \"line\", d: \"M8.5 4h3\", cut: true },\n  { part: \"bottom\", as: \"body\", d: \"M3.25 9.5h3c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-3c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", low: true },\n  { part: \"bottom\", as: \"dot\", d: \"M5.25 12a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M10.5 10.25l3.5 3.5M14 10.25l-3.5 3.5\", stone: true },\n]\n\n/* It is down. */\nconst motion: IconMotion = {\n  top: nudge(-0.7, 0),\n  bottom: nudge(0.5, 0, { delay: 60 }),\n  mark: pop(0.6, \"12.25px 12px\"),\n}\n\nfunction ServerXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ServerXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/server-x.tsx"
     },
     {
       "path": "components/icons/service-bell.tsx",
@@ -6410,6 +6806,24 @@
       "target": "@components/icons/signal.tsx"
     },
     {
+      "path": "components/icons/signal-low.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bars\", as: \"line\", d: \"M2.5 13.5v-1.5\", stone: true },\n  { part: \"rest\", as: \"line\", d: \"M6.25 13.5h.1M10 13.5h.1M13.5 13.5h.1\" },\n]\n\n/* One bar comes up. */\nconst motion: IconMotion = {\n  bars: stretchY(0.4, \"4px 13.5px\"),\n  rest: settle(0.2),\n}\n\nfunction SignalLowIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignalLowIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/signal-low.tsx"
+    },
+    {
+      "path": "components/icons/signal-medium.tsx",
+      "content": "import { Icon, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bars\", as: \"line\", d: \"M2.5 13.5v-1.5\" },\n  { part: \"bars\", as: \"line\", d: \"M6.25 13.5v-4.5\", stone: true },\n  { part: \"rest\", as: \"line\", d: \"M10 13.5h.1M13.5 13.5h.1\" },\n]\n\n/* Two bars come up. */\nconst motion: IconMotion = {\n  bars: stretchY(0.4, \"4px 13.5px\"),\n  rest: settle(0.2),\n}\n\nfunction SignalMediumIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignalMediumIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/signal-medium.tsx"
+    },
+    {
+      "path": "components/icons/signal-off.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bars\", as: \"line\", d: \"M2.5 13.5V12M6.25 13.5V9M10 13.5V6M13.5 13.5V2.5\", low: true },\n  { part: \"slash\", as: \"line\", d: \"M2 2l12 12\", over: true, stone: true },\n]\n\n/* The bars are struck out. */\nconst motion: IconMotion = {\n  bars: settle(0.3),\n  slash: draw(),\n}\n\nfunction SignalOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignalOffIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/signal-off.tsx"
+    },
+    {
       "path": "components/icons/signature.tsx",
       "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"name\", as: \"line\", d: \"M2 9.5c2.5-1 5-4.75 4-6.75-.9-1.6-2.6.75-2.5 4 .1 3 1.35 4.4 2.75 3.25C7.4 9 7.75 7.4 8.6 7.4c.9 0 .1 2.1 1.15 2.2.9.1 1.1-1.35 1.9-1.35.7 0 .6 1.1 1.35 1.1.5 0 .9-.2 1.5-.6\", stone: true },\n  { part: \"line\", as: \"line\", d: \"M2 13.25h12\" },\n]\n\n/* It is signed. */\nconst motion: IconMotion = {\n  name: draw(),\n  line: settle(0.1),\n}\n\nfunction SignatureIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SignatureIcon }\n",
       "type": "registry:component",
@@ -6524,6 +6938,12 @@
       "target": "@components/icons/smartphone-check.tsx"
     },
     {
+      "path": "components/icons/smartphone-down.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 5.25v5.25M10 8.65L8.45 10.2Q8 10.81 7.55 10.2L6 8.65\", cut: true, stone: true },\n]\n\n/* The app comes down. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  mark: nudge(0, 0.9),\n}\n\nfunction SmartphoneDownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneDownIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-down.tsx"
+    },
+    {
       "path": "components/icons/smartphone-lock.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"shackle\", as: \"line\", d: \"M6.75 7.5v-.85a1.25 1.25 0 0 1 2.5 0v.85\", cut: true },\n  { part: \"mark\", as: \"body\", d: \"M6.65 7.5h2.7c.56 0 .9 .34 .9 .9v1.45c0 .56-.34 .9-.9 .9h-2.7c-.56 0-.9-.34-.9-.9v-1.45c0-.56 .34-.9 .9-.9Z\", cut: true, stone: true },\n]\n\n/* The lock clicks shut. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  shackle: nudge(0, 0.4),\n  mark: settle(0.4),\n}\n\nfunction SmartphoneLockIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneLockIcon }\n",
       "type": "registry:component",
@@ -6534,6 +6954,24 @@
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 9.75c.75-1.1.75-2.4 0-3.5M8.4 11c1.35-1.85 1.35-4.15 0-6\", cut: true, stone: true },\n]\n\n/* The signal spreads. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  mark: nudge(0.7, 0),\n}\n\nfunction SmartphoneNfcIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneNfcIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/smartphone-nfc.tsx"
+    },
+    {
+      "path": "components/icons/smartphone-plus.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 6v4M6 8h4\", cut: true, stone: true },\n]\n\n/* One more phone. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  mark: turn(90),\n}\n\nfunction SmartphonePlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphonePlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-plus.tsx"
+    },
+    {
+      "path": "components/icons/smartphone-vibrate.tsx",
+      "content": "import { Icon, jiggle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M6.85 1.5h2.3c1.3 0 2.1 .8 2.1 2.1v8.8c0 1.3-.8 2.1-2.1 2.1h-2.3c-1.3 0-2.1-.8-2.1-2.1v-8.8c0-1.3 .8-2.1 2.1-2.1Z\", low: true },\n  { part: \"bar\", as: \"line\", d: \"M7.4 11.9h1.2\", cut: true },\n  { part: \"waves\", as: \"line\", d: \"M1.75 6v4M14.25 6v4\", stone: true },\n]\n\n/* The phone buzzes. */\nconst motion: IconMotion = {\n  phone: jiggle(5),\n  bar: jiggle(5),\n  waves: stretch(1.1),\n}\n\nfunction SmartphoneVibrateIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneVibrateIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-vibrate.tsx"
+    },
+    {
+      "path": "components/icons/smartphone-x.tsx",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"phone\", as: \"body\", d: \"M5.75 1.5h4.5c1.4 0 2.25 .86 2.25 2.25v8.5c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-8.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6.25 6.25l3.5 3.5M9.75 6.25l-3.5 3.5\", cut: true, stone: true },\n]\n\n/* The phone is taken off. */\nconst motion: IconMotion = {\n  phone: settle(0.3),\n  mark: pop(0.6),\n}\n\nfunction SmartphoneXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SmartphoneXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/smartphone-x.tsx"
     },
     {
       "path": "components/icons/smile.tsx",
@@ -6782,6 +7220,12 @@
       "target": "@components/icons/square-plus.tsx"
     },
     {
+      "path": "components/icons/square-sparkle.tsx",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M4.5 1.5h7c1.86 0 3 1.14 3 3v7c0 1.86-1.14 3-3 3h-7c-1.86 0-3-1.14-3-3v-7c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.4C8.58 6.91 9.09 7.42 11.6 8C9.09 8.58 8.58 9.09 8 11.6C7.42 9.09 6.91 8.58 4.4 8C6.91 7.42 7.42 6.91 8 4.4Z\", cut: true, stone: true },\n]\n\n/* It lights up. */\nconst motion: IconMotion = {\n  box: settle(0.2),\n  mark: turn(90),\n}\n\nfunction SquareSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SquareSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/square-sparkle.tsx"
+    },
+    {
       "path": "components/icons/square-x.tsx",
       "content": "import { Icon, pop, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"box\", as: \"body\", d: \"M5.5 2.5h5c1.86 0 3 1.14 3 3v5c0 1.86-1.14 3-3 3h-5c-1.86 0-3-1.14-3-3v-5c0-1.86 1.14-3 3-3Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M6 6l4 4M10 6l-4 4\", cut: true, stone: true },\n]\n\n/* The cross makes a half turn in its box. */\nconst motion: IconMotion = {\n  box: pop(0.94),\n  mark: turn(180),\n}\n\nfunction SquareXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SquareXIcon }\n",
       "type": "registry:component",
@@ -6870,6 +7314,24 @@
       "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 1.5v9.75c0 2.1 1.15 3.25 3.25 3.25h9.75\" },\n  { part: \"mark\", as: \"line\", d: \"M4.5 11h2.4c.4 0 .6-.2.6-.6V8.1c0-.4.2-.6.6-.6h2.3c.4 0 .6-.2.6-.6V4.6c0-.4.2-.6.6-.6h2.4\", stone: true },\n]\n\n/* It goes up a step. */\nconst motion: IconMotion = {\n  axis: settle(0.25, { delay: 200 }),\n  mark: draw(),\n}\n\nfunction StepChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StepChartIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/step-chart.tsx"
+    },
+    {
+      "path": "components/icons/step-into.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M8 1.5v7.25M11.25 5.75L8.45 8.55Q8 9.16 7.55 8.55L4.75 5.75\" },\n  { part: \"dot\", as: \"dot\", d: \"M9.5 12.75a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", stone: true },\n]\n\n/* It goes in. */\nconst motion: IconMotion = {\n  arrow: nudge(0, 1.2),\n  dot: pop(1.25, \"8px 12.75px\"),\n}\n\nfunction StepIntoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StepIntoIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/step-into.tsx"
+    },
+    {
+      "path": "components/icons/step-out.tsx",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M8 9V1.75M4.75 4.85L7.55 2.05Q8 1.44 8.45 2.05L11.25 4.85\" },\n  { part: \"dot\", as: \"dot\", d: \"M9.5 12.75a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", stone: true },\n]\n\n/* It comes back out. */\nconst motion: IconMotion = {\n  arrow: nudge(0, -1),\n  dot: pop(1.25, \"8px 12.75px\"),\n}\n\nfunction StepOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StepOutIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/step-out.tsx"
+    },
+    {
+      "path": "components/icons/step-over.tsx",
+      "content": "import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M1.75 9.25C2.3 5.8 4.7 3.5 7.9 3.5c2.6 0 4.6 1.4 5.7 3.7M15.84 3.5L14.04 7.03Q13.8 7.75 13.18 7.31L9.65 5.51\" },\n  { part: \"dot\", as: \"dot\", d: \"M9.5 12.75a1.5 1.5 0 1 1 -3 0a1.5 1.5 0 1 1 3 0Z\", stone: true },\n]\n\n/* It jumps over the dot. */\nconst motion: IconMotion = {\n  arrow: draw(),\n  dot: pop(1.25, \"8px 12.75px\"),\n}\n\nfunction StepOverIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { StepOverIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/step-over.tsx"
     },
     {
       "path": "components/icons/stethoscope.tsx",
@@ -7040,6 +7502,12 @@
       "target": "@components/icons/tablet.tsx"
     },
     {
+      "path": "components/icons/tablet-smartphone.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tablet\", as: \"body\", d: \"M4 1.5h5c1.55 0 2.5.95 2.5 2.5v.5H11c-1.75 0-2.75 1-2.75 2.75v7.25H4c-1.55 0-2.5-.95-2.5-2.5V4c0-1.55.95-2.5 2.5-2.5Z\", low: true },\n  { part: \"phone\", as: \"body\", d: \"M11.25 6h1.75c.93 0 1.5 .57 1.5 1.5v5.5c0 .93-.57 1.5-1.5 1.5h-1.75c-.93 0-1.5-.57-1.5-1.5v-5.5c0-.93 .57-1.5 1.5-1.5Z\", stone: true },\n  { part: \"bar\", as: \"line\", d: \"M11.9 12.25h.45\", cut: true },\n]\n\n/* The phone leans in. */\nconst motion: IconMotion = {\n  tablet: settle(0.3),\n  phone: nudge(-0.7, 0),\n  bar: nudge(-0.7, 0),\n}\n\nfunction TabletSmartphoneIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TabletSmartphoneIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tablet-smartphone.tsx"
+    },
+    {
       "path": "components/icons/tabs.tsx",
       "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"window\", as: \"body\", d: \"M3.75 2h3c.75 0 1.15.3 1.4 1l.5 1.5h3.1c1.85 0 2.75.9 2.75 2.75v4c0 1.85-.9 2.75-2.75 2.75h-7.5C2.4 14 1.5 13.1 1.5 11.25v-7C1.5 2.75 2.25 2 3.75 2Z\", low: true },\n  { part: \"tab\", as: \"line\", d: \"M10 2h2\", stone: true },\n  { part: \"text\", as: \"line\", d: \"M4.5 8h7M4.5 10.75h4\", cut: true },\n]\n\n/* Another tab opens. */\nconst motion: IconMotion = {\n  window: settle(0.3),\n  tab: nudge(0.8, 0),\n  text: settle(0.2),\n}\n\nfunction TabsIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TabsIcon }\n",
       "type": "registry:component",
@@ -7122,6 +7590,12 @@
       "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"prompt\", as: \"line\", d: \"M2.5 3.5L6.05 7.05Q6.66 7.5 6.05 7.95L2.5 11.5\" },\n  { part: \"line\", as: \"line\", d: \"M8.5 12.5h5\", stone: true },\n]\n\n/* The prompt nudges forward and the line is typed again. */\nconst motion: IconMotion = {\n  prompt: nudge(1.2, 0),\n  line: draw({ delay: 100 }),\n}\n\nfunction TerminalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TerminalIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/terminal.tsx"
+    },
+    {
+      "path": "components/icons/terminal-sparkle.tsx",
+      "content": "import { Icon, draw, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"prompt\", as: \"line\", d: \"M2 4.5L5.05 7.55Q5.5 8 5.05 8.45L2 11.5\" },\n  { part: \"line\", as: \"line\", d: \"M7.5 12.5h6.5\" },\n  { part: \"mark\", as: \"body\", d: \"M11 1.8C11.51 4.03 11.97 4.49 14.2 5C11.97 5.51 11.51 5.97 11 8.2C10.49 5.97 10.03 5.51 7.8 5C10.03 4.49 10.49 4.03 11 1.8Z\", stone: true },\n]\n\n/* It runs the command. */\nconst motion: IconMotion = {\n  prompt: nudge(0.9, 0),\n  line: draw(),\n  mark: turn(90, \"11px 5px\"),\n}\n\nfunction TerminalSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TerminalSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/terminal-sparkle.tsx"
     },
     {
       "path": "components/icons/test-kit.tsx",
@@ -7212,6 +7686,12 @@
       "content": "import { Icon, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"scale\", as: \"line\", d: \"M4.6 10.9a4.5 4.5 0 1 1 6.8 0\", cut: true },\n  { part: \"needle\", as: \"line\", d: \"M8 8l1.75-1.75\", cut: true, stone: true },\n]\n\n/* The dial is turned up. */\nconst motion: IconMotion = {\n  case: settle(0.2),\n  scale: settle(0.2),\n  needle: twist(-70),\n}\n\nfunction ThermostatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ThermostatIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/thermostat.tsx"
+    },
+    {
+      "path": "components/icons/thought-bubble.tsx",
+      "content": "import { Icon, blink, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cloud\", as: \"body\", d: \"M4.91 10.75C3.11 10.75 1.83 9.51 1.83 7.85c0-1.47 .95-2.56 2.38-2.85C4.58 2.77 6.2 1.25 8.38 1.25c2.23 0 3.85 1.52 4.09 3.7c1.05 .33 1.71 1.33 1.71 2.61c0 1.9-1.28 3.18-3.18 3.18Z\", low: true },\n  { part: \"dots\", as: \"line\", d: \"M5.75 6.75h.1M8 6.75h.1M10.25 6.75h.1\", cut: true, stone: true },\n  { part: \"low\", as: \"dot\", d: \"M5.25 12.9a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n]\n\n/* A thought comes up. */\nconst motion: IconMotion = {\n  cloud: nudge(0, -0.6),\n  dots: blink(\"8px 6.75px\"),\n  low: nudge(0, -0.9),\n}\n\nfunction ThoughtBubbleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ThoughtBubbleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/thought-bubble.tsx"
     },
     {
       "path": "components/icons/thread.tsx",
@@ -7316,6 +7796,12 @@
       "target": "@components/icons/toilet.tsx"
     },
     {
+      "path": "components/icons/token.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5.25 5.5h5.5M8 5.5v5.25\", cut: true, stone: true },\n]\n\n/* The coin turns. */\nconst motion: IconMotion = {\n  ring: settle(0.2),\n  mark: stretch(0.2),\n}\n\nfunction TokenIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TokenIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/token.tsx"
+    },
+    {
       "path": "components/icons/tomato.tsx",
       "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tomato\", as: \"body\", d: \"M8 3.5c3.9 0 6.5 1.9 6.5 5.4 0 3.4-2.6 5.6-6.5 5.6s-6.5-2.2-6.5-5.6C1.5 5.4 4.1 3.5 8 3.5Z\", low: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 1.5V3\", stone: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 3.75L5 5.25M8 3.75l3 1.5M8 3.75v2.5\", cut: true, stone: true },\n]\n\n/* It drops and gives a little. */\nconst motion: IconMotion = {\n  tomato: settle(0.7),\n  leaves: settle(0.7),\n}\n\nfunction TomatoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TomatoIcon }\n",
       "type": "registry:component",
@@ -7362,6 +7848,12 @@
       "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"studs\", as: \"body\", d: \"M3.9 3h1.95c.56 0 .9 .34 .9 .9v1.85h-3.75v-1.85c0-.56 .34-.9 .9-.9Z\", stone: true },\n  { part: \"studs\", as: \"body\", d: \"M10.15 3h1.95c.56 0 .9 .34 .9 .9v1.85h-3.75v-1.85c0-.56 .34-.9 .9-.9Z\", stone: true },\n  { part: \"brick\", as: \"body\", d: \"M3 5.75h10c.93 0 1.5 .57 1.5 1.5v4.75c0 .93-.57 1.5-1.5 1.5h-10c-.93 0-1.5-.57-1.5-1.5v-4.75c0-.93 .57-1.5 1.5-1.5Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M4.25 8.25h3\", cut: true },\n]\n\n/* It clicks into place. */\nconst motion: IconMotion = {\n  studs: nudge(0, 0.8),\n  brick: nudge(0, 0.8),\n  shine: nudge(0, 0.8),\n}\n\nfunction ToyBrickIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ToyBrickIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/toy-brick.tsx"
+    },
+    {
+      "path": "components/icons/trackpad.tsx",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pad\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M1.75 9.75h12.5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 10v3.25\", cut: true, stone: true },\n]\n\n/* It clicks. */\nconst motion: IconMotion = {\n  pad: settle(0.5),\n  line: settle(0.5),\n  mark: settle(0.5),\n}\n\nfunction TrackpadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TrackpadIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/trackpad.tsx"
     },
     {
       "path": "components/icons/tractor.tsx",
@@ -7464,6 +7956,12 @@
       "content": "import { Icon, pop, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"sign\", as: \"body\", d: \"M8 1.75C8.75 1.75 9.35 2.1 9.75 2.8L14 10.3C14.9 11.9 13.9 13.5 12.1 13.5L8 13.5L3.9 13.5C2.1 13.5 1.1 11.9 2 10.3L6.25 2.8C6.65 2.1 7.25 1.75 8 1.75Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 5.5v3\", cut: true },\n  { part: \"dot\", as: \"dot\", d: \"M8.75 11a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true, stone: true },\n]\n\n/* The mark shakes its head, less each time. */\nconst motion: IconMotion = {\n  mark: swing(14, \"8px 10.5px\"),\n  dot: pop(0.6, \"8px 10.8px\"),\n  sign: settle(0.3),\n}\n\nfunction TriangleAlertIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TriangleAlertIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/triangle-alert.tsx"
+    },
+    {
+      "path": "components/icons/tripod.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"camera\", as: \"body\", d: \"M6 1.5h4c1.09 0 1.75 .67 1.75 1.75v1.5c0 1.09-.66 1.75-1.75 1.75h-4c-1.08 0-1.75-.66-1.75-1.75v-1.5c0-1.08 .67-1.75 1.75-1.75Z\", stone: true },\n  { part: \"camera\", as: \"dot\", d: \"M9.1 4a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z\", cut: true },\n  { part: \"legs\", as: \"line\", d: \"M8 6.5v8M7.4 8L3.5 14.5M8.6 8l3.9 6.5\" },\n]\n\n/* It stands firm. */\nconst motion: IconMotion = {\n  camera: swing(6, \"8px 6.5px\"),\n  legs: settle(0.2),\n}\n\nfunction TripodIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TripodIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/tripod.tsx"
     },
     {
       "path": "components/icons/trophy.tsx",
@@ -7592,6 +8090,12 @@
       "target": "@components/icons/usb.tsx"
     },
     {
+      "path": "components/icons/usb-c.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plug\", as: \"body\", d: \"M4.75 4.75h6.5c2.02 0 3.25 1.24 3.25 3.25v0c0 2.02-1.24 3.25-3.25 3.25h-6.5c-2.01 0-3.25-1.24-3.25-3.25v0c0-2.01 1.24-3.25 3.25-3.25Z\", low: true },\n  { part: \"pins\", as: \"line\", d: \"M5 8h6\", cut: true, stone: true },\n]\n\n/* It clicks in. */\nconst motion: IconMotion = {\n  plug: settle(0.6),\n  pins: stretch(0.6),\n}\n\nfunction UsbCIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UsbCIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/usb-c.tsx"
+    },
+    {
       "path": "components/icons/user.tsx",
       "content": "import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M11 4.5a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n  { part: \"shoulders\", as: \"body\", d: \"M8 9.5C11.2 9.5 13.5 10.95 13.5 12.85C13.5 13.95 12.9 14.5 11.9 14.5L8 14.5L4.1 14.5C3.1 14.5 2.5 13.95 2.5 12.85C2.5 10.95 4.8 9.5 8 9.5Z\", low: true },\n]\n\n/* A nod: the head dips and the shoulders follow. */\nconst motion: IconMotion = {\n  head: shift(0, 1.1),\n  shoulders: settle(0.4, { delay: 90 }),\n}\n\nfunction UserIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserIcon }\n",
       "type": "registry:component",
@@ -7644,6 +8148,12 @@
       "content": "import { Icon, hop, look, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M8.75 4.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\" },\n  { part: \"shoulders\", as: \"body\", d: \"M6 9.5C8.75 9.5 10.5 10.9 10.5 12.85C10.5 13.95 9.9 14.5 8.9 14.5L6 14.5L3.1 14.5C2.1 14.5 1.5 13.95 1.5 12.85C1.5 10.9 3.25 9.5 6 9.5Z\", low: true },\n  { part: \"lens\", as: \"body\", d: \"M13.75 6a1.75 1.75 0 1 1 -3.5 0a1.75 1.75 0 1 1 3.5 0Z\", stone: true },\n  { part: \"lens\", as: \"line\", d: \"M13.25 7.25l1.25 1.25\", stone: true },\n]\n\n/* The glass goes round, looking for someone. */\nconst motion: IconMotion = {\n  head: hop(0.9, \"6px 7.25px\"),\n  shoulders: settle(0.5, { delay: 80 }),\n  lens: look(0.8),\n}\n\nfunction UserSearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserSearchIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/user-search.tsx"
+    },
+    {
+      "path": "components/icons/user-sparkle.tsx",
+      "content": "import { Icon, hop, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M8.75 4.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\" },\n  { part: \"shoulders\", as: \"body\", d: \"M6 9.5C8.75 9.5 10.5 10.9 10.5 12.85C10.5 13.95 9.9 14.5 8.9 14.5L6 14.5L3.1 14.5C2.1 14.5 1.5 13.95 1.5 12.85C1.5 10.9 3.25 9.5 6 9.5Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M12.4 1.65C12.82 3.46 13.19 3.83 15 4.25C13.19 4.67 12.82 5.04 12.4 6.85C11.98 5.04 11.61 4.67 9.8 4.25C11.61 3.83 11.98 3.46 12.4 1.65Z\", stone: true },\n]\n\n/* Someone with ideas. */\nconst motion: IconMotion = {\n  head: hop(0.9, \"6px 7.25px\"),\n  shoulders: settle(0.5, { delay: 80 }),\n  mark: turn(90, \"12.4px 4.25px\"),\n}\n\nfunction UserSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/user-sparkle.tsx"
     },
     {
       "path": "components/icons/user-star.tsx",
@@ -7718,6 +8228,18 @@
       "target": "@components/icons/video-off.tsx"
     },
     {
+      "path": "components/icons/video-port.tsx",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"plug\", as: \"body\", d: \"M3 4.75h10c.95 0 1.5.55 1.5 1.5V8c0 .5-.15.85-.5 1.2l-1.55 1.55c-.35.35-.7.5-1.2.5h-6.5c-.5 0-.85-.15-1.2-.5L2 9.2c-.35-.35-.5-.7-.5-1.2V6.25c0-.95.55-1.5 1.5-1.5Z\", low: true },\n  { part: \"pins\", as: \"line\", d: \"M4.75 7.5h6.5\", cut: true, stone: true },\n]\n\n/* It clicks in. */\nconst motion: IconMotion = {\n  plug: settle(0.6),\n  pins: stretch(0.6),\n}\n\nfunction VideoPortIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VideoPortIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/video-port.tsx"
+    },
+    {
+      "path": "components/icons/video-sparkle.tsx",
+      "content": "import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"camera\", as: \"body\", d: \"M4 3.5h4c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"lens\", as: \"body\", d: \"M12.25 7l1.45-1.05c.45-.35.8-.15.8.4v3.3c0 .55-.35.75-.8.4L12.25 9Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M6 5.25C6.44 7.16 6.84 7.56 8.75 8C6.84 8.44 6.44 8.84 6 10.75C5.56 8.84 5.16 8.44 3.25 8C5.16 7.56 5.56 7.16 6 5.25Z\", cut: true, stone: true },\n]\n\n/* It makes the video. */\nconst motion: IconMotion = {\n  camera: settle(0.3),\n  lens: nudge(0.7, 0),\n  mark: turn(90, \"6px 8px\"),\n}\n\nfunction VideoSparkleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VideoSparkleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/video-sparkle.tsx"
+    },
+    {
       "path": "components/icons/vinyl.tsx",
       "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"record\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"groove\", as: \"line\", d: \"M8 4a4 4 0 0 0-4 4M8 12a4 4 0 0 0 4-4\", cut: true },\n  { part: \"label\", as: \"body\", d: \"M9.6 8a1.6 1.6 0 1 1 -3.2 0a1.6 1.6 0 1 1 3.2 0Z\", cut: true, stone: true },\n]\n\n/* The record spins. */\nconst motion: IconMotion = {\n  record: settle(0.2),\n  groove: turn(180),\n  label: settle(0.2),\n}\n\nfunction VinylIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VinylIcon }\n",
       "type": "registry:component",
@@ -7776,6 +8298,12 @@
       "content": "import { Icon, drift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"strap\", as: \"line\", d: \"M4.5 4.5c.75-1.35 1.9-2 3.5-2s2.75.65 3.5 2\", low: true },\n  { part: \"set\", as: \"body\", d: \"M4 4.5h8c1.65 0 2.5.85 2.5 2.5v3.25c0 1.65-.85 2.5-2.25 2.5-.9 0-1.55-.35-2.1-1.1l-.75-1c-.35-.5-.8-.75-1.4-.75s-1.05.25-1.4.75l-.75 1c-.55.75-1.2 1.1-2.1 1.1-1.4 0-2.25-.85-2.25-2.5V7C1.5 5.35 2.35 4.5 4 4.5Z\" },\n  { part: \"light\", as: \"line\", d: \"M4.75 7.5h3\", cut: true, stone: true },\n]\n\n/* It is put on, and looks around. */\nconst motion: IconMotion = {\n  strap: drift(0.5),\n  set: drift(0.7),\n  light: drift(1.6),\n}\n\nfunction VrHeadsetIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VrHeadsetIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/vr-headset.tsx"
+    },
+    {
+      "path": "components/icons/walkie-talkie.tsx",
+      "content": "import { Icon, blink, nudge, settle, stretch, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"aerial\", as: \"line\", d: \"M5.5 4.5V1.5\" },\n  { part: \"knob\", as: \"line\", d: \"M10 4.25V3.5\", stone: true },\n  { part: \"case\", as: \"body\", d: \"M5.25 4.5h5.5c1.4 0 2.25 .86 2.25 2.25v5.5c0 1.4-.85 2.25-2.25 2.25h-5.5c-1.39 0-2.25-.85-2.25-2.25v-5.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"screen\", as: \"line\", d: \"M5.75 7.25h4.5\", cut: true, stone: true },\n  { part: \"holes\", as: \"line\", d: \"M5.75 10h4.5M5.75 12h4.5\", cut: true },\n]\n\n/* It crackles. */\nconst motion: IconMotion = {\n  aerial: swing(6, \"5.5px 4.5px\"),\n  knob: nudge(0, -0.4),\n  case: settle(0.3),\n  screen: blink(\"8px 7.25px\"),\n  holes: stretch(0.8),\n}\n\nfunction WalkieTalkieIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WalkieTalkieIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/walkie-talkie.tsx"
     },
     {
       "path": "components/icons/wallet.tsx",
@@ -7922,10 +8450,28 @@
       "target": "@components/icons/wifi.tsx"
     },
     {
+      "path": "components/icons/wifi-check.tsx",
+      "content": "import { Icon, draw, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\", low: true },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c1.35-1.3 3.05-1.85 4.7-1.6\", low: true },\n  { part: \"dot\", as: \"dot\", d: \"M7.75 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"mark\", as: \"line\", d: \"M10.2 12.26l1.42 1.42 2.78 -3.15\", stone: true },\n]\n\n/* It is connected. */\nconst motion: IconMotion = {\n  outer: nudge(0, -0.7, { delay: 120 }),\n  inner: nudge(0, -0.7, { delay: 60 }),\n  dot: hop(0.8, \"6.75px 13.25px\"),\n  mark: draw(),\n}\n\nfunction WifiCheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiCheckIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi-check.tsx"
+    },
+    {
+      "path": "components/icons/wifi-low.tsx",
+      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"inner\", as: \"line\", d: \"M5.25 9.4c1.6-1.45 3.9-1.45 5.5 0\", low: true },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n]\n\n/* Only a little gets through. */\nconst motion: IconMotion = {\n  inner: nudge(0, -0.7),\n  dot: hop(0.8, \"8px 13.25px\"),\n}\n\nfunction WifiLowIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiLowIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi-low.tsx"
+    },
+    {
       "path": "components/icons/wifi-off.tsx",
       "content": "import { Icon, draw, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\" },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c2.3-2.2 5.7-2.2 8 0\" },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"slash\", as: \"line\", d: \"M2.5 2l11 12\", over: true, stone: true },\n]\n\n/* The line is drawn across the waves. */\nconst motion: IconMotion = {\n  outer: pop(0.95, \"8px 12px\"),\n  inner: pop(0.95, \"8px 12px\"),\n  dot: pop(0.9, \"8px 12px\"),\n  slash: draw(),\n}\n\nfunction WifiOffIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiOffIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/wifi-off.tsx"
+    },
+    {
+      "path": "components/icons/wifi-x.tsx",
+      "content": "import { Icon, hop, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\", low: true },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c1.35-1.3 3.05-1.85 4.7-1.6\", low: true },\n  { part: \"dot\", as: \"dot\", d: \"M7.75 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\" },\n  { part: \"mark\", as: \"line\", d: \"M10.5 10l3.5 3.5M14 10l-3.5 3.5\", stone: true },\n]\n\n/* There is no connection. */\nconst motion: IconMotion = {\n  outer: nudge(0, -0.7, { delay: 120 }),\n  inner: nudge(0, -0.7, { delay: 60 }),\n  dot: hop(0.8, \"6.75px 13.25px\"),\n  mark: pop(0.6, \"12.25px 11.75px\"),\n}\n\nfunction WifiXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiXIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/wifi-x.tsx"
     },
     {
       "path": "components/icons/wind.tsx",

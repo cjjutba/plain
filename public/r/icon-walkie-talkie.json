@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-walkie-talkie",
+  "title": "Walkie-talkie icon",
+  "description": "It crackles.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/walkie-talkie.tsx",
+      "content": "import { Icon, blink, nudge, settle, stretch, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"aerial\", as: \"line\", d: \"M5.5 4.5V1.5\" },\n  { part: \"knob\", as: \"line\", d: \"M10 4.25V3.5\", stone: true },\n  { part: \"case\", as: \"body\", d: \"M5.25 4.5h5.5c1.4 0 2.25 .86 2.25 2.25v5.5c0 1.4-.85 2.25-2.25 2.25h-5.5c-1.39 0-2.25-.85-2.25-2.25v-5.5c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"screen\", as: \"line\", d: \"M5.75 7.25h4.5\", cut: true, stone: true },\n  { part: \"holes\", as: \"line\", d: \"M5.75 10h4.5M5.75 12h4.5\", cut: true },\n]\n\n/* It crackles. */\nconst motion: IconMotion = {\n  aerial: swing(6, \"5.5px 4.5px\"),\n  knob: nudge(0, -0.4),\n  case: settle(0.3),\n  screen: blink(\"8px 7.25px\"),\n  holes: stretch(0.8),\n}\n\nfunction WalkieTalkieIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WalkieTalkieIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/walkie-talkie.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
