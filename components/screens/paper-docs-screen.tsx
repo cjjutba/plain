@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { addItem, dropItems, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
+import { addItem, dropItems, emptied, patchItems, useSavedList, type Created } from "@/lib/use-saved-list"
 import { attempt, formatDate, initials, localDay, newId, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -213,11 +213,11 @@ export type DocPage = {
   id: string
   title: string
   /** An emoji. */
-  icon?: string
+  icon?: string | null
   /** The id of one of the drawn covers, see COVERS. */
-  cover?: string
+  cover?: string | null
   /** How far down the cover is moved, from 0 to 1. */
-  coverY?: number
+  coverY?: number | null
   blocks: Block[]
   /** The page it is in. */
   parent?: string | null
@@ -230,7 +230,7 @@ export type DocPage = {
   locked?: boolean
   trashed?: boolean
   editedAt: string
-  editedBy?: string
+  editedBy?: string | null
   threads?: Thread[]
   /** Newest first. */
   versions?: Version[]
@@ -1868,7 +1868,7 @@ function Face({ person, size = 24, className }: { person?: Person; size?: number
 }
 
 /** The emoji of a page, or a sheet of paper. */
-function PageIcon({ icon, size = 20, full = true }: { icon?: string; size?: number; full?: boolean }) {
+function PageIcon({ icon, size = 20, full = true }: { icon?: string | null; size?: number; full?: boolean }) {
   return (
     <span aria-hidden className="grid shrink-0 place-items-center leading-none text-ink-3" style={{ width: size, height: size, fontSize: size * 0.8 }}>
       {icon ? <span>{icon}</span> : full ? <FileTextIcon size={Math.round(size * 0.9)} /> : <FileIcon size={Math.round(size * 0.9)} />}
@@ -2379,10 +2379,10 @@ type Desk = {
   /** The page that is open. */
   page: string
   title: (id: string) => string
-  icon: (id: string) => string | undefined
+  icon: (id: string) => string | null | undefined
   /** Null when there is no such page. `inside` when it is in the open page. */
   where: (id: string) => "inside" | "elsewhere" | null
-  all: { id: string; title: string; icon?: string }[]
+  all: { id: string; title: string; icon?: string | null }[]
   people: Person[]
   me?: Person
   now: number
@@ -5991,7 +5991,7 @@ function SearchDialog({ tree, people, now, covers, onOpen, onClose }: { tree: Tr
           {preview && shownPage && (
             <div aria-hidden className="w-[40%] shrink-0 px-5 pt-9 pb-5 max-md:hidden">
               <div className="h-full overflow-hidden rounded-[12px] bg-(--page) shadow-[0_0_0_1px_var(--line),var(--elev-card)]">
-                <div className="relative h-20 overflow-hidden bg-(--canvas)">{shownPage.cover && <CoverArt cover={shownPage.cover} covers={covers} y={shownPage.coverY} />}</div>
+                <div className="relative h-20 overflow-hidden bg-(--canvas)">{shownPage.cover && <CoverArt cover={shownPage.cover} covers={covers} y={shownPage.coverY ?? undefined} />}</div>
                 <div className="relative -mt-7 px-6">
                   {shownPage.icon && <span className="block text-[46px] leading-[52px]">{shownPage.icon}</span>}
                   <p className={cn("text-[20px] leading-7 font-bold", !shownPage.icon && "pt-10")}>{titleOf(shownPage)}</p>
@@ -6502,7 +6502,7 @@ export function PaperDocsScreen({
     if (!open || !onPageChange) return
     const { doc } = open.state
     const change: Partial<DocPage> = { ...doc, editedAt: new Date().toISOString(), editedBy: me?.id }
-    const failed = await saved.change({ ids: [which], apply: patchItems<DocPage>([which], change), save: (idNow) => onPageChange(idNow(which), change), fallback: "The server did not answer." })
+    const failed = await saved.change({ ids: [which], apply: patchItems<DocPage>([which], change), save: (idNow) => onPageChange(idNow(which), emptied(change)), fallback: "The server did not answer." })
     /* More was written in the meantime, and that is on its way too. */
     if (open.state.doc !== doc || failed?.replaced) return
     setSaving((all) => {
@@ -6545,7 +6545,7 @@ export function PaperDocsScreen({
 
   /** A change to a page that is not its text. When it cannot be saved it is taken back. */
   async function patch(which: string, change: Partial<DocPage>, why: string) {
-    const failed = await saved.change({ ids: [which], apply: patchItems<DocPage>([which], change), save: onPageChange && ((idNow) => onPageChange(idNow(which), change)) })
+    const failed = await saved.change({ ids: [which], apply: patchItems<DocPage>([which], change), save: onPageChange && ((idNow) => onPageChange(idNow(which), emptied(change))) })
     if (failed && !failed.replaced) toast.error(why, { description: failed.error })
     return !failed
   }
@@ -7159,7 +7159,7 @@ export function PaperDocsScreen({
   )
 
   /** A new name goes through the editor of the page, so it can be undone there and is saved like the rest. */
-  function shelfRename(which: string, title: string, icon?: string) {
+  function shelfRename(which: string, title: string, icon?: string | null) {
     const one = tree.get(which)
     if (!one || (title === one.title && icon === one.icon)) return
     const target = shelf.of({ ...one, id: saved.keyOf(which) })
@@ -7207,7 +7207,7 @@ function PageSkeleton() {
   )
 }
 
-function Rename({ spot, page, onDone, onClose }: { spot: Spot; page?: DocPage; onDone: (title: string, icon?: string) => void; onClose: () => void }) {
+function Rename({ spot, page, onDone, onClose }: { spot: Spot; page?: DocPage; onDone: (title: string, icon?: string | null) => void; onClose: () => void }) {
   const [title, setTitle] = React.useState(page?.title ?? "")
   const [icon, setIcon] = React.useState(page?.icon)
   const [picking, setPicking] = React.useState(false)
