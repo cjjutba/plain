@@ -5,6 +5,7 @@ import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
+import { HomeFan } from "@/components/site/home-fan";
 import { Start } from "@/components/site/home-start";
 import { HomeTheme } from "@/components/site/home-theme";
 import { ProBadge } from "@/components/site/pro-badge";
@@ -177,22 +178,26 @@ function Price() {
   );
 }
 
+/* Free screens only, so the fan needs no badge. None is on the page before it. */
+const FAN = ["meadow-home-screen", "mosaic-onboarding-screen", "wallpaper-board-screen", "pastel-calendar-screen", "lime-onboarding-screen"].map((name) => shotOf(name).phone);
+
+/** The end of the page looks like its start: one short column in the middle, with the same two buttons under it. */
 function Closing() {
   return (
-    <Section className="pt-14 pb-24 sm:pt-22 sm:pb-36">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
-        <h2 className="max-w-[14ch] text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em]">Build your product, not its screens.</h2>
-        <div className="flex flex-wrap gap-2.5">
-          <Button asChild size="lg">
-            <Link href="/screens">
-              Browse screens
-              <ArrowRightIcon />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/pro">See Pro</Link>
-          </Button>
-        </div>
+    <Section className="pt-16 pb-24 sm:pt-24 sm:pb-32" inner="text-center">
+      <HomeFan pictures={FAN} />
+      <h2 className="mt-20 text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em] sm:mt-28">
+        Build your product, <br />
+        not its screens.
+      </h2>
+      <p className="mt-4 text-[16px] text-balance text-ink-2 sm:mt-5 sm:text-[17px]">Start with a free screen today.</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
+        <Button asChild size="lg">
+          <Link href="/screens">Browse screens</Link>
+        </Button>
+        <Button asChild size="lg" variant="ghost">
+          <Link href="/pro">See Pro</Link>
+        </Button>
       </div>
     </Section>
   );
