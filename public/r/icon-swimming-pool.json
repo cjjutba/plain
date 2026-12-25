@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-swimming-pool",
+  "title": "Swimming pool icon",
+  "description": "The water moves.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/swimming-pool.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ladder\", as: \"line\", d: \"M5.25 9.75V3.75c0-1.35.8-2.25 2.25-2.25M10.75 9.75V3.75c0-1.35.8-2.25 2.25-2.25M5.25 5h5.5M5.25 7.75h5.5\" },\n  { part: \"water\", as: \"line\", d: \"M1.5 13c1.1-1.35 2.15-1.35 3.25 0s2.15 1.35 3.25 0 2.15-1.35 3.25 0 2.15 1.35 3.25 0\", stone: true },\n]\n\n/* The water moves. */\nconst motion: IconMotion = {\n  ladder: settle(0.1),\n  water: nudge(-0.9, 0),\n}\n\nfunction SwimmingPoolIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SwimmingPoolIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/swimming-pool.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
