@@ -3351,8 +3351,9 @@ function PastelCalendarScreen({
   const openKey = openEvent ? (openEvent.repeat && opened?.id !== DRAFT ? `${openEvent.id}/${opened!.day}` : openEvent.id) : openTodo ? `${openTodo.id}/todo` : null
   const openSpan = openEvent ? spanOn(openEvent, opened!.day) : openTodo ? todoEntry(openTodo, listById) : null
   const editId = editing && todos.idNow(editing)
-  const chosen = todos.items.filter((todo) => selected.some((id) => todos.idNow(id) === todo.id))
-  const chosenIds = React.useMemo(() => selected.map((id) => id), [selected])
+  /* A new todo can be chosen before your server has given it its id. */
+  if (selected.some((id) => todos.idNow(id) !== id)) setSelected(selected.map(todos.idNow))
+  const chosen = todos.items.filter((todo) => selected.includes(todo.id))
 
   const findEntry = (key: string) => entries.find((entry) => entry.key === key)
   const focusEntry = (key: string) => requestAnimationFrame(() => pane.current?.querySelector<HTMLElement>(`[data-entry="${key}"]`)?.focus({ preventScroll: false }))
@@ -4067,7 +4068,7 @@ function PastelCalendarScreen({
             onTab={setTab}
             display={display}
             onDisplay={setDisplay}
-            selected={chosenIds}
+            selected={selected}
             editing={editId}
             can={todos.can}
             onNewList={onCreateList ? newList : undefined}

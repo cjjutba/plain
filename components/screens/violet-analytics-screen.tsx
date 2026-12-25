@@ -6,6 +6,7 @@ import "@fontsource-variable/fira-code"
 import * as React from "react"
 
 import { attempt, followLink, initials, localDay, newId } from "@/lib/block-utils"
+import { readNumber } from "@/lib/read-number"
 import { addItem, dropItems, emptied, patchItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -319,9 +320,11 @@ function passes(value: EventValue | undefined, { test, values }: ReportFilter) {
   if (test === "has-not") return !values.some((v) => words.includes(v.toLowerCase()))
   const n = Number(value)
   if (value === undefined || Number.isNaN(n)) return false
-  if (test === "more") return n > Number(values[0])
-  if (test === "less") return n < Number(values[0])
-  return n >= Math.min(Number(values[0]), Number(values[1])) && n <= Math.max(Number(values[0]), Number(values[1]))
+  /* A typed number may have a decimal comma. A field that is empty still counts as 0. */
+  const at = (i: number) => readNumber(values[i] || "0", 3)
+  if (test === "more") return n > at(0)
+  if (test === "less") return n < at(0)
+  return n >= Math.min(at(0), at(1)) && n <= Math.max(at(0), at(1))
 }
 /** A filter that is not filled in yet leaves nothing out. */
 const isReady = (f: ReportFilter) => f.test === "set" || f.test === "not-set" || (f.test === "between" ? f.values.length > 1 && f.values.every((v) => v !== "") : f.values.some((v) => v !== ""))

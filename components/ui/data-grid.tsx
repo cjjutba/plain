@@ -1040,8 +1040,11 @@ function DataGrid<R>({
     return change && column.id in change ? change[column.id] : valueOf(column, rows[r])
   }
 
-  const press = (r: number, c: number) =>
-    columns[c].action!.onPress({ value: read(r, c), original: valueOf(columns[c], rows[r]), row: rows[r], rowId: ids[r], columnId: columns[c].id, pending: false })
+  const press = (r: number, c: number) => {
+    const value = read(r, c)
+    const original = valueOf(columns[c], rows[r])
+    columns[c].action!.onPress({ value, original, row: rows[r], rowId: ids[r], columnId: columns[c].id, pending: !same(value, original) })
+  }
 
   const canEdit = (r: number, c: number) => !readOnly && !!columns[c] && columns[c].editable !== false && !deletedSet.has(ids[r])
 
