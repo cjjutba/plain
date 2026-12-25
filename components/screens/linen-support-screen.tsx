@@ -4557,7 +4557,7 @@ function NoticeBar({ notice, keys, onClose }: { notice: Notice; keys: string[]; 
 function drawn(children: React.ReactNode): Sign {
   return function DrawnSign({ size = 16, className }: IconProps) {
     return (
-      <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("shrink-0", className)}>
+      <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("shrink-0", className)}>
         {children}
       </svg>
     )

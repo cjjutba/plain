@@ -4936,7 +4936,7 @@ function ViewGlyph({ layout }: { layout: CrmView["layout"] }) {
 
 function SortGlyph() {
   return (
-    <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="0.88" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
       <path d="M1.5 3.5h9M1.5 7h5.5M1.5 10.5h3.5M10.5 6.5v5M8.6 9.8l1.9 1.9 1.9-1.9" />
     </svg>
   )
@@ -4945,7 +4945,7 @@ function SortGlyph() {
 /** Nobody can type in this column. */
 function LockGlyph() {
   return (
-    <svg role="img" aria-label="Cannot be changed" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg role="img" aria-label="Cannot be changed" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="0.88" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 2l10 10M7.6 4.3l1.9-1.9a1.4 1.4 0 0 1 2 2L9.6 6.3M6.2 5.7 2.9 9 2 12l3-.9 3.3-3.3" />
     </svg>
   )

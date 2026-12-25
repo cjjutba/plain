@@ -1443,7 +1443,7 @@ const KINDS: { value: ReportKind; label: string; hint: string; ink: string }[] =
 ]
 function KindMark({ kind, className, plain: grey }: { kind: ReportKind; className?: string; plain?: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" className={cn("size-[19px] shrink-0", className)} fill="none" stroke={grey ? "currentColor" : KINDS.find((k) => k.value === kind)!.ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 20 20" className={cn("size-[19px] shrink-0", className)} fill="none" stroke={grey ? "currentColor" : KINDS.find((k) => k.value === kind)!.ink} strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {kind === "insights" ? (
         <path d="M3.5 2.5h13a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM5.5 10l3-3 2.5 2 3.5-4M6 14.5v-1M10 14.5V13M14 14.5v-3" />
       ) : kind === "funnel" ? (
@@ -1470,7 +1470,7 @@ const CHART_PATHS: Record<ChartWord, string> = {
 function ChartMarkIcon({ chart }: { chart: ChartWord }) {
   const axis = !["pie", "metric", "table"].includes(chart)
   return (
-    <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {axis && <path d="M3 3v12.5h14" />}
       <path d={CHART_PATHS[chart]} />
     </svg>
@@ -1850,7 +1850,7 @@ function Rename({ value, placeholder, label, onSave, className, editing, onDone 
 
 const card = "rounded-[10px] border border-line bg-surface shadow-(--card-shadow)"
 const FormulaMark = () => (
-  <svg viewBox="0 0 16 16" className="size-[17px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden="true"><path d="M9.5 2.5c-2-.6-2.6.4-2.9 2L5 13.2M4 6.5h5M9.8 9l3.4 4M13.2 9l-3.4 4" /></svg>
+  <svg viewBox="0 0 16 16" className="size-[17px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" aria-hidden="true"><path d="M9.5 2.5c-2-.6-2.6.4-2.9 2L5 13.2M4 6.5h5M9.8 9l3.4 4M13.2 9l-3.4 4" /></svg>
 )
 
 type Edit = (change: Partial<AnalyticsReport>, merge?: string) => void
@@ -3362,7 +3362,7 @@ function ReportPage(props: ReportPageProps) {
                     }}
                     className={cn("grid w-[33px] place-items-center border-line text-ink-3 focus-ring-inset not-last:border-e hover:text-ink max-md:w-12", layout === l.value && "bg-fill text-ink")}
                   >
-                    <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true"><path d={`M4 3h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 16 17H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 3z${l.path}`} /></svg>
+                    <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.25} strokeLinejoin="round" aria-hidden="true"><path d={`M4 3h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 16 17H4a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 4 3z${l.path}`} /></svg>
                   </button>
                 </Hint>
               ))}
@@ -3388,7 +3388,7 @@ function ReportPage(props: ReportPageProps) {
             <div className="flex h-[41px] shrink-0 items-center border-t border-line px-[7px]">
               <Hint label="Hide the question" side="top">
                 <button type="button" aria-label="Hide the question" onClick={() => setPanel(false)} className={quiet}>
-                  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 8h8.5M7.5 5l3 3-3 3M14 3v10" /></svg>
+                  <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 8h8.5M7.5 5l3 3-3 3M14 3v10" /></svg>
                 </button>
               </Hint>
             </div>
@@ -4995,7 +4995,7 @@ function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, a
       <div className="shrink-0 border-t border-line px-1 pt-[5px]">
         {upgradeHref && (
           <a href={upgradeHref} onClick={(e) => followLink(e, upgradeHref, onNavigate)} className="flex h-[31px] items-center justify-center gap-2.5 rounded-[5px] bg-(--plan) text-[13px] font-medium text-(--plan-ink) focus-ring hover:brightness-95">
-            <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" aria-hidden="true"><path d="M4.5 2.5h7L14.5 6 8 13.8 1.5 6zM1.5 6h13M5.8 6L8 13.5 10.2 6 8 2.5z" /></svg>
+            <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1} strokeLinejoin="round" aria-hidden="true"><path d="M4.5 2.5h7L14.5 6 8 13.8 1.5 6zM1.5 6h13M5.8 6L8 13.5 10.2 6 8 2.5z" /></svg>
             Upgrade plan
           </a>
         )}
@@ -5004,7 +5004,7 @@ function Sidebar({ project, projectNote, projects, onProjectChange, onSignOut, a
           {onHide && (
             <Hint label="Hide the menu">
               <button type="button" aria-label="Hide the menu" onClick={onHide} className={quiet}>
-                <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 8H5.5M8.5 5l-3 3 3 3M2 3v10" /></svg>
+                <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 8H5.5M8.5 5l-3 3 3 3M2 3v10" /></svg>
               </button>
             </Hint>
           )}

@@ -1981,7 +1981,7 @@ const ListColumn = React.memo(function ListColumn({
 /** Two arrows that push a list flat. */
 function FoldIcon() {
   return (
-    <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
       <path d="M1.25 8h4.5M3.75 5.75 6 8l-2.25 2.25M14.75 8h-4.5M12.25 5.75 10 8l2.25 2.25" />
     </svg>
   )
@@ -2287,7 +2287,7 @@ const CardTile = React.memo(function CardTile({ card, tabbable, still }: { card:
 /** A ticked box, for checklists. */
 function CheckBoxIcon({ className }: { className?: string }) {
   return (
-    <svg aria-hidden className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
       <path d="M13.25 7.75v4a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.5v-7.5a1.5 1.5 0 0 1 1.5-1.5h5.5M5.75 7.75 8 10l5.5-6" />
     </svg>
   )
