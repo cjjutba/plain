@@ -56,6 +56,10 @@
   html:has([data-site-bar]) {
     scroll-padding-top: 4rem;
   }
+  /* The row over a list of pictures stays under it, and is 3.5rem high. */
+  html:has([data-site-bar] ~ main [data-row-stays]) {
+    scroll-padding-top: 7.5rem;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--fs-ui);

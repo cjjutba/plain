@@ -317,12 +317,10 @@ the same rules, plus a few of its own:
   example on `page`, and its code folded under a Code button. Keys sit in
   `Kbd` chips, with arrows as icons. Prose stays within 760px. Below 1024px the sidebar moves into the menu
   sheet, under the page links, with 40px rows. Here the bar and the sidebar keep their hairlines.
-- The sidebar lists only the section you are in: Components, Blocks, Screens, Icons, a
+- The sidebar lists only the section you are in: Components, Icons, a
   product, or Docs with Design system. The nav moves between sections. Groups are
   A to Z inside and fold with a press on their name, which is remembered, and a group's label stays at the top while its list
-  scrolls, with its count on the right. Rows are 28px, 26px in compact. A title
-  drops the word its group already says, so "Pill auth" is "Pill" under Auth,
-  and keeps the full name for screen readers. What is from Pro comes after what is
+  scrolls, with its count on the right. Rows are 28px, 26px in compact. What is from Pro comes after what is
   free, and each row of it has the badge on the right. No row icons, tree lines or other badges.
 - The field at the top of the sidebar filters that section, and `/` goes to it.
   It also knows the names people use elsewhere ("modal" finds Dialog), and
@@ -337,17 +335,22 @@ the same rules, plus a few of its own:
   docs are lines. A filter for each kind has its count. On the Screens and Blocks
   pages the veil is light and the page follows the words; anywhere else the page
   behind stays as it is, under a blur.
-- Resting the pointer on a screen in the sidebar shows it live
-  beside the list, after 350ms. It is a picture: `inert`, hidden from screen
-  readers, one frame at a time, and never on touch, on the phone or when the
+- Resting the pointer on a flow or a screen of a product in the sidebar shows its picture
+  beside the list, after 350ms. It is hidden from screen
+  readers, and never on touch, on the phone or when the
   visitor saves data. Leaving, scrolling and Escape close it.
+- Screens and Blocks have no sidebar. They open like the products page: a title that says what is there, one
+  line that counts it and one button. Under it is a row with a menu of the groups on the left, each a page of its own, and the tabs All
+  and New beside it. Free, Pro and the order are on the right. A second press on Free or Pro shows both again. The row stays
+  under the bar while the pictures scroll, and on a phone only its left part does. Then come the pictures, 24 at a time while someone scrolls, with only the name under each, and no box, heading or
+  text between them.
 - A card on the components page has the component in it, ready to use. The rest
   of the card is one link to the component's page.
 - A list shows screens and blocks as pictures, taken from the real thing, so it stays quick.
   A free one has a small "Try it" button in the corner of its picture, always visible, which the home page leaves out. It
   opens it live in the whole window (`/try/<name>`). The rest of the card opens
-  its page. A live frame is a whole page to load, so there is one at a time: on the
-  screen's own page, or beside the sidebar.
+  its page. A live frame is a whole page to load, so it is only on the
+  screen's own page.
 - A screen preview is a window of its own (`/view/<name>`), laid out at 1280,
   768 or 390px and scaled down to fit, so its breakpoints are real. A screen
   page is wider than a component page and has no "On this page".
