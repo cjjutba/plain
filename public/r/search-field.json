@@ -3,7 +3,6 @@
   "name": "search-field",
   "title": "Search field",
   "description": "A search input with the icon in front, a clear button once there is text, and an optional key hint.",
-  "dependencies": [],
   "registryDependencies": [
     "utils",
     "@plain/tokens",

@@ -1091,7 +1091,7 @@ export function StoneFilesScreen({
                     ) : words || filter || kinds.length || endings.length ? (
                       <NoMatch
                         text={words ? `Nothing is called "${query.trim()}"${scope ? ` in ${scope.name}` : ""}` : filter === "starred" ? "Nothing is starred yet" : filter === "recents" ? "Nothing here yet" : "Nothing fits these filters"}
-                        hint={words ? "Check the spelling, or try fewer letters. You can also look for a tag, such as #harbour." : filter === "starred" ? "Star what you use every day. It shows here and in the sidebar." : "Files you add show up here."}
+                        hint={words ? "Check the spelling, or try fewer letters. You can also look for a tag, with # before it." : filter === "starred" ? "Star what you use every day. It shows here and in the sidebar." : "Files you add show up here."}
                         actions={
                           <>
                             {words && scope && (
@@ -1353,13 +1353,13 @@ function Thumb({ item, small = false }: { item: StoneFilesItem; small?: boolean 
 /** The three newest pictures of a folder, fanned out over each other. */
 function Stack({ items }: { items: StoneFilesItem[] }) {
   const spots = [
-    { outer: "start-[12%] top-[10%] h-[80%] w-[60%] justify-start", z: "" },
-    { outer: "end-[12%] top-[25%] h-[60%] w-[60%] justify-end", z: "" },
-    { outer: "start-[32%] top-[15%] h-[55%] w-[50%] justify-center", z: "" },
+    "start-[12%] top-[10%] h-[80%] w-[60%] justify-start",
+    "end-[12%] top-[25%] h-[60%] w-[60%] justify-end",
+    "start-[32%] top-[15%] h-[55%] w-[50%] justify-center",
   ]
   return (
     <span aria-hidden className="absolute inset-0 block">
-      {[0, 2, 1].map((n, spot) => items[n] && <StackSheet key={items[n].id} item={items[n]} className={cn(spots[spot].outer, items.length === 1 && "inset-[16%] h-auto w-auto justify-center")} />)}
+      {[0, 2, 1].map((n, spot) => items[n] && <StackSheet key={items[n].id} item={items[n]} className={cn(spots[spot], items.length === 1 && "inset-[16%] h-auto w-auto justify-center")} />)}
     </span>
   )
 }
@@ -3164,13 +3164,12 @@ function Deleted({ items, loading }: { items: StoneFilesItem[]; loading: boolean
 
 /* The panel at the end: details, activity and comments */
 
-function SidePanel({ title, icon: mark, onClose, children, extra, className }: { title: string; icon: React.ReactNode; onClose: () => void; children: React.ReactNode; extra?: React.ReactNode; className?: string }) {
+function SidePanel({ title, icon: mark, onClose, children, className }: { title: string; icon: React.ReactNode; onClose: () => void; children: React.ReactNode; className?: string }) {
   return (
     <aside aria-label={title} className={cn("z-20 flex h-full w-[329px] shrink-0 flex-col border-s border-line-strong bg-page duration-300 ease-[cubic-bezier(0,0,0.4,1)] animate-in fade-in-0 motion-safe:slide-in-from-right-6 rtl:motion-safe:slide-in-from-left-6 max-lg:absolute max-lg:end-0 max-lg:top-0 max-lg:shadow-(--elev-pop) max-md:w-full max-md:border-s-0", className)}>
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line ps-[18px] pe-3">
         {mark}
         <h2 className="flex-1 font-semibold">{title}</h2>
-        {extra}
         <Tip text="Close">
           <button type="button" aria-label={`Close ${title.toLowerCase()}`} className={icon} onClick={onClose}>
             <XIcon size={17} />
