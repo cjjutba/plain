@@ -47,7 +47,6 @@ const EMPTY: Partial<MeadowHomeScreenProps> = {
   questions: [],
 };
 
-/** What each view starts with. */
 const STARTS: Record<string, Partial<MeadowHomeScreenProps>> = {
   jump: { defaultOpen: "jump" },
   project: { defaultPlace: { page: "project", id: "harbour" } },
@@ -145,7 +144,6 @@ function MeadowHomeScreenDemo() {
         onCreateTalk={saved}
         onBookmark={saved}
         onSaveNotes={saved}
-        onTintChange={() => {}}
         {...STARTS[view]}
       />
       {picker}

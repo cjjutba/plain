@@ -6,7 +6,6 @@ import "@fontsource-variable/inter"
 import { attempt, followLink, formatDate, initials, localDay, newId } from "@/lib/block-utils"
 import { addItem, dropItems, patchItems, restoreItems, useSavedList, type Answer, type Created, type Restored } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
-import { ArchiveIcon } from "@/components/icons/archive"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { ArrowUpIcon } from "@/components/icons/arrow-up"
@@ -1158,7 +1157,7 @@ function FocusIssuesScreen({
                       {onNotificationDelete && (
                         <Tip label="Delete notification" keys="⌫">
                           <button type="button" className={quiet} aria-label="Delete notification" onClick={() => dropLetter(letter.id)}>
-                            <ArchiveIcon size={14} />
+                            <TrashIcon size={14} />
                           </button>
                         </Tip>
                       )}
@@ -1212,7 +1211,6 @@ function FocusIssuesScreen({
               error={error}
               top={listTop}
               actions={actions}
-              canEdit={canEdit}
               onRetry={onRetry}
               onTab={(next) => {
                 setSelected(new Set())
@@ -1363,8 +1361,6 @@ type Actions = {
   /** Puts the focus back in the list. */
   land: (id: string | null) => void
 }
-
-/* The parts */
 
 function Side({
   appName,
@@ -1604,7 +1600,6 @@ function ListPage({
   error,
   top,
   actions,
-  canEdit,
   onRetry,
   onTab,
   onMenu,
@@ -1642,7 +1637,6 @@ function ListPage({
   /** How far the list was scrolled the last time. */
   top: React.RefObject<number>
   actions: Actions
-  canEdit: boolean
   onRetry?: () => void
   onTab: (tab: FocusTab) => void
   onMenu: () => void
@@ -1662,7 +1656,7 @@ function ListPage({
   const scroller = React.useRef<HTMLDivElement>(null)
   const [about, setAbout] = React.useState<{ ids: string[]; row: string | null; shift: number }>({ ids: NONE, row: null, shift: 0 })
   const drag = useDrag({
-    on: canEdit,
+    on: desk.canEdit,
     scroller,
     idsOf: (id) => (selected.has(id) ? chosen : [id]),
     nextOf: (group, id) => {
@@ -1683,7 +1677,7 @@ function ListPage({
   /** Who a right click is about. Anywhere else the browser keeps its own menu. */
   const aimAt = (event: React.MouseEvent, clear = true) => {
     const id = (event.target as Element).closest<HTMLElement>("[data-issue]")?.dataset.issue
-    if (!id || !(event.target instanceof Element)) return event.stopPropagation()
+    if (!id) return event.stopPropagation()
     if (clear && !selected.has(id) && chosen.length) onSelect(NONE)
     /* On a phone neither side has room, so it moves over as far as it has to. */
     const over = event.clientX - MENU < 8 ? window.innerWidth - 8 - MENU - event.clientX : 0
@@ -1854,7 +1848,7 @@ function ListPage({
                 )}
               </div>
             </ContextMenuTrigger>
-            <IssueMenu about={about} issues={issues} desk={desk} actions={actions} canEdit={canEdit} />
+            <IssueMenu about={about} issues={issues} desk={desk} actions={actions} />
           </ContextMenu>
           {insight && <Insight issues={shown} all={inTab} desk={desk} filters={filters} onFilters={onFilters} />}
         </div>
@@ -1876,7 +1870,7 @@ function ListPage({
             </button>
           </Tip>
           <span className="mx-1 h-5 w-px bg-line-strong" />
-          {canEdit &&
+          {desk.canEdit &&
             (["status", "assignee", "priority"] as const).map((field) => (
               <Tip key={field} label={FIELDS[field].name} keys={FIELDS[field].keys}>
                 <button
@@ -2207,14 +2201,14 @@ function LabelPills({ issue, desk, className }: { issue: FocusIssue; desk: Desk;
   )
 }
 
-function DuePill({ issue, desk, className }: { issue: FocusIssue; desk: Desk; className?: string }) {
+function DuePill({ issue, desk }: { issue: FocusIssue; desk: Desk }) {
   const state = dueState(issue, desk)
   return (
     <Prop
       field="due"
       value={`${dueName(issue.due!)}${state === "late" ? ", overdue" : state === "soon" ? ", soon" : ""}`}
       on={desk.canEdit}
-      className={cn(chip, "hover:bg-hover hover:text-ink", className)}
+      className={cn(chip, "hover:bg-hover hover:text-ink")}
     >
       <DueMark state={state} />
       {dueName(issue.due!)}
@@ -2335,7 +2329,7 @@ const Card = React.memo(function Card({
 }) {
   const project = desk.project(issue.project)
   const status = desk.status(issue.status)
-  const chips = (show.has("priority") || (show.has("labels") && issue.labels?.length) || (show.has("project") && project) || (show.has("due") && issue.due) || all > 0) as boolean
+  const chips = !!(show.has("priority") || (show.has("labels") && issue.labels?.length) || (show.has("project") && project) || (show.has("due") && issue.due) || all > 0)
   return (
     <div
       role="group"
@@ -2773,7 +2767,7 @@ function FilterMenu({
                 }}
               >
                 <span className="grid w-[18px] shrink-0 place-items-center">{o.icon}</span>
-                <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                <span className="min-w-0 flex-1 truncate">{o.name}</span>
               </CommandItem>
             ))}
           </CommandList>
@@ -2844,7 +2838,7 @@ function FilterValues({
           const n = issues.filter((issue) => fits(issue, { field, values: [option.value] }, desk.today)).length
           const checked = on.includes(option.value)
           return (
-            <CommandItem key={option.value} value={`pick ${option.value}`} keywords={[option.label]} onSelect={() => onToggle(option.value, false)} className="group/pick ps-1.5!">
+            <CommandItem key={option.value} value={`pick ${option.value}`} keywords={[option.name]} onSelect={() => onToggle(option.value, false)} className="group/pick ps-1.5!">
               <span
                 aria-hidden
                 onClick={(event) => {
@@ -2857,7 +2851,7 @@ function FilterValues({
               </span>
               <span className="-ms-1.5 grid w-[18px] shrink-0 place-items-center">{option.icon}</span>
               <span className="min-w-0 flex-1 truncate">
-                {option.label}
+                {option.name}
                 {checked && <span className="sr-only">, chosen</span>}
               </span>
               {n > 0 && <span className="text-[12px] font-[450] text-ink-2">{count(n, "issue")}</span>}
@@ -2903,7 +2897,7 @@ function FilterChip({
               <React.Fragment key={o.value}>{o.icon}</React.Fragment>
             ))}
           </span>
-          <span className="max-w-[180px] truncate">{one ? one.label : `${options.length} chosen`}</span>
+          <span className="max-w-[180px] truncate">{one ? one.name : `${options.length} chosen`}</span>
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={4} data-density="compact" aria-label={FIELDS[filter.field].name} className={cn(pop, "w-[230px] overflow-hidden")}>
           <FilterValues
@@ -3093,7 +3087,7 @@ function Insight({ issues, all, desk, filters, onFilters }: { issues: FocusIssue
                 className={cn("group/count flex h-[42px] w-full items-center gap-2 rounded-[8px] px-2 text-start focus-ring-inset", glow, on.includes(o.value) ? "bg-(--picked)" : "hover:bg-hover")}
               >
                 <span className="grid w-[18px] shrink-0 place-items-center">{o.icon}</span>
-                <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                <span className="min-w-0 flex-1 truncate">{o.name}</span>
                 <Ring done={o.done} all={o.n} />
                 <span className="min-w-5 text-end text-ink-2 tabular-nums">{o.n}</span>
               </button>
@@ -3106,7 +3100,7 @@ function Insight({ issues, all, desk, filters, onFilters }: { issues: FocusIssue
 }
 
 /** The menu of a right click, or of a long press. */
-function IssueMenu({ about, issues, desk, actions, canEdit }: { about: { ids: string[]; row: string | null; shift: number }; issues: FocusIssue[]; desk: Desk; actions: Actions; canEdit: boolean }) {
+function IssueMenu({ about, issues, desk, actions }: { about: { ids: string[]; row: string | null; shift: number }; issues: FocusIssue[]; desk: Desk; actions: Actions }) {
   const { ids } = about
   const list = issues.filter((i) => ids.includes(i.id))
   const mine = list.length > 0 && list.every((i) => i.subscribers?.includes(desk.me.id))
@@ -3120,7 +3114,7 @@ function IssueMenu({ about, issues, desk, actions, canEdit }: { about: { ids: st
         actions.land(about.row)
       }}
     >
-      {canEdit && (
+      {desk.canEdit && (
         <>
           {PICKS.map((field) => {
             const chosen = valuesOf(list, field)
@@ -3744,7 +3738,9 @@ function IssuePage({
                   </PopoverTrigger>
                   <PopoverContent align="start" data-density="compact" aria-label="Reactions" className={cn(pop, "flex w-auto gap-0.5 rounded-full p-1")}>
                     {EMOJI.map((emoji) => (
-                      <PopoverPick key={emoji} label={emoji} onPick={() => react(emoji)} />
+                      <PopoverClose key={emoji} className={cn(round, "size-8 text-[16px] hover:bg-hover max-sm:size-11")} aria-label={`React with ${emoji}`} onClick={() => react(emoji)}>
+                        {emoji}
+                      </PopoverClose>
                     ))}
                   </PopoverContent>
                 </Popover>
@@ -3895,14 +3891,6 @@ function PropChip({ field, issue, desk, onPick }: PropView) {
   )
 }
 
-function PopoverPick({ label, onPick }: { label: string; onPick: () => void }) {
-  return (
-    <PopoverClose className={cn(round, "size-8 text-[16px] hover:bg-hover max-sm:size-11")} aria-label={`React with ${label}`} onClick={onPick}>
-      {label}
-    </PopoverClose>
-  )
-}
-
 /** A field that is as tall as its text. The copy behind it has the same words, so it needs no measuring. */
 function Grow({ value, onValue, className, ref, ...props }: Omit<React.ComponentProps<"textarea">, "value" | "onChange"> & { value: string; onValue: (value: string) => void }) {
   return (
@@ -3941,7 +3929,6 @@ function TitleField({ title, on, onSave }: { title: string; on: boolean; onSave:
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation()
-          event.currentTarget.value = title
           setText(title)
           requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur())
         }
@@ -4431,7 +4418,7 @@ function Inbox({
                     )}
                     {onDrop && (
                       <DropdownMenuItem disabled={!read.length} onSelect={() => onDrop(read)}>
-                        <ArchiveIcon size={14} />
+                        <TrashIcon size={14} />
                         Delete the read ones
                       </DropdownMenuItem>
                     )}
@@ -4599,12 +4586,10 @@ function Bones({ inbox }: { inbox?: boolean }) {
   )
 }
 
-/* Small marks */
-
 /* The Escape presses that only closed a tooltip. They still count for the page. */
 const tipKeys = new WeakSet<Event>()
 
-function Tip({ label, keys, side, children }: { label: string; keys?: string; side?: "left" | "top" | "bottom"; children: React.ReactElement }) {
+function Tip({ label, keys, side, children }: { label: string; keys?: string; side?: "left"; children: React.ReactElement }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
@@ -4844,8 +4829,6 @@ function iconOf(field: FilterField, value: string, desk: Desk): React.ReactNode 
   }
 }
 
-/* The helpers */
-
 /** The same function for as long as a part lives, which always does what the last render said. */
 function useStable<A extends unknown[]>(run: (...args: A) => void) {
   const latest = React.useRef(run)
@@ -4981,10 +4964,8 @@ function valuesForGroup(id: string, grouping: FocusDisplay["grouping"], desk: De
 type Option = { value: string; name: string; icon: React.ReactNode; hint?: string }
 
 /** The values to pick from. A filter has other days, and "no labels". */
-function optionsFor(field: FilterField, desk: Desk, filter?: false): Option[]
-function optionsFor(field: FilterField, desk: Desk, filter: true): (Option & { label: string })[]
-function optionsFor(field: FilterField, desk: Desk, filter?: boolean): (Option & { label: string })[] {
-  const make = (value: string, name = nameOf(field, value, desk), hint?: string) => ({ value, name, label: name, hint, icon: iconOf(field, value, desk) })
+function optionsFor(field: FilterField, desk: Desk, filter = false): Option[] {
+  const make = (value: string, name = nameOf(field, value, desk), hint?: string) => ({ value, name, hint, icon: iconOf(field, value, desk) })
   const { me, today } = desk
   switch (field) {
     case "status":
@@ -5085,12 +5066,12 @@ function groupIssues(shown: FocusIssue[], display: FocusDisplay, tab: FocusTab, 
       })
   } else if (grouping === "priority") options.push(options.shift()!)
   else if (grouping !== "label") options.push(options.shift()!)
-  const groups = options.map(({ value, label, icon }) => {
+  const groups = options.map(({ value, name, icon }) => {
     const issues = sorted.filter((issue) => fits(issue, { field: grouping, values: [value] }, desk.today))
     const kind = grouping === "status" ? desk.status(value).kind : null
     if (display.recentDone && kind && (kind === "completed" || kind === "canceled")) issues.sort((a, b) => text(b.updatedAt ?? b.createdAt, a.updatedAt ?? a.createdAt))
     const tint = grouping === "label" ? desk.label(value)?.color : kind ? `var(${STATUS_COLORS[kind === "started" && (desk.status(value).progress ?? 0) > 0.5 ? "review" : kind]})` : undefined
-    return { id: value, name: label, icon, tint, issues }
+    return { id: value, name, icon, tint, issues }
   })
   return display.layout === "board" || display.emptyGroups ? groups : groups.filter((g) => g.issues.length)
 }

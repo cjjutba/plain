@@ -81,6 +81,6 @@ test("the local day is the day on the reader's calendar", () => {
   expect(localDay(new Date(2026, 0, 5, 0, 30))).toBe("2026-01-05");
 });
 
-test("ids differ, with no crypto.randomUUID", () => {
+test("ids differ", () => {
   expect(new Set(Array.from({ length: 50 }, () => newId())).size).toBe(50);
 });

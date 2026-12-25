@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-resistor",
+  "title": "Resistor icon",
+  "description": "The current passes.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/resistor.tsx",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"wire\", as: \"line\", d: \"M1 8h2l1.25-3 2.5 6 2.5-6 2.5 6L13 8h2\", stone: true },\n]\n\n/* The current passes. */\nconst motion: IconMotion = {\n  wire: draw(),\n}\n\nfunction ResistorIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ResistorIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/resistor.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

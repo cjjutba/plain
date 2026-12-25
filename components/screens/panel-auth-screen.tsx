@@ -746,7 +746,6 @@ function TextField({
   beside,
   error,
   end,
-  className,
   ...props
 }: React.ComponentProps<"input"> & {
   label: string
@@ -775,8 +774,7 @@ function TextField({
             "aria-invalid:border-(--alert) aria-invalid:bg-(--alert)/5 aria-invalid:focus:ring-(--alert)",
             /* Chrome paints its own colour on a field it filled in. */
             "autofill:shadow-[inset_0_0_0_44px_var(--field)] autofill:[-webkit-text-fill-color:var(--ink)]",
-            end && "pe-12",
-            className
+            end && "pe-12"
           )}
           {...props}
         />

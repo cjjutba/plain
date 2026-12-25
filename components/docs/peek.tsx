@@ -105,7 +105,7 @@ export function usePeek(path: string) {
         <Frame key={shown.item.src} item={shown.item} />
         <p className="flex h-10 items-center border-t border-line px-4 font-medium">
           <span className="flex-1 truncate">{shown.item.title}</span>
-          {shown.item.pro && <ProBadge />}
+          {shown.item.pro && <ProBadge small />}
         </p>
       </div>,
       document.body,

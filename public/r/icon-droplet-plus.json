@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-droplet-plus",
+  "title": "Blood donation icon",
+  "description": "A drop helps.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/droplet-plus.tsx",
+      "content": "import { Icon, beat, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"drop\", as: \"body\", d: \"M8 1.5C11 4.4 13 6.8 13 9.35C13 12.4 10.8 14.5 8 14.5C5.2 14.5 3 12.4 3 9.35C3 6.8 5 4.4 8 1.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8 7.5v4M6 9.5h4\", cut: true, stone: true },\n]\n\n/* A drop helps. */\nconst motion: IconMotion = {\n  drop: nudge(0, 0.9),\n  mark: beat(\"8px 9.5px\"),\n}\n\nfunction DropletPlusIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DropletPlusIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/droplet-plus.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

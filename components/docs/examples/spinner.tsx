@@ -23,7 +23,7 @@ export function BuildSteps() {
             {step.state === "running" && <Spinner label="Running" />}
             {step.state === "waiting" && <span className="size-1.5 rounded-full bg-ink-3" />}
           </span>
-          <span className={step.state === "waiting" ? "text-ink-3" : "text-ink"}>{step.name}</span>
+          <span className={step.state === "waiting" ? "text-ink-2" : "text-ink"}>{step.name}</span>
           {step.took && <span className="ml-auto font-mono text-[12px] text-ink-2">{step.took}</span>}
         </li>
       ))}

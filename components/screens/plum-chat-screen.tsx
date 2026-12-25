@@ -419,23 +419,6 @@ type Unread = { count: number; mentions: number }
 type Jump = { id: string; n: number } | null
 type Open = { name: PlumChatDialog; tab?: string } | null
 
-function useValue({ me, people, channels, now, timeZone, settings, recent, pop, can }: Omit<Chat, "people" | "channels" | "times"> & { people: ChatPerson[]; channels: ChatChannel[]; timeZone?: string }): Chat {
-  return React.useMemo(
-    () => ({
-      me,
-      now,
-      settings,
-      recent,
-      pop,
-      can,
-      people: new Map(people.map((person) => [person.id, person])),
-      channels: new Map(channels.map((channel) => [channel.id, channel])),
-      times: timesIn(timeZone),
-    }),
-    [me, people, channels, now, timeZone, settings, recent, pop, can]
-  )
-}
-
 /** What every part reads: who and what there is, and how to write a time. */
 type Chat = {
   me: string
@@ -449,7 +432,7 @@ type Chat = {
   /** The look, for what opens in the body of the page. */
   pop: string
   /** What there is a callback for. */
-  can: Record<"send" | "edit" | "remove" | "react" | "pin" | "save" | "draft" | "schedule" | "create" | "update" | "leave" | "status" | "presence" | "pause" | "call" | "device" | "link" | "signOut", boolean>
+  can: Record<"send" | "edit" | "remove" | "react" | "pin" | "save" | "schedule" | "create" | "update" | "leave" | "status" | "presence" | "pause" | "call" | "device" | "link" | "signOut", boolean>
 }
 const ChatContext = React.createContext<Chat>(null!)
 const useChat = () => React.useContext(ChatContext)
@@ -646,7 +629,6 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       react: !!onReact,
       pin: !!onPin,
       save: !!onSave,
-      draft: !!onDraft,
       schedule: !!onSchedule,
       create: !!onCreateChannel,
       update: !!onUpdateChannel,
@@ -659,9 +641,22 @@ function PlumChatScreen(props: PlumChatScreenProps) {
       link: !!messageHref,
       signOut: !!onSignOut,
     }),
-    [onSend, onEdit, onDelete, onReact, onPin, onSave, onDraft, onSchedule, onCreateChannel, onUpdateChannel, onLeaveChannel, onStatus, onPresence, onPause, onJoinCall, onCallDevice, messageHref, onSignOut]
+    [onSend, onEdit, onDelete, onReact, onPin, onSave, onSchedule, onCreateChannel, onUpdateChannel, onLeaveChannel, onStatus, onPresence, onPause, onJoinCall, onCallDevice, messageHref, onSignOut]
   )
-  const chat = useValue({ me, people, channels: rooms.items, now, timeZone, settings, recent, pop, can })
+  const chat = React.useMemo<Chat>(
+    () => ({
+      me,
+      now,
+      settings,
+      recent,
+      pop,
+      can,
+      people: new Map(people.map((person) => [person.id, person])),
+      channels: new Map(rooms.items.map((channel) => [channel.id, channel])),
+      times: timesIn(timeZone),
+    }),
+    [me, people, rooms.items, now, timeZone, settings, recent, pop, can]
+  )
 
   /* ------------------------------------------------------ What they do */
 
@@ -1095,7 +1090,7 @@ function PlumChatScreen(props: PlumChatScreenProps) {
 
             <SearchWindow open={open?.name === "search"} query={place.view === "search" ? (place.query ?? "") : ""} />
             <CreateWindow open={open?.name === "create"} />
-            <SettingsWindow open={open?.name === "settings"} tab={open?.tab} />
+            <SettingsWindow open={open?.name === "settings"} />
             <ShortcutsWindow open={open?.name === "shortcuts"} />
             <StatusWindow open={open?.name === "status"} />
             {channel && <DetailsWindow key={channel.id} open={open?.name === "details"} tab={open?.tab} channel={channel} />}
@@ -1218,6 +1213,7 @@ function parse(text: string): Block[] {
 }
 
 type Names = Pick<Chat, "people" | "channels" | "me">
+const personOf = (names: Names, id: string) => names.people.get(id) ?? { id, name: "Someone" }
 const personName = (names: Names, id: string) => names.people.get(id)?.name ?? "someone"
 function channelName({ people, me }: Names, channel: ChatChannel) {
   if (channel.name) return channel.name
@@ -2398,7 +2394,7 @@ function MessageRow({
   const press = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const [near, setNear] = React.useState(false)
   const [held, setHeld] = React.useState(false)
-  const person = chat.people.get(message.from) ?? { id: message.from, name: "Someone" }
+  const person = personOf(chat, message.from)
   const mine = message.from === chat.me
   const compact = chat.settings.compact
   const still = !waiting && !editing
@@ -2606,7 +2602,7 @@ function ThreadBar({ summary, onOpen }: { summary: Summary; onOpen: () => void }
   return (
     <button type="button" onClick={onOpen} className="group/bar my-0.5 -ms-1 flex h-8 w-full max-w-[600px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-transparent px-[3px] text-start text-[13px] hover:border-line hover:bg-page focus-ring max-md:h-10">
       {summary.people.slice(0, 5).map((id) => (
-        <Face key={id} person={chat.people.get(id) ?? { id, name: "?" }} size={24} />
+        <Face key={id} person={personOf(chat, id)} size={24} />
       ))}
       <b className="ms-1 shrink-0 font-bold text-(--link)">{summary.count === 1 ? "1 reply" : `${summary.count} replies`}</b>
       {summary.fresh && <span className="size-2 shrink-0 rounded-full bg-(--mark)" aria-label="New replies" role="img" />}
@@ -2943,7 +2939,7 @@ function Header({ channel, narrowed, pins, files }: { channel: ChatChannel; narr
               <span className="flex">
                 {everyone.slice(0, 3).map((id, n) => (
                   <span key={id} className={cn("rounded-[5px] ring-2 ring-page", n && "-ms-1")}>
-                    <Face person={chat.people.get(id) ?? { id, name: "?" }} size={20} />
+                    <Face person={personOf(chat, id)} size={20} />
                   </span>
                 ))}
               </span>
@@ -3347,12 +3343,12 @@ function Thread({ parent, editing, jump }: Editor & { parent: ChatMessage }) {
         </button>
       }
     >
-      <ThreadBody parent={parent} channel={channel} editing={editing} jump={jump} autoFocus />
+      <ThreadBody parent={parent} channel={channel} editing={editing} jump={jump} />
     </Side>
   )
 }
 
-function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard = false }: Editor & { parent: ChatMessage; channel: ChatChannel; autoFocus?: boolean; inCard?: boolean }) {
+function ThreadBody({ parent, channel, editing, jump, inCard = false }: Editor & { parent: ChatMessage; channel: ChatChannel; inCard?: boolean }) {
   const chat = useChat()
   const act = useAct()
   const data = useData()
@@ -3423,7 +3419,7 @@ function ThreadBody({ parent, channel, editing, jump, autoFocus = false, inCard 
             placeholder="Reply"
             start={data.drafts[parent.id] ?? ""}
             mode="thread"
-            autoFocus={autoFocus}
+            autoFocus={!inCard}
             onUp={() => act.editLast(channel.id, parent.id)}
             onSend={({ text, files }, alsoInChannel) => act.send({ channel: channel.id, text, files, replyTo: parent.id, ...(alsoInChannel && { alsoInChannel }) })}
           />
@@ -3712,7 +3708,7 @@ function PauseRows() {
   )
 }
 
-function MeMenu({ side, align = "end", className, children }: { side: "right" | "bottom" | "top"; align?: "start" | "end"; className: string; children: React.ReactNode }) {
+function MeMenu({ side, className, children }: { side: "right" | "bottom"; className: string; children: React.ReactNode }) {
   const chat = useChat()
   const act = useAct()
   const { can } = chat
@@ -3723,7 +3719,7 @@ function MeMenu({ side, align = "end", className, children }: { side: "right" | 
       <DropdownMenuTrigger aria-label={`You, ${me.name}`} className={className}>
         {children}
       </DropdownMenuTrigger>
-      <DropdownMenuContent data-density="compact" side={side} align={align} className={cn(chat.pop, menuBox, "w-[300px]")}>
+      <DropdownMenuContent data-density="compact" side={side} align="end" className={cn(chat.pop, menuBox, "w-[300px]")}>
         <div className="flex items-center gap-2 px-6 pt-2 pb-3">
           <Face person={me} size={36} />
           <span className="min-w-0 leading-[18px]">
@@ -4118,7 +4114,7 @@ function CallCard() {
       <ul aria-label="In the call" className="flex h-[82px] items-center justify-center gap-2 rounded-[6px] bg-white/12">
         {people.slice(0, 4).map((id) => (
           <li key={id} title={personName(chat, id)} className="relative">
-            <Face person={chat.people.get(id) ?? { id, name: "?" }} size={48} />
+            <Face person={personOf(chat, id)} size={48} />
             {id === chat.me && !on.microphone && (
               <span className="absolute -end-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-(--night)">
                 <MicIcon play="none" size={12} aria-label="Muted" />
@@ -4319,7 +4315,7 @@ function Activity({ channel, blank }: { channel?: string; blank: boolean }) {
             shown.map((item) => {
               const { message } = item
               const room = chat.channels.get(message.channel)
-              const person = chat.people.get(item.from) ?? { id: item.from, name: "Someone" }
+              const person = personOf(chat, item.from)
               const where = !room ? "" : room.kind === "dm" ? "a direct message" : `#${room.name}`
               return (
                 <button
@@ -4390,7 +4386,7 @@ function Later({ blank }: { blank: boolean }) {
           ) : (
             shown.map(({ saved, message }) => {
               const room = chat.channels.get(message.channel)
-              const person = chat.people.get(message.from) ?? { id: message.from, name: "Someone" }
+              const person = personOf(chat, message.from)
               const late = saved.remindAt && Date.parse(saved.remindAt) < chat.now
               return (
                 <div key={saved.id} data-row className="relative">
@@ -4747,7 +4743,7 @@ function Results({ query }: { query: string }) {
                     <DropdownMenuSeparator className={menuLine} />
                     {authors.map((id) => (
                       <DropdownMenuItem key={id} className={menuRow} onSelect={() => setFrom(id)}>
-                        <Face person={chat.people.get(id) ?? { id, name: "?" }} size={20} />
+                        <Face person={personOf(chat, id)} size={20} />
                         {personName(chat, id)}
                       </DropdownMenuItem>
                     ))}
@@ -4844,7 +4840,7 @@ function Results({ query }: { query: string }) {
 function Quoted({ message, find, onOpen, children }: { message: ChatMessage; find?: string; onOpen: () => void; children?: React.ReactNode }) {
   const chat = useChat()
   const channel = chat.channels.get(message.channel)
-  const person = chat.people.get(message.from) ?? { id: message.from, name: "Someone" }
+  const person = personOf(chat, message.from)
   return (
     <article className="relative rounded-[12px] border border-line bg-page px-4 py-3 hover:border-line-strong">
       <div className="flex items-center gap-2 pb-2 text-[13px] leading-5">
@@ -5222,7 +5218,7 @@ function PeoplePicker({ label, picked, onPicked, without = NONE }: { label: stri
         <ul aria-label="Picked" className="flex flex-wrap gap-1.5 pt-2">
           {picked.map((person) => (
             <li key={person} className="flex h-7 items-center gap-1.5 rounded-[6px] bg-(--chip) ps-1 pe-0.5 text-[13px] font-bold max-md:h-10">
-              <Face person={chat.people.get(person) ?? { id: person, name: "?" }} size={20} />
+              <Face person={personOf(chat, person)} size={20} />
               {personName(chat, person)}
               <button type="button" aria-label={`Take ${personName(chat, person)} off`} onClick={() => flip(person)} className={cn(button, "size-6 rounded-[4px] max-md:size-9")}>
                 <XIcon play="none" size={13} />
@@ -5280,7 +5276,7 @@ function DetailsBody({ start, channel, dm }: { start: string; channel: ChatChann
   const [adding, setAdding] = React.useState(false)
   const [picked, setPicked] = React.useState<string[]>(NONE)
   const members = [...new Set([...channel.people, chat.me])]
-  const shown = members.map((id) => chat.people.get(id) ?? { id, name: "Someone" }).filter((person) => person.name.toLowerCase().includes(find.trim().toLowerCase()))
+  const shown = members.map((id) => personOf(chat, id)).filter((person) => person.name.toLowerCase().includes(find.trim().toLowerCase()))
   const trigger = "h-[37px] px-1.5 text-[13px] font-bold max-md:h-11"
   const card = "rounded-[12px] border border-line bg-page"
   return (
@@ -5543,7 +5539,7 @@ function ForwardBody({ message, onClose }: { message: ChatMessage; onClose: () =
       <Textarea id={id} rows={3} autoFocus={!!to} key={to ? "note" : "wait"} value={note} onChange={(event) => setNote(event.target.value)} onKeyDown={(event) => event.key === "Enter" && (event.metaKey || event.ctrlKey) && (event.preventDefault(), send())} placeholder="Add a message, if you like" className="mt-3 rounded-[8px] border-line-field text-[16px] md:text-[15px]" />
       <div className="mt-4 border-s-4 border-line ps-3">
         <p className="flex items-center gap-2">
-          <Face person={chat.people.get(message.from) ?? { id: message.from, name: "?" }} size={20} />
+          <Face person={personOf(chat, message.from)} size={20} />
           <b className="font-black">{personName(chat, message.from)}</b>
         </p>
         <p className="line-clamp-3 text-ink-2">{previewOf(message, chat)}</p>
@@ -5647,11 +5643,11 @@ function StatusBody() {
   )
 }
 
-function SettingsWindow({ open, tab = "look" }: { open: boolean; tab?: string }) {
+function SettingsWindow({ open }: { open: boolean }) {
   const chat = useChat()
   const act = useAct()
   const { settings } = chat
-  const [at, setAt] = React.useState(tab)
+  const [at, setAt] = React.useState("look")
   const tabs = [["look", "Appearance", PaletteIcon], ["messages", "Messages", MessageIcon]] as const
   const name = React.useId()
   return (

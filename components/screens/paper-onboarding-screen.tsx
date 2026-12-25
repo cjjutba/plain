@@ -563,14 +563,12 @@ function JugglerDrawing({ picks, className }: { picks: number; className?: strin
       {/* head, hair and hat */}
       <path d="M262 424c-14 34-12 62 4 78 14-18 16-46 14-78ZM402 424c14 34 12 62-4 78-14-18-16-46-14-78Z" style={solid} />
       <path d="M272 412h120c2 38 0 62-13 84-21 30-73 30-94 0-13-22-15-46-13-84Z" style={skin} />
-      <g>
-        <path d="M292 438c7-8 17-10 26-5M346 433c9-5 19-3 26 5" />
-        <g className="[transform-box:fill-box] origin-center animate-[paper-blink_5s_infinite]" fill="var(--draw)" stroke="none">
-          <circle cx={307} cy={455} r={6} />
-          <circle cx={359} cy={455} r={6} />
-        </g>
-        <path d="M334 452c2 11 6 18 12 24-4 5-10 6-15 4M312 494c11 10 29 10 40 0" />
+      <path d="M292 438c7-8 17-10 26-5M346 433c9-5 19-3 26 5" />
+      <g className="[transform-box:fill-box] origin-center animate-[paper-blink_5s_infinite]" fill="var(--draw)" stroke="none">
+        <circle cx={307} cy={455} r={6} />
+        <circle cx={359} cy={455} r={6} />
       </g>
+      <path d="M334 452c2 11 6 18 12 24-4 5-10 6-15 4M312 494c11 10 29 10 40 0" />
       <circle cx={332} cy={328} r={17} style={skin} />
       <path d="M266 408c-4-86 136-86 132 0Z" className="fill-(--sun)" />
       <rect x={252} y={396} width={160} height={30} rx={15} style={skin} />
