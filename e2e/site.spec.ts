@@ -340,6 +340,24 @@ test.describe("desktop", () => {
   });
 });
 
+for (const path of ["/", "/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
+  test(`the corners of the light and dark switch follow its track, ${path}`, async ({ page }) => {
+    await open(page, path);
+    const switches = page.getByRole("radiogroup", { name: "Colour mode" }).filter({ visible: true });
+    await expect(switches.first()).toBeVisible();
+    for (const one of await switches.all()) {
+      const { track, picked, gap } = await one.evaluate((el) => {
+        const button = el.querySelector('[aria-checked="true"]')!;
+        const box = el.getBoundingClientRect();
+        const inner = button.getBoundingClientRect();
+        const corner = (of: Element, height: number) => Math.min(parseFloat(getComputedStyle(of).borderTopLeftRadius), height / 2);
+        return { track: corner(el, box.height), picked: corner(button, inner.height), gap: inner.top - box.top };
+      });
+      expect(Math.abs(track - gap - picked), `track ${track}, picked ${picked}, gap ${gap}`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test("a group in the sidebar folds, and stays folded", async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/components");
