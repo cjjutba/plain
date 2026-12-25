@@ -1,7 +1,7 @@
 import { createRef } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TreeView, type TreeNode } from "@/components/ui/tree-view";
 
@@ -94,5 +94,137 @@ describe("TreeView", () => {
     expect(screen.queryByRole("treeitem", { name: "a.ts" })).toBeNull();
     rerender(<TreeView aria-label="Files" items={twins} selected="b" />);
     expect(row("b.ts").getAttribute("aria-selected")).toBe("true");
+  });
+});
+
+/* A tree with more rows than it draws at once. The observer is ours, so a test says what is near the window. */
+describe("a long TreeView", () => {
+  const many = (count: number, tag = "file"): TreeNode[] =>
+    Array.from({ length: count }, (_, at) => ({ id: `${tag}-${at}`, label: `${tag} ${at}` }));
+  const long = many(1000);
+  const drawn = () => screen.getAllByRole("treeitem");
+  const gaps = () => [...document.querySelectorAll<HTMLElement>("[data-slot=tree-view-gap]")];
+  const labels = () => drawn().map((element) => element.textContent);
+
+  let watching: { tell: IntersectionObserverCallback; targets: Set<Element> }[] = [];
+  /* What the browser reports when only these elements are near the window. */
+  const look = (near: Element[]) =>
+    act(() => {
+      const last = watching.at(-1)!;
+      last.tell(
+        [...last.targets].map((target) => ({ target, isIntersecting: near.includes(target) }) as IntersectionObserverEntry),
+        {} as IntersectionObserver,
+      );
+    });
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        own;
+        constructor(tell: IntersectionObserverCallback) {
+          this.own = { tell, targets: new Set<Element>() };
+          watching.push(this.own);
+        }
+        observe(element: Element) {
+          this.own.targets.add(element);
+        }
+        disconnect() {
+          watching = watching.filter((one) => one !== this.own);
+        }
+      },
+    );
+  });
+  const stub = globalThis.IntersectionObserver;
+  afterEach(() => {
+    watching = [];
+    vi.stubGlobal("IntersectionObserver", stub);
+  });
+
+  it("draws every row up to 200, with nothing else in the list", () => {
+    render(<TreeView aria-label="Files" items={many(200)} />);
+    expect(drawn()).toHaveLength(200);
+    expect(screen.getByRole("tree").children).toHaveLength(200);
+    expect(watching).toHaveLength(0);
+  });
+
+  it("draws the first rows of a longer one, and keeps the room and the count of the rest", () => {
+    render(<TreeView aria-label="Files" items={long} />);
+    expect(drawn()).toHaveLength(40);
+    expect(gaps().reduce((sum, gap) => sum + Number(gap.dataset.rows), 40)).toBe(1000);
+    expect(drawn()[39]!.getAttribute("aria-posinset")).toBe("40");
+    expect(drawn()[39]!.getAttribute("aria-setsize")).toBe("1000");
+  });
+
+  it("draws what comes near the window and lets go of what left it", () => {
+    render(<TreeView aria-label="Files" items={long} defaultSelected="file-999" />);
+    look([gaps()[9]!]);
+    /* Rows 400 to 439 came near. The last ones stay for the selected row. The first ones are gone. */
+    expect(labels()).toEqual([...many(440).slice(400), ...long.slice(960)].map((node) => node.label));
+    /* The chunk beside the one in view stays, so it can't come and go at the edge. */
+    look([gaps()[10]!]);
+    expect(labels().slice(0, 80)).toEqual(long.slice(400, 480).map((node) => node.label));
+    /* Hidden, nothing is near. It keeps what it had. */
+    look([]);
+    expect(drawn()).toHaveLength(120);
+  });
+
+  it("goes to a row that is not drawn yet with End, Home, a letter and the arrows", async () => {
+    render(<TreeView aria-label="Files" items={[...long, { id: "z", label: "zebra" }, ...many(300, "more")]} />);
+    row("file 0").focus();
+    await userEvent.keyboard("{End}");
+    expect(document.activeElement).toBe(row("more 299"));
+    await userEvent.keyboard("{Home}");
+    expect(document.activeElement).toBe(row("file 0"));
+    await userEvent.keyboard("z");
+    expect(document.activeElement).toBe(row("zebra"));
+    for (let at = 999; at > 955; at--) await userEvent.keyboard("{ArrowUp}");
+    expect(document.activeElement).toBe(row("file 956"));
+    expect(drawn().filter((element) => element.tabIndex === 0)).toEqual([row("file 956")]);
+  });
+
+  it("draws a row selected from outside, and keeps it when the focus goes on", async () => {
+    const { rerender } = render(<TreeView aria-label="Files" items={long} selected="file-1" />);
+    rerender(<TreeView aria-label="Files" items={long} selected="file-700" />);
+    expect(row("file 700").tabIndex).toBe(0);
+    row("file 700").focus();
+    await userEvent.keyboard("{Home}");
+    expect(row("file 700").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("keeps the focused element when a branch makes the tree long, and when rows load above it", async () => {
+    const branch = [{ id: "all", label: "all", children: long }];
+    const { rerender } = render(<TreeView aria-label="Files" items={branch} />);
+    const element = row("all");
+    element.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(gaps().length).toBeGreaterThan(0);
+    expect(document.activeElement).toBe(element);
+    rerender(<TreeView aria-label="Files" items={[...many(130, "new"), ...branch]} />);
+    expect(document.activeElement).toBe(element);
+    expect(element.isConnected).toBe(true);
+  });
+
+  it("does not drop rows in again when scrolling brings them back", () => {
+    vi.useFakeTimers();
+    render(<TreeView aria-label="Files" items={[{ id: "all", label: "all", children: long }]} />);
+    fireEvent.click(row("all"));
+    expect(row("file 3").className).toContain("animate-in");
+    act(() => vi.advanceTimersByTime(1000));
+    look([gaps()[3]!]);
+    expect(document.querySelectorAll(".animate-in")).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it("draws every row to print, and with no IntersectionObserver", () => {
+    const { unmount } = render(<TreeView aria-label="Files" items={long} />);
+    fireEvent(window, new Event("beforeprint"));
+    expect(drawn()).toHaveLength(1000);
+    fireEvent(window, new Event("afterprint"));
+    expect(drawn()).toHaveLength(40);
+    unmount();
+    vi.stubGlobal("IntersectionObserver", undefined);
+    render(<TreeView aria-label="Files" items={long} />);
+    expect(drawn()).toHaveLength(1000);
   });
 });
