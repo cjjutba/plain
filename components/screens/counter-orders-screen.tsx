@@ -6,6 +6,7 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 
 import { followLink, initials, minorUnits, money, newId } from "@/lib/block-utils"
+import { readNumber } from "@/lib/read-number"
 import { addItem, dropItems, useSavedList, type Answer, type Created } from "@/lib/use-saved-list"
 import { cn } from "@/lib/utils"
 import { ArchiveIcon } from "@/components/icons/archive"
@@ -4599,7 +4600,7 @@ function CustomWindow({ onClose, onAdd }: { onClose: () => void; onAdd: (line: O
   const [weight, setWeight] = React.useState("")
   const [tried, setTried] = React.useState(false)
   const amount = amountOf(price, currency)
-  const heavy = weight.trim() ? Number(weight) : 0
+  const heavy = weight.trim() ? readNumber(weight, 3) : 0
   const badWeight = !(heavy >= 0 && heavy < 100_000)
   return (
     <Window
@@ -4712,8 +4713,8 @@ function DiscountWindow({ first, onClose, onSave }: { first?: OrderDiscount; onC
   const [words, setWords] = React.useState(!first || first.kind === "shipping" ? "" : first.kind === "percent" ? String(first.value) : amountText(first.value, currency))
   const [name, setName] = React.useState(first?.name ?? "")
   const [tried, setTried] = React.useState(false)
-  const value = kind === "shipping" ? 0 : kind === "percent" ? (/^\d+(\.\d+)?$/.test(words.trim()) ? Number(words) : NaN) : amountOf(words, currency)
-  const error = Number.isNaN(value) || (kind !== "shipping" && !value) ? "Enter a number" : kind === "percent" && value > 100 ? "At most 100%" : undefined
+  const value = kind === "shipping" ? 0 : kind === "percent" ? readNumber(words, 3) : amountOf(words, currency)
+  const error = kind !== "shipping" && !(value > 0) ? "Enter a number" : kind === "percent" && value > 100 ? "At most 100%" : undefined
   return (
     <Window
       open
@@ -5684,8 +5685,9 @@ const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word
 
 /** "18.50" to 1850. NaN when it is not an amount. */
 function amountOf(value: string, currency: string) {
-  const clean = value.replace(/[\s,]/g, "")
-  return /^\d{1,9}(\.\d*)?$|^\.\d+$/.test(clean) ? Math.round(Number(clean) * minorUnits(currency)) : NaN
+  const unit = minorUnits(currency)
+  const amount = readNumber(value, Math.round(Math.log10(unit)))
+  return amount >= 0 && amount < 1e9 ? Math.round(amount * unit) : NaN
 }
 const amountText = (n: number, currency: string) => (n / minorUnits(currency)).toFixed(Math.round(Math.log10(minorUnits(currency))))
 

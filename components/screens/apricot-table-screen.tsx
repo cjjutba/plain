@@ -4,6 +4,7 @@ import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { attempt, followLink, initials, localDay, newId, type Attempt, type SaveAnswer } from "@/lib/block-utils"
+import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { cn } from "@/lib/utils"
 import { AlignLeftIcon } from "@/components/icons/align-left"
 import { AppWindowIcon } from "@/components/icons/app-window"
@@ -2886,7 +2887,8 @@ function Grid({
               return option.id
             }
           : undefined
-        const value = rich && rich.types[c] === field.type && !["select", "multiSelect", "link"].includes(field.type) ? rich.cells[r][c] : readCell(lines[r][c] ?? "", field, lookup, today, createOption)
+        const isSame = !!rich && ((rich.types[c] === field.type && !["select", "multiSelect", "link"].includes(field.type)) || (isNumeric(rich.types[c]) && isNumeric(field.type) && field.type !== "rating"))
+        const value = isSame ? rich.cells[r][c] : readCell(lines[r][c] ?? "", field, lookup, today, createOption)
         if (value === undefined) skipped++
         else if (row) changes.push({ record: row.record.id, field: id, value })
         else values[id] = value
@@ -3922,7 +3924,8 @@ function FieldForm({ table, field, lookup, onSave, onClose }: { table: WorkbookT
       }
       cells = table.records.map((r) => {
         const before = r.values[field.id] ?? null
-        const text = cellText(before, field, lookup)
+        const words = isNumeric(next.type) ? rawText(before, field, lookup) : cellText(before, field, lookup)
+        const text = isNumeric(field.type) ? writeNumber(words) : words
         return { record: r.id, field: field.id, before, after: text ? (readCell(text, { ...next, options }, lookup, today, create) ?? null) : null }
       })
       if (next.type === "select" || next.type === "multiSelect") next = { ...next, options }
@@ -4290,8 +4293,8 @@ function CellEditor(props: EditorProps) {
   )
 }
 
-/** The words a cell starts with when it is edited. A number has no symbol and no commas. */
-const rawText = (value: TableValue, field: TableField, look: Lookup) => (typeof value === "number" ? String(value) : cellText(value, field, look))
+/** The words a cell starts with when it is edited, or goes to another field of numbers with. A number has no symbol and no commas. */
+const rawText = (value: TableValue, field: TableField, look: Lookup) => (typeof value === "number" ? writeNumber(value) : cellText(value, field, look))
 
 function TextEditor({ field, value, seed, lookup, height, finish, cancel }: EditorProps) {
   const { today } = useKit()
@@ -4304,6 +4307,7 @@ function TextEditor({ field, value, seed, lookup, height, finish, cancel }: Edit
     if (over.current) return
     const next = readCell(text, field, lookup, today)
     if (next === undefined) {
+      toast(`"${text.slice(0, 40)}" does not fit in ${field.name}.`, { id: "apricot-unread" })
       if (go) return setBad(true)
       over.current = true
       return cancel()
@@ -5859,9 +5863,8 @@ function readCell(text: string, field: TableField, look: Lookup, today: string, 
     case "currency":
     case "percent":
     case "rating": {
-      /* An "e" only counts as in "1.2e6", not as in "1200 EUR". */
-      const number = Number(words.replace(/(?<!\d)e|e(?![+-]?\d)/gi, "").replace(/[^\d.eE+-]/g, ""))
-      if (Number.isNaN(number) || !/\d/.test(words)) return undefined
+      const number = readNumberWithUnit(words, field.decimals)
+      if (Number.isNaN(number)) return undefined
       if (field.type === "rating") return Math.max(0, Math.min(field.max ?? 5, Math.round(number))) || null
       return number
     }
