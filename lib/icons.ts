@@ -668,7 +668,7 @@ export const ICONS = [
   { name: "warehouse", title: "Warehouse", category: "places", words: "storage garage stock depot logistics building" },
   { name: "alarm-panel", title: "Alarm panel", category: "security", words: "keypad code door house entry" },
   { name: "bug-scan", title: "Bug scan", category: "security", words: "malware virus scan debug search" },
-  { name: "combination-lock", title: "Combination lock", category: "security", words: "padlock school locker gym" },
+  { name: "combination-lock", title: "Combination lock", category: "security", words: "school locker gym" },
   { name: "cookie-consent", title: "Cookie settings", category: "security", words: "gdpr privacy consent banner" },
   { name: "lock-broken", title: "Data breach", category: "security", words: "leak hacked stolen password warning" },
   { name: "dome-camera", title: "Dome camera", category: "security", words: "security surveillance cctv ceiling" },
