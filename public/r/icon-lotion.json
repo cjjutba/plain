@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lotion",
+  "title": "Lotion icon",
+  "description": "The pump is pressed.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lotion.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pump\", as: \"line\", d: \"M8 5.25V1.75H5.25c-.85 0-1.25.4-1.25 1.25\", stone: true },\n  { part: \"collar\", as: \"body\", d: \"M6.4 5.25h3.2c.25 0 .4 .15 .4 .4v.95c0 .25-.15 .4-.4 .4h-3.2c-.25 0-.4-.15-.4-.4v-.95c0-.25 .15-.4 .4-.4Z\" },\n  { part: \"bottle\", as: \"body\", d: \"M5.75 7h4.5c1.4 0 2.25 .86 2.25 2.25v3c0 1.4-.85 2.25-2.25 2.25h-4.5c-1.39 0-2.25-.85-2.25-2.25v-3c0-1.39 .86-2.25 2.25-2.25Z\", low: true },\n  { part: \"label\", as: \"line\", d: \"M6.25 10.75h3.5\", cut: true },\n]\n\n/* The pump is pressed. */\nconst motion: IconMotion = {\n  pump: nudge(0, 1.2),\n  collar: settle(0.2, { delay: 90 }),\n  bottle: settle(0.3, { delay: 90 }),\n  label: settle(0.3, { delay: 90 }),\n}\n\nfunction LotionIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LotionIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lotion.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

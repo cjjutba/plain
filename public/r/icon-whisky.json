@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-whisky",
+  "title": "Whisky icon",
+  "description": "The ice clinks in the glass.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/whisky.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M2.5 2.5h11l-.8 9.4c-.15 1.4-.85 2.1-2.2 2.1h-5c-1.35 0-2.05-.7-2.2-2.1Z\", low: true },\n  { part: \"level\", as: \"line\", d: \"M2.9 6.25h10.2\", cut: true },\n  { part: \"ice\", as: \"body\", d: \"M7.08 7.77l1.84 .46c.49 .12 .7 .48 .58 .97l-.46 1.84c-.12 .49-.48 .7-.97 .58l-1.84-.46c-.49-.12-.7-.48-.58-.97l.46-1.84c.12-.49 .48-.7 .97-.58Z\", cut: true, stone: true },\n]\n\n/* The ice clinks in the glass. */\nconst motion: IconMotion = {\n  glass: swing(4, \"8px 13px\"),\n  level: swing(-4, \"8px 6px\"),\n  ice: swing(16, \"8px 9.75px\"),\n}\n\nfunction WhiskyIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WhiskyIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/whisky.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

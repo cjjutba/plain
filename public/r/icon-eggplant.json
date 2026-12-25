@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-eggplant",
+  "title": "Aubergine icon",
+  "description": "It rocks on its round end.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/eggplant.tsx",
+      "content": "import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"body\", as: \"body\", d: \"M9.2 4.4c2.6 1.2 3.6 3.3 2.7 5.75C11 12.7 8.7 14.5 5.9 14.5c-2.7 0-4.4-1.5-4.4-3.75 0-2.35 1.9-3 3.6-3.9 1.4-.75 2.2-1.6 2.9-2.8Z\", low: true },\n  { part: \"shine\", as: \"line\", d: \"M4.1 10.6c0-.8.45-1.2 1.2-1.5\", cut: true },\n  { part: \"cap\", as: \"body\", d: \"M12.9 1.5l-1.4 1.6c1 .85 1.5 1.9 1.4 3.4-1.1.3-2-.1-2.7-1-1.15.15-2.1-.25-2.7-1.2 1-1.2 2.15-1.7 3.4-1.4\", over: true, stone: true },\n]\n\n/* It rocks on its round end. */\nconst motion: IconMotion = {\n  body: swing(7, \"6px 14px\"),\n  shine: swing(7, \"6px 14px\"),\n  cap: swing(7, \"6px 14px\"),\n}\n\nfunction EggplantIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EggplantIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/eggplant.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

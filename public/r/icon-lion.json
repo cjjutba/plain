@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-lion",
+  "title": "Lion icon",
+  "description": "It shakes its mane.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/lion.tsx",
+      "content": "import { Icon, blink, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mane\", as: \"body\", d: \"M13.40 8.00A1.75 1.75 0 0 1 12.37 11.17A1.75 1.75 0 0 1 9.67 13.14A1.75 1.75 0 0 1 6.33 13.14A1.75 1.75 0 0 1 3.63 11.17A1.75 1.75 0 0 1 2.60 8.00A1.75 1.75 0 0 1 3.63 4.83A1.75 1.75 0 0 1 6.33 2.86A1.75 1.75 0 0 1 9.67 2.86A1.75 1.75 0 0 1 12.37 4.83A1.75 1.75 0 0 1 13.40 8.00Z\", low: true },\n  { part: \"face\", as: \"body\", d: \"M11.75 8a3.75 3.75 0 1 1 -7.5 0a3.75 3.75 0 1 1 7.5 0Z\", cut: true, lined: true },\n  { part: \"eyes\", as: \"line\", d: \"M6.5 7.25h.1M9.4 7.25h.1\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M7 9.3c.65.5 1.35.5 2 0\", cut: true, stone: true },\n]\n\n/* It shakes its mane. */\nconst motion: IconMotion = {\n  mane: turn(36),\n  face: settle(0.2),\n  eyes: blink(\"8px 7.25px\"),\n  mouth: settle(0.2),\n}\n\nfunction LionIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LionIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/lion.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
