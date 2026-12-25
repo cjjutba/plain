@@ -4,12 +4,12 @@ import { BLOCKS } from "@/lib/blocks";
 import { COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { SCREENS } from "@/lib/screens";
 
-import { touched } from "./changed";
+import { ownChange, touched, touchedDemo } from "./changed";
 
 /** `later` is a page that opens twice on a pull request and not four times, such as a step after the first one. */
 export type Opened = { name: string; path: string; later?: boolean };
 
-/** The pages of the site itself. One component, block and screen page stand for the rest, which are built the same way. */
+/** The pages of the site itself that the change reaches. One component, block and screen page stand for the rest, which are built the same way. */
 export const SITE: Opened[] = [
   "/",
   "/pricing",
@@ -44,12 +44,16 @@ export const SITE: Opened[] = [
   "/signin",
   "/welcome",
   "/privacy",
+  "/terms",
+  "/refunds",
   ...DOC_PAGES.map((page) => page.href),
   ...DESIGN_PAGES.map((page) => page.href),
-].map((path) => ({ name: path, path }));
+]
+  .filter(touched)
+  .map((path) => ({ name: path, path }));
 
 /** The page of every component a change reaches, with its live demo and examples. All of them at night. */
-export const COMPONENT_PAGES: Opened[] = COMPONENTS.filter(({ name }) => touched(`components/docs/demos/${name}.tsx`)).map(({ name }) => ({ name, path: `/components/${name}`, later: true }));
+export const COMPONENT_PAGES: Opened[] = COMPONENTS.filter(({ name }) => touchedDemo(name)).map(({ name }) => ({ name, path: `/components/${name}`, later: true }));
 
 /* Pages a demo opens by an address that is not in its list of steps. */
 const MORE: Record<string, string[]> = {
@@ -66,10 +70,10 @@ function views(screen: string) {
   return values.map((value) => `?${list[1] === "STEPS" ? "step" : "view"}=${value}`);
 }
 
-/** Every screen on its first page, and every other step or view of the ones that changed. */
-export const SCREEN_VIEWS: Opened[] = SCREENS.flatMap(({ name }) => {
+/** Every screen the change reaches on its first page, and every other step or view when its own code changed. */
+export const SCREEN_VIEWS: Opened[] = SCREENS.filter(({ name }) => touched(`/view/${name}`)).flatMap(({ name }) => {
   const [first = "", ...rest] = views(name);
-  return [first, ...(touched(`components/docs/screen-demos/${name}.tsx`) ? rest : [])].map((query) => ({ name: name + query, path: `/view/${name}${query}`, later: query !== first }));
+  return [first, ...(ownChange(name) ? rest : [])].map((query) => ({ name: name + query, path: `/view/${name}${query}`, later: query !== first }));
 });
 
-export const BLOCK_VIEWS: Opened[] = BLOCKS.map(({ name }) => ({ name, path: `/view/${name}` }));
+export const BLOCK_VIEWS: Opened[] = BLOCKS.filter(({ name }) => touched(`/view/${name}`)).map(({ name }) => ({ name, path: `/view/${name}` }));

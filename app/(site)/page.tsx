@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { HomeProducts, type HomeProduct } from "@/components/site/home-products";
 import { HomeRow, type RowScreen } from "@/components/site/home-row";
 import { HomeScreens } from "@/components/site/home-screens";
+import { HomeFan } from "@/components/site/home-fan";
 import { Start } from "@/components/site/home-start";
 import { HomeTheme } from "@/components/site/home-theme";
+import { PricingCards } from "@/components/site/pricing";
 import { ProBadge } from "@/components/site/pro-badge";
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { BLOCK_COUNT } from "@/lib/blocks";
-import { COUNT } from "@/lib/catalog";
-import { ICONS } from "@/lib/icons";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
-import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
-import { SCREEN_COUNT, findScreen } from "@/lib/screens";
+import { findScreen } from "@/lib/screens";
 import { shotOf } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
 
@@ -97,7 +94,7 @@ const CLIENTS = AGENTS.flatMap((id) => {
 /* The screen the line brings. */
 const ITEM = "sky-auth-screen";
 
-const GAP = "py-14 sm:py-22";
+const GAP = "py-12 sm:py-16";
 
 /** A short title, and at most one short line. */
 function Title({ children, line, className = "mb-9 sm:mb-12" }: { children: React.ReactNode; line?: string; className?: string }) {
@@ -140,59 +137,34 @@ function Hero() {
 function Price() {
   return (
     <Section id="price" className={GAP}>
-      <div className="mb-9 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
-        <Title className="" line="Pay when you need a whole app.">
-          Start free.
-        </Title>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/pricing">
-            See pricing
-            <ArrowRightIcon />
-          </Link>
-        </Button>
-      </div>
-      <div className="grid rounded-[28px] border border-line md:grid-cols-2">
-        <div className="p-7 sm:p-10">
-          <h3 className="text-[16px] font-medium">Plain</h3>
-          <p className="mt-8 text-[52px] leading-none font-medium tracking-[-0.04em]">$0</p>
-          <p className="mt-5 max-w-[34ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
-            {SCREEN_COUNT} screens, {BLOCK_COUNT} blocks, {COUNT} components and {ICONS.length} icons.
-          </p>
-        </div>
-        <div className="border-line p-7 max-md:border-t sm:p-10 md:border-l">
-          <h3 className="flex items-center gap-2 text-[16px] font-medium">
-            Plain
-            <ProBadge />
-          </h3>
-          <p className="mt-8 flex items-baseline gap-2">
-            <span className="text-[52px] leading-none font-medium tracking-[-0.04em]">${PRICE.full}</span>
-            <span className="text-[16px] text-ink-2">once</span>
-          </p>
-          <p className="mt-5 max-w-[40ch] text-[15.5px] leading-relaxed text-pretty text-ink-2">
-            Or ${PRICE.yearly} a year. The first {PRICE.earlyBuyers} buyers pay ${PRICE.early} once.{!ON_SALE && " Not on sale yet."}
-          </p>
-        </div>
-      </div>
+      <Title className="mb-9 text-center sm:mb-12" line="The free screens are yours. Pro adds whole apps.">
+        Start free. Pay once.
+      </Title>
+      <PricingCards short />
     </Section>
   );
 }
 
+/* Free screens only, so the fan needs no badge. None is on the page before it. */
+const FAN = ["meadow-home-screen", "mosaic-onboarding-screen", "wallpaper-board-screen", "pastel-calendar-screen", "lime-onboarding-screen"].map((name) => shotOf(name).phone);
+
+/** The end of the page looks like its start: one short column in the middle, with the same two buttons under it. */
 function Closing() {
   return (
-    <Section className="pt-14 pb-24 sm:pt-22 sm:pb-36">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
-        <h2 className="max-w-[14ch] text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em]">Build your product, not its screens.</h2>
-        <div className="flex flex-wrap gap-2.5">
-          <Button asChild size="lg">
-            <Link href="/screens">
-              Browse screens
-              <ArrowRightIcon />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/pro">See Pro</Link>
-          </Button>
-        </div>
+    <Section className="pt-16 pb-24 sm:pt-24 sm:pb-32" inner="text-center">
+      <HomeFan pictures={FAN} />
+      <h2 className="mt-20 text-[min(9.2vw,52px)] leading-[1.08] font-medium tracking-[-0.035em] sm:mt-28">
+        Build your product, <br />
+        not its screens.
+      </h2>
+      <p className="mt-4 text-[16px] text-balance text-ink-2 sm:mt-5 sm:text-[17px]">Start with a free screen today.</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-1.5 sm:mt-8">
+        <Button asChild size="lg">
+          <Link href="/screens">Browse screens</Link>
+        </Button>
+        <Button asChild size="lg" variant="ghost">
+          <Link href="/pro">See Pro</Link>
+        </Button>
       </div>
     </Section>
   );

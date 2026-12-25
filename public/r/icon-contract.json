@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-contract",
+  "title": "Contract icon",
+  "description": "It is signed at the bottom.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/contract.tsx",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"page\", as: \"body\", d: \"M5 1.5h6c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-6c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"lines\", as: \"line\", d: \"M5.25 4.75h5.5M5.25 7.25h5.5\", cut: true },\n  { part: \"sign\", as: \"line\", d: \"M5.25 11.4c.6-1.4 1.35-1.9 1.6-1.4.3.6-.6 1.6.1 1.75.6.1.9-1 1.5-1 .5 0 .4.75.95.75.45 0 .8-.2 1.35-.5\", cut: true, stone: true },\n]\n\n/* It is signed at the bottom. */\nconst motion: IconMotion = {\n  page: settle(0.3),\n  lines: settle(0.3),\n  sign: draw(),\n}\n\nfunction ContractIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ContractIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/contract.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

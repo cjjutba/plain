@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-glove",
+  "title": "Glove icon",
+  "description": "It waves.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/glove.tsx",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glove\", as: \"body\", d: \"M8.4 1.5c2.35 0 3.85 1.6 3.85 4.25v5H4.9L2.2 7.9c-.75-.8-.7-1.75.05-2.35.75-.55 1.5-.4 2.2.3l.3.3v-.4C4.75 3.1 6.1 1.5 8.4 1.5Z\", low: true },\n  { part: \"cuff\", as: \"body\", d: \"M5.5 10.75h6.25c.62 0 1 .38 1 1v1.75c0 .62-.38 1-1 1h-6.25c-.62 0-1-.38-1-1v-1.75c0-.62 .38-1 1-1Z\", stone: true },\n]\n\n/* It waves. */\nconst motion: IconMotion = {\n  glove: swing(9, \"8.6px 12px\"),\n  cuff: settle(0.3),\n}\n\nfunction GloveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GloveIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/glove.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -1,7 +1,9 @@
 # Accounts and buying
 
 The pages where people join, see their license key and land after paying: `/signin`,
-`/account`, `/welcome` and `/privacy`. The free kit never needs an account.
+`/account` and `/welcome`. The free kit never needs an account. `/privacy`, `/terms` and
+`/refunds` are in `app/(site)/(legal)/` and always there. They say what the server does, so
+change them with it.
 
 ## Off on the live site
 

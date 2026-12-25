@@ -120,10 +120,11 @@ when a task leaves you a choice.
 - `components/site/home-*.tsx`: the parts of the home page, from the top: the row of
   screens that moves by itself (`home-row`), the products as a grid of
   pictures (`home-products`), five
-  screens around their heading (`home-screens`), the tokens to change (`home-theme`) and the ways to install
+  screens around their heading (`home-screens`), three tokens to change over
+  working parts (`home-theme`) and the ways to install
   (`home-start`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. A new product in Plain Pro shows up by itself. In the grid
+  read with `lib/shots.ts`. `home-fan` is the fan of free screens at the end. A new product in Plain Pro shows up by itself. In the grid
   of products it is a small tile at the end, until `TILES` in that file has a place and a crop for it.
 - `public/shots/`: pictures of the free screens and the blocks. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
@@ -337,8 +338,9 @@ when a task leaves you a choice.
 - The products in Pro are the ones in `lib/showcase.ts`. Only a finished one is
   added. The sets are screens, not products, so don't count them as products or
   promise a server with them.
-- The price of Pro is in `lib/pricing.ts`. It has no licence, terms or date yet, so
-  the site must not name any. Where accounts are off, as on the live site, nothing may look
+- The price of Pro is in `lib/pricing.ts`. It has no licence or date yet, so
+  the site must not name any. `app/(site)/(legal)/` has the privacy, terms and refunds
+  pages. They say only what CJ decided and what the checkout really does. Where accounts are off, as on the live site, nothing may look
   like a checkout.
 - Prose on the site and in docs: plain words, sentence case, no em or en
   dashes.
@@ -397,9 +399,9 @@ and the version. `pnpm check:size` fails when a page downloads more JavaScript
 than its limit, and needs a build first. CI runs the same steps and fails if the
 build changes a committed file, so commit `public/r/` after `pnpm registry:build`.
 
-Then run `pnpm test:browsers --project=chromium`, which opens every screen and
-walks the main flows in the build you just made. GitHub runs it in the engines of
-Safari and Firefox too. Never make it pass with a retry, a fixed wait or a skip.
+Then run `pnpm test:browsers --project=chromium`, which opens what you changed and
+walks the main flows in the build you just made. GitHub adds the engines of Safari and
+Firefox for a risky change, and opens everything in all three every night. Never make it pass with a retry, a fixed wait or a skip.
 
 Then look at the changed pages in the browser in dark (the default), light,
 in compact and at phone width. After a change to the MCP server, call it with

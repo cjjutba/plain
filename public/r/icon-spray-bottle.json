@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-spray-bottle",
+  "title": "Spray bottle icon",
+  "description": "It sprays a little mist.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/spray-bottle.tsx",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"trigger\", as: \"body\", d: \"M5.5 2h5c.85 0 1.25.4 1.25 1.25v2h-5L5.5 4.5Z\", stone: true },\n  { part: \"trigger\", as: \"line\", d: \"M7.5 5.25c0 .9-.35 1.5-1.1 1.9\", stone: true },\n  { part: \"bottle\", as: \"body\", d: \"M8.75 5.25h3c0 1.35 1.75 1.75 1.75 3.75v3.25c0 1.5-.75 2.25-2.25 2.25h-2c-1.5 0-2.25-.75-2.25-2.25V9c0-2 1.75-2.4 1.75-3.75Z\", low: true },\n  { part: \"label\", as: \"line\", d: \"M9.25 10.75h2\", cut: true },\n  { part: \"mist\", as: \"line\", d: \"M3.25 3.25h.1M1.5 1.75h.1M1.5 4.75h.1\" },\n]\n\n/* It sprays a little mist. */\nconst motion: IconMotion = {\n  trigger: nudge(0.5, 0),\n  bottle: settle(0.3),\n  label: settle(0.3),\n  mist: nudge(-0.9, 0),\n}\n\nfunction SprayBottleIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SprayBottleIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/spray-bottle.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

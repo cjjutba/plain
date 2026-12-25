@@ -671,24 +671,32 @@ test("the home page shows a product, parts that follow the tokens and the line t
   await page.setViewportSize(desktop);
 
   const parts = page.locator("#parts");
-  await parts.getByRole("slider", { name: "Seats" }).press("ArrowRight");
-  await expect(parts.getByText("for 13 seats")).toBeVisible();
-  const lines = parts.getByLabel("The lines to write");
-  const before = await lines.textContent();
+  await parts.getByRole("slider", { name: "Goal" }).press("ArrowRight");
+  await expect(parts.getByText("25", { exact: true }).first()).toBeVisible();
+  /* The day at the start of the range is in the accent, and the box around the parts has the tokens. */
+  const day = parts.getByRole("button", { name: /January 12th, 2027/ });
+  const before = await day.evaluate((one) => getComputedStyle(one).backgroundColor);
   await parts.getByRole("button", { name: "Green" }).press("Enter");
   await expect(parts.getByRole("button", { name: "Green" })).toHaveAttribute("aria-pressed", "true");
-  await expect(lines).not.toHaveText(before!);
+  await expect(day).not.toHaveCSS("background-color", before);
   await parts.getByRole("slider", { name: "Corners" }).press("Home");
-  await expect(lines).toContainText("--radius: 0px");
-  await expect(parts.getByRole("textbox", { name: "Team name" })).toHaveCSS("border-radius", "0px");
-  await expect(lines).toContainText("--card-radius: 0px");
+  const team = parts.getByRole("textbox", { name: "Team name" });
+  await expect(team).toHaveCSS("border-radius", "0px");
+  const tall = (await team.boundingBox())!.height;
   await parts.getByRole("tab", { name: "Comfortable" }).press("ArrowRight");
-  await expect(lines).toContainText('data-density="compact"');
+  await expect.poll(async () => (await team.boundingBox())!.height).toBeLessThan(tall);
 
   const start = page.locator("#start");
   await start.getByRole("tab", { name: "With your agent" }).press("ArrowRight");
   await start.getByRole("button", { name: "npm", exact: true }).press("Enter");
   await expect(start.getByText(/^npx shadcn@latest add @plain\//)).toBeVisible();
+
+  /* The prices are the ones of the pricing page. */
+  const prices = async (list: ReturnType<typeof page.locator>) => (await list.innerText()).match(/\$\d+/g);
+  const home = await prices(page.locator("#price > div > ul"));
+  expect(home).toHaveLength(5);
+  await open(page, "/pricing");
+  expect(await prices(page.getByRole("list").filter({ has: page.getByRole("heading", { name: "Pro, yearly" }) }))).toEqual(home);
 });
 
 for (const size of ["desktop", "phone"] as const)
@@ -751,6 +759,8 @@ test("the bar over a screen follows it, and a change of mode keeps what was type
   await page.waitForURL("**/screens");
 
   await open(page, "/try/issues-screen");
+  /* Before the screen runs, its links are plain ones, and lead to pages that are not there. */
+  await ready((await (await page.locator("iframe").elementHandle())!.contentFrame())!);
   await screen.getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get the code" })).toHaveAttribute("href", "/screens/inbox-screen");
@@ -810,3 +820,15 @@ test("the drawing in the footer stands still for less motion", async ({ page }) 
   await page.mouse.move(box.x + 1200, box.y + 60);
   expect(await drawing(page)).toBe(first);
 });
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test(`the last row of the footer opens the legal pages, ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "/pricing");
+    for (const name of ["Privacy", "Terms", "Refunds"]) {
+      await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+      await page.waitForURL(`**/${name.toLowerCase()}`);
+      await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    }
+  });
+}

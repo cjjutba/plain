@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-koala",
+  "title": "Koala icon",
+  "description": "It wiggles its ears.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/koala.tsx",
+      "content": "import { Icon, blink, jiggle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ears\", as: \"body\", d: \"M6 5.25a2.4 2.4 0 1 1 -4.8 0a2.4 2.4 0 1 1 4.8 0Z\", low: true },\n  { part: \"ears\", as: \"body\", d: \"M14.8 5.25a2.4 2.4 0 1 1 -4.8 0a2.4 2.4 0 1 1 4.8 0Z\", low: true },\n  { part: \"head\", as: \"body\", d: \"M13.25 8.75a5.25 5.25 0 1 1 -10.5 0a5.25 5.25 0 1 1 10.5 0Z\", over: true, low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.5 8.25h.1M10.4 8.25h.1\", cut: true },\n  { part: \"nose\", as: \"body\", d: \"M8 8h0c.68 0 1.1 .42 1.1 1.1v1.3c0 .68-.42 1.1-1.1 1.1h0c-.68 0-1.1-.42-1.1-1.1v-1.3c0-.68 .42-1.1 1.1-1.1Z\", cut: true, stone: true },\n]\n\n/* It wiggles its ears. */\nconst motion: IconMotion = {\n  ears: jiggle(6, \"8px 9px\"),\n  head: swing(4),\n  eyes: blink(\"8px 8.25px\"),\n  nose: swing(4),\n}\n\nfunction KoalaIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { KoalaIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/koala.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

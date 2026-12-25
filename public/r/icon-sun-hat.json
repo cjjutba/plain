@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-sun-hat",
+  "title": "Sun hat icon",
+  "description": "The brim flaps in the wind.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/sun-hat.tsx",
+      "content": "import { Icon, stretch, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"crown\", as: \"body\", d: \"M8 3c2.6 0 3.9 1.9 4.25 6.25h-8.5C4.1 4.9 5.4 3 8 3Z\", low: true },\n  { part: \"ribbon\", as: \"line\", d: \"M4 7.25h8\", cut: true, stone: true },\n  { part: \"brim\", as: \"body\", d: \"M3.75 9.25h8.5c1.6 0 2.4.45 2.4 1.2C14.65 11.9 11.9 13 8 13s-6.65-1.1-6.65-2.55c0-.75.8-1.2 2.4-1.2Z\", low: true },\n]\n\n/* The brim flaps in the wind. */\nconst motion: IconMotion = {\n  crown: swing(6, \"8px 12px\"),\n  ribbon: swing(6, \"8px 12px\"),\n  brim: stretch(1.06, \"8px 11px\"),\n}\n\nfunction SunHatIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SunHatIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/sun-hat.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

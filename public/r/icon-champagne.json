@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-champagne",
+  "title": "Champagne icon",
+  "description": "The bubbles rise.",
+  "registryDependencies": [
+    "@plain/icon"
+  ],
+  "files": [
+    {
+      "path": "components/icons/champagne.tsx",
+      "content": "import { Icon, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"glass\", as: \"body\", d: \"M5 1.5h6l-.25 5.25c-.1 2.1-1 3.25-2.75 3.25S5.35 8.85 5.25 6.75Z\", low: true },\n  { part: \"bubbles\", as: \"line\", d: \"M7.25 7.25h.1M8.75 5.25h.1M7.4 3.5h.1\", cut: true, stone: true },\n  { part: \"stem\", as: \"line\", d: \"M8 10v4.5M5.25 14.5h5.5\" },\n]\n\n/* The bubbles rise. */\nconst motion: IconMotion = {\n  glass: swing(6, \"8px 14.5px\"),\n  bubbles: nudge(0, -0.8),\n  stem: swing(6, \"8px 14.5px\"),\n}\n\nfunction ChampagneIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChampagneIcon }\n",
+      "type": "registry:component",
+      "target": "@components/icons/champagne.tsx"
+    }
+  ],
+  "type": "registry:component"
+}
