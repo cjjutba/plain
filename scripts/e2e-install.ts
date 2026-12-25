@@ -171,7 +171,6 @@ function serveRegistry() {
 function targetOf(file: RegistryFile) {
   if (file.target) return file.target.replace(/^~\//, "").replace(/^@(components|lib|hooks|ui)\//, (_, alias: string) => (alias === "ui" ? "components/ui/" : alias + "/"));
   if (file.type === "registry:ui") return "components/ui/" + basename(file.path);
-  if (isWindows) return "components/" + basename(file.path);
   return file.path;
 }
 
@@ -243,8 +242,7 @@ async function scaffold() {
     await retry("shadcn init -t vite", () => {
       rmSync(app, { recursive: true, force: true });
       const args = ["init", "-t", "vite", "-n", "app", "-b", "radix", "-p", "nova", "-y", "--no-monorepo"];
-      if (flags.shadcn === "local") return run(bin(root, "shadcn"), args, { cwd: work, log: "scaffold" });
-      return run("pnpm", ["dlx", "shadcn@" + flags.shadcn, ...args], { cwd: work, log: "scaffold" });
+      return shadcn(args, "scaffold", work);
     });
   }
   if (!existsSync(join(app, "package.json"))) throw new Error("The scaffold wrote no package.json in " + app);

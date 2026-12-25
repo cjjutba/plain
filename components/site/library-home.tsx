@@ -77,7 +77,7 @@ export function LibraryHome({ className }: { className?: string }) {
                   <Link href={name.href} className="truncate rounded-sm text-[clamp(17px,1.5vw,20px)] leading-[1.4] font-medium tracking-[-0.02em] transition-colors hover:text-ink-2 focus-ring visitor:text-[clamp(16px,1.5vw,19px)] visitor:leading-[1.35]">
                     {name.label}
                   </Link>
-                  {name.pro && <ProBadge />}
+                  {name.pro && <ProBadge small />}
                 </li>
               ))}
             </ul>

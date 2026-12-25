@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "shine", as: "line", d: "M9.06 6.94l-2.12 2.12", cut: true, stone: true },
 ]
 
-/* It flips over in the air. */
+/* It rocks and comes to rest. */
 const motion: IconMotion = {
   bone: swing(-20),
   shine: swing(-20),

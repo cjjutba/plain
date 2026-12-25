@@ -263,7 +263,7 @@ export type LinenSupportScreenProps = {
   attributes?: SupportAttribute[]
   /** Who is writing an answer right now: the id of the conversation, and of the teammate. */
   replying?: Record<string, string>
-  /** The time it is, ISO. It runs on from there. Without it, the time of the newest message. */
+  /** The time it is, ISO. It runs on from there. Without it, the time of the newest message until the page runs, then the clock of the device. */
   now?: string
   /** Where the clock is, such as "Europe/Lisbon". */
   timeZone?: string
@@ -3056,7 +3056,7 @@ function Composer({
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" data-density="comfortable" className={cn(look, popup, menuBox, "w-[285px] [&_[data-slot=dropdown-menu-item]]:min-h-8")} onCloseAutoFocus={backIfLost}>
               <DropdownMenuItem disabled={!ready} onSelect={() => send({ close: true })}>
-                <SendCloseSign /> {words} and close <Keys signs={[mod, "Shift", "Enter"]} />
+                <SendCloseSign /> {words} and close <Keys signs={[mod, "⇧", "Enter"]} />
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="pt-2 text-[13.5px] font-semibold">{words} and snooze</DropdownMenuLabel>

@@ -8,9 +8,9 @@ import { ProBadge } from "./pro-badge";
 export function libraryPages(): LibraryPage[] {
   const count = navCounts();
   return [
-    { href: "/products", label: "Products", count: count["/products"], art: <ProductsArt />, badge: <ProBadge /> },
+    { href: "/products", label: "Products", count: count["/products"], art: <ProductsArt />, badge: <ProBadge small /> },
     { href: "/screens", label: "Screens", count: count["/screens"], art: <ScreensArt /> },
-    { href: "/blocks", label: "Blocks", count: count["/blocks"], art: <BlocksArt /> },
+    { href: "/blocks", label: "Blocks", count: count["/blocks"], art: <BlocksArt />, badge: <ProBadge /> },
     { href: "/components", label: "Components", count: count["/components"], art: <ComponentsArt /> },
     { href: "/icons", label: "Icons", count: count["/icons"], art: <IconsArt /> },
   ];

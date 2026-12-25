@@ -579,7 +579,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
       <span className="block overflow-hidden rounded-[inherit] bg-fill pt-2.5 pl-3 in-aria-selected:bg-hover">
         <span className="flex h-5 items-center gap-1.5 pr-3">
           <span className="truncate text-[13.5px] font-medium">{entry.title.split(" and ")[0]}</span>
-          {entry.pro && <ProBadge className="shrink-0" />}
+          {entry.pro && <ProBadge small />}
         </span>
         <span className="mt-2.5 block aspect-[1.7] overflow-hidden rounded-tl-[8px] border-t border-l border-line bg-page">{entry.thumb && <Thumb {...entry.thumb} />}</span>
       </span>
@@ -610,7 +610,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
       <span className="block aspect-[1.6] overflow-hidden rounded-[10px] border border-line bg-page">{thumb ? <Thumb {...thumb} /> : entry.shapes && <Shapes entry={entry} className="m-auto h-full w-7" />}</span>
       <span className="mt-2 flex items-center gap-1.5 px-0.5">
         <span className="truncate text-[13.5px] font-medium">{entry.title}</span>
-        {entry.pro && <ProBadge className="shrink-0" />}
+        {entry.pro && <ProBadge small />}
       </span>
       <span aria-hidden={!told} className="block h-[18px] truncate px-0.5 text-[12.5px] text-ink-2">
         {note || (entry.kind === "set" ? "Group of screens" : entry.kind === "product" ? "Whole product" : entry.kind === "icon" ? "Icon" : "")}
