@@ -66,6 +66,27 @@ describe("a long list", () => {
     expect(picked).toHaveBeenLastCalledWith("City 299", expect.anything())
   })
 
+  test("options that no function makes are all drawn, and the arrows reach them whatever their values", async () => {
+    render(
+      <Combobox items={cities(150)}>
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent>
+          <ComboboxList>
+            {cities(150).map((name) => (
+              <ComboboxItem key={name} value={name.toUpperCase()}>
+                {name}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    )
+    await userEvent.click(screen.getByRole("combobox"))
+    expect(options()).toHaveLength(150)
+    await userEvent.keyboard("{ArrowDown>150/}")
+    expect(highlighted()?.textContent).toBe("City 149")
+  })
+
   test("opens at the picked option, however far down", async () => {
     render(<Picker items={cities(1000)} defaultValue="City 700" />)
     await userEvent.click(screen.getByRole("combobox"))
