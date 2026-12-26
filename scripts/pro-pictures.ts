@@ -8,6 +8,7 @@
  *   pnpm pro:pictures --url http://localhost:4000
  *   pnpm pro:pictures --at-once 10           for many of them, with Plain Pro built and started
  *   pnpm pro:pictures --links                no pictures, only where the links are
+ *   pnpm pro:pictures --addresses            no pictures, only the address of each screen
  *
  * Pictures land in public/pro and their sizes in content/pro/pictures.json.
  * A screen gets one in each mode, one at phone width, and up to three of its
@@ -33,6 +34,7 @@ import { HIDE, fourAtOnce, siteUrl } from "./pictures";
 const FOLDER = "public/pro";
 const SIZES = "content/pro/pictures.json";
 const LINKS = "content/pro/links";
+const ADDRESSES = "content/pro/addresses.json";
 const WIDE = { width: 1440, height: 900 };
 const TABLET = { width: 900, height: 900 };
 /* Tall enough to hold every close-up. */
@@ -46,6 +48,8 @@ const many = args.indexOf("--at-once");
 const lanes = many < 0 ? 4 : Number(args.splice(many, 2)[1]);
 const only = args.indexOf("--links");
 const onlyLinks = only >= 0 && args.splice(only, 1).length > 0;
+const addressesAt = args.indexOf("--addresses");
+const onlyAddresses = addressesAt >= 0 && args.splice(addressesAt, 1).length > 0;
 const asked = new Set(args);
 
 /** The files this run took. */
@@ -794,7 +798,15 @@ async function shrink(files: string[]) {
   await fourAtOnce(queue, ([from, to]) => sharp(from).resize({ width: SMALL }).avif({ quality: 50, effort: 3 }).toFile(to));
 }
 
+/** The address of each screen, for its live preview. One that something has to be pressed for has none. */
+function writeAddresses() {
+  const all = catalogue.products.flatMap((product) => [...placesOf(product).places].flatMap(([name, { path, act }]) => (act || path.startsWith("/view/") ? [] : [[name, path]])));
+  writeFileSync(ADDRESSES, `${JSON.stringify(Object.fromEntries(all), null, 1)}\n`);
+}
+
 async function run() {
+  writeAddresses();
+  if (onlyAddresses) return;
   const all = [...catalogue.products.flatMap(shotsOfProduct), ...catalogue.sets.flatMap((set) => set.screens.flatMap((screen) => shotsOfScreen(set.id, screen)))];
   const queue = all.filter((shot) => !onlyLinks || hasLinks(shot)).filter((shot) => (onlyLinks && !asked.size) || (asked.size ? shot.of.some((name) => asked.has(name)) || asked.has(shot.file) : !sizes[shot.file] || !existsSync(join(FOLDER, `${shot.file}.avif`))));
   console.log(`${queue.length} of ${all.length} pictures to ${onlyLinks ? "read the links of" : "take"}`);

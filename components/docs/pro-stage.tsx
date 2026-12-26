@@ -20,13 +20,15 @@ import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
 import { ProLinksLayer } from "./pro-links";
-import { useProOpen } from "./pro-open";
+import { PRO_ALLOWS, useHere, useProOpen } from "./pro-open";
 
 export type ProView = {
   id: string;
   label: string;
   /** Where it runs in Plain Pro. */
   live: string;
+  /** Its picture shows the page at that address. */
+  exact?: boolean;
   pictures?: Pictures;
   /** The name of its picture. Links on other pictures lead to it by this. */
   name?: string;
@@ -78,14 +80,84 @@ const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
 const OVER = "border border-line bg-raised text-ink shadow-float";
 const SIZES = "(min-width: 1200px) 1152px, 100vw";
 
+/** Something that runs, with its picture over it until it is there. */
+function Live({ src, title, phone, picture }: { src: string; title: string; phone: boolean; picture?: React.ReactNode }) {
+  const [there, setThere] = useState(false);
+  const loads = useRef(0);
+  const soon = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /* The frame goes when the page is left, so it starts again from its picture. */
+  useEffect(
+    () => () => {
+      clearTimeout(soon.current);
+      loads.current = 0;
+      setThere(false);
+    },
+    [],
+  );
+  /* The frame is on another address, so all this hears is that a page has loaded. An app comes second, after the page that signs someone in. */
+  const last = src.includes("/preview?") ? 2 : 1;
+  const onLoad = () => {
+    clearTimeout(soon.current);
+    soon.current = setTimeout(() => setThere(true), ++loads.current >= last ? 400 : 4000);
+  };
+  return (
+    <div className={cn(PAGE, phone ? NARROW : WIDE)}>
+      <BlockFrame src={src} title={title} width={phone ? 390 : 1280} height={phone ? 780 : 800} onLoad={onLoad} allow={PRO_ALLOWS} />
+      {picture && <div className={cn("pointer-events-none absolute inset-0 bg-page transition-opacity duration-(--motion-base) motion-reduce:transition-none", there && "opacity-0")}>{picture}</div>}
+    </div>
+  );
+}
+
+const PRO_ORIGIN = PRO_URL && URL.canParse(PRO_URL) ? new URL(PRO_URL).origin : undefined;
+
+/** Escape in an app that has no use for it closes the dialog around it, like anywhere else in the dialog. */
+function useEscapeFrom(running: boolean) {
+  useEffect(() => {
+    if (!running) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin === PRO_ORIGIN && e.data?.key === "Escape") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [running]);
+}
+
+/** A component or a block that runs, at its real size. It says how tall it is. */
+function LivePart({ src, title, phone }: { src: string; title: string; phone: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(0);
+  const here = useHere();
+  const silent = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin === PRO_ORIGIN && e.source === frame.current?.contentWindow && typeof e.data?.height === "number") setHeight(Math.min(1200, Math.ceil(e.data.height)));
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      clearTimeout(silent.current);
+      window.removeEventListener("message", onMessage);
+    };
+  }, []);
+  /* Plain Pro on your own computer doesn't say it. */
+  const onLoad = () => {
+    clearTimeout(silent.current);
+    silent.current = setTimeout(() => setHeight((said) => said || 800), 1000);
+  };
+  return (
+    <div className={cn(PAGE, WIDE, phone && "max-w-[390px]")}>
+      {here && <iframe ref={frame} src={src} title={title} loading="lazy" allow={PRO_ALLOWS} onLoad={onLoad} className="block min-h-[min(420px,50dvh)] w-full border-0" style={{ height }} />}
+    </div>
+  );
+}
+
 /**
- * The preview of something in Plain Pro. Everyone sees pictures first. The links on the
+ * The preview of something in Plain Pro. The preview of a product is pictures, and the links on the
  * pictures of a product can be pressed, so it can be clicked through like the app. There is
  * nothing under them: the size comes
  * from the page (product-preview.tsx), the mode from the site, and the app
  * itself has a window of its own (components/site/product-window.tsx).
- * For the rest, where Plain Pro is open for this browser (pro-open.ts), Try it puts the real
- * thing in the same place, and Full screen opens it in a tab of its own.
+ * For the rest, where Plain Pro is open (pro-open.ts), the real thing runs in the same place, over
+ * its picture until it is there. Full screen opens it in a tab of its own, and so does Try it on a phone.
  */
 export function ProStage({
   title,
@@ -97,6 +169,7 @@ export function ProStage({
   start,
   at: given,
   size,
+  apart,
 }: {
   title: string;
   /** The first one shows first. */
@@ -115,8 +188,10 @@ export function ProStage({
   at?: string;
   /** The size of a product, which is picked outside of this. */
   size?: Size;
+  /** A screen that belongs to no product. */
+  apart?: boolean;
 }) {
-  const open = useProOpen() && !product;
+  const open = useProOpen(apart) === true && !product;
   const onPhone = useOnPhone();
   const links = useLinks(product);
   const [picked, setPicked] = useState<Mode | undefined>(own);
@@ -125,19 +200,20 @@ export function ProStage({
   const [walked, setAt] = useState(start ?? views[0].id);
   /** The pages someone came through, for the back button. */
   const [before, setBefore] = useState<string[]>([]);
-  /** The view that runs. Another one starts as a picture again, but not inside a product that is running. */
-  const [tried, setTried] = useState<string>();
   const stage = useRef<HTMLDivElement>(null);
   const names = useMemo(() => new Map(views.flatMap((one) => (one.name ? [[one.name, one] as const] : []))), [views]);
 
   const view = views.find((one) => one.id === (given ?? walked)) ?? views[0];
   const pictures = view.pictures ?? {};
-  const running = open && tried === view.id;
+  /* There is no room for an app inside a page on a phone. */
+  const running = open && !onPhone;
   const siteMode = useFrameMode(running);
+  useEscapeFrom(running);
   const mode = picked ?? siteMode;
   /* Until someone picks a size, a phone gets the picture of the page on a phone. CSS does that, so it is right before this has loaded. */
   const follows = !device && Boolean(pictures.phone) && !part;
   const phone = (device ? device === "phone" : onPhone && !part) && (running || Boolean(pictures.phone));
+  const shownNow = phone ? pictures.phone && phonePictures(pictures) : (pictures.light ?? pictures.dark) && pictures;
   const src = `${PRO_URL}${view.live}${view.live.includes("?") ? "&" : "?"}mode=${mode}`;
   /* A view with one picture has it in one mode, so there is nothing to switch. */
   const modes = running || Boolean(pictures.light && pictures.dark && !phone);
@@ -145,7 +221,6 @@ export function ProStage({
 
   const show = (id: string) => {
     setAt(id);
-    if (tried) setTried(id);
     /* The list is under the preview, so on a small window the preview can be out of sight. */
     if (stage.current && stage.current.getBoundingClientRect().top < 0) stage.current.scrollIntoView({ block: "start" });
   };
@@ -192,15 +267,10 @@ export function ProStage({
       )}
       <div ref={stage} className="scroll-mt-20">
         <div className="relative grid justify-items-center">
-          {running ? (
-            <BlockFrame
-              key={src}
-              src={src}
-              title={`${title}, ${view.label}`}
-              width={phone ? 390 : 1280}
-              height={phone ? 780 : 800}
-              className={cn(PAGE, phone ? NARROW : WIDE)}
-            />
+          {running && part ? (
+            <LivePart key={src} src={src} title={`${title}, ${view.label}`} phone={phone} />
+          ) : running ? (
+            <Live key={`${src} ${phone}`} src={src} title={`${title}, ${view.label}`} phone={phone} picture={view.exact && shownNow && <ProPicture pictures={shownNow} mode={mode} alt="" sizes={SIZES} eager />} />
           ) : part ? (
             <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("min-h-[min(420px,50dvh)] w-full p-4 sm:p-8", WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
           ) : (
@@ -235,12 +305,7 @@ export function ProStage({
           )}
           {open && !running && (
             <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-              <Button size="lg" className="pointer-events-auto shadow-pop max-sm:hidden" onClick={() => setTried(view.id)}>
-                <PlayIcon />
-                Try it
-              </Button>
-              {/* There is no room for an app inside a page on a phone. */}
-              <Button asChild size="lg" className="pointer-events-auto shadow-pop sm:hidden">
+              <Button asChild size="lg" className="pointer-events-auto shadow-pop">
                 <a href={src} target="_blank" rel="noreferrer">
                   <PlayIcon />
                   Try it

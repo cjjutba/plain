@@ -1,32 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 
-import { useSeen, useStill } from "./seen";
+import { useTurns } from "./home-swap";
 
-/** A few working parts that use themselves: the switch turns and the bar follows. Nobody can press them. */
+/** A few working parts that use themselves: the switch turns on, the bar fills, the button is pressed, and it all goes back. Nobody can press them. */
 export function HomeParts() {
-  const [ref, seen] = useSeen<HTMLDivElement>();
-  const still = useStill();
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!seen || still) return;
-    const timer = setInterval(() => setOn((now) => !now), 2400);
-    return () => clearInterval(timer);
-  }, [seen, still]);
+  const [ref, turn] = useTurns<HTMLDivElement>(1100, 400);
+  /* It starts, and stands still, with everything on. */
+  const step = (turn + 1) % 4;
   return (
     <div ref={ref} className="mx-auto grid h-full w-[min(230px,78%)] content-center gap-6">
       <div className="flex items-center justify-between text-[14px]">
         Weekly summary
-        <Switch checked={on} aria-label="Weekly summary" />
+        <Switch checked={step < 3} aria-label="Weekly summary" />
       </div>
-      <Progress value={on ? 72 : 38} aria-label="Storage" />
+      <Progress value={step === 1 || step === 2 ? 72 : 38} aria-label="Storage" />
       <div className="flex gap-2">
-        <Button className="flex-1">Save</Button>
+        <Button className={cn("flex-1", step === 2 && "home-press")}>Save</Button>
         <Button variant="secondary" className="flex-1">
           Cancel
         </Button>

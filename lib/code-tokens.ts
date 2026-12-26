@@ -18,12 +18,25 @@ export const TOKEN_COLOUR: Record<CodeToken["kind"], string> = {
  * never fails, and the texts of a line always join back to that line. Strings
  * and comments that run over several lines keep their colour on each of them.
  * `js` covers ts and tsx. JSX text between tags is read as code.
+ *
+ * An editor reads its text again with every key, so a reader keeps what it knew
+ * at the start of each line. It starts again at the last line the change can't
+ * have touched, and stops at the first line after it that starts as it did
+ * before. `tokenize` and `codeReader` always give the same colours: see the
+ * test that types at random.
  */
 
 type Kind = CodeToken["kind"]
 type Push = (text: string, kind: Kind) => void
 /** A sticky pattern, and the kind of what it matches (or a way to decide). */
 type Rule = [RegExp, Kind | ((match: RegExpExecArray, code: string, end: number, push: Push) => void)]
+/** All a language remembers from the lines before. Empty at the start of a text. */
+type State = readonly (string | number | boolean)[]
+/** Told about each line that starts between two tokens. True means that the rest is known. */
+type Mark = (at: number, state: State) => boolean
+type Scan = (code: string, push: Push, from: number, state: State, mark: Mark) => void
+
+const NONE: State = []
 
 const words = (list: string) => new Set(list.split(" "))
 
@@ -33,9 +46,9 @@ function after(code: string, at: number) {
   return code[at] ?? ""
 }
 
-function run(code: string, rules: Rule[], push: Push) {
-  let at = 0
+function run(code: string, rules: Rule[], push: Push, at = 0, mark?: (at: number) => boolean) {
   scan: while (at < code.length) {
+    if (mark && code[at - 1] === "\n" && mark(at)) return
     for (const [pattern, kind] of rules) {
       pattern.lastIndex = at
       const match = pattern.exec(code)
@@ -50,7 +63,8 @@ function run(code: string, rules: Rule[], push: Push) {
   }
 }
 
-const SPACE: Rule = [/\s+/y, "plain"]
+/* Ends with the line, so the next line starts between two tokens. */
+const SPACE: Rule = [/[^\S\n]*\n|[^\S\n]+/y, "plain"]
 const NUMBER: Rule = [/(?:0[xXbBoO][\da-fA-F_]+|(?:\d[\d_]*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)n?\b/y, "number"]
 const BLOCK_COMMENT: Rule = [/\/\*[\s\S]*?(?:\*\/|$)/y, "comment"]
 const DOUBLE: Rule = [/"[^"\\\n]*(?:\\[\s\S][^"\\\n]*)*"?/y, "string"]
@@ -94,11 +108,11 @@ const JS_WORDS = words(
 /** A slash after one of these starts a pattern and not a division. */
 const BEFORE_REGEX = words("( , = : [ ! & | ? { } ; + - * % < > ^ ~ return typeof case of in delete void throw new yield await else do")
 
-function js(code: string, push: Push) {
+function js(code: string, push: Push, at: number, state: State, mark: Mark) {
   // What came last that was not a space or a comment.
-  let last = ""
+  let last = (state[0] ?? "") as string
   // One entry for each open template string: how deep its `${` braces are.
-  const templates: number[] = []
+  const templates = state.slice(1) as number[]
   const say: Push = (text, kind) => {
     if (kind !== "comment" && text.trim()) last = text
     push(text, kind)
@@ -140,8 +154,8 @@ function js(code: string, push: Push) {
   ]
   const regex = /\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*/y
 
-  let at = 0
   scan: while (at < code.length) {
+    if (code[at - 1] === "\n" && mark(at, [last, ...templates])) return
     const char = code[at]!
     if (char === "`") {
       say("`", "string")
@@ -184,9 +198,9 @@ function js(code: string, push: Push) {
 
 const BASH_WORDS = words("case do done elif else esac export fi for function if in local read return select set then unset until while")
 
-function bash(code: string, push: Push) {
+function bash(code: string, push: Push, from: number, state: State, mark: Mark) {
   // The first word of a command is its name.
-  let command = true
+  let command = (state[0] ?? true) as boolean
   const say: Push = (text, kind) => {
     if (kind !== "comment" && text.trim()) command = false
     push(text, kind)
@@ -212,7 +226,7 @@ function bash(code: string, push: Push) {
       }
     }],
     [/[=<>\\$]/y, "punctuation"],
-  ], push)
+  ], push, from, (at) => mark(at, [command]))
 }
 
 const PYTHON_WORDS = words(
@@ -233,10 +247,10 @@ const PYTHON: Rule[] = [
   [/[()[\]{},;.:=<>!+\-*/%|&^~@]/y, "punctuation"],
 ]
 
-function css(code: string, push: Push) {
-  let depth = 0
+function css(code: string, push: Push, from: number, state: State, mark: Mark) {
+  let depth = (state[0] ?? 0) as number
   // Between the colon and the end of a declaration.
-  let value = false
+  let value = (state[1] ?? false) as boolean
   run(code, [
     SPACE,
     BLOCK_COMMENT,
@@ -262,10 +276,10 @@ function css(code: string, push: Push) {
       push(m[0], "punctuation")
     }],
     [/[()[\],.>+~*=!&]/y, "punctuation"],
-  ], push)
+  ], push, from, (at) => mark(at, [depth, value]))
 }
 
-function markup(code: string, push: Push) {
+function markup(code: string, push: Push, at: number, state: State, mark: Mark) {
   const open = /<!--[\s\S]*?(?:-->|$)|<![^>]*>?|<\/?[A-Za-z][\w:.-]*/g
   const attribute: Rule[] = [
     SPACE,
@@ -276,13 +290,27 @@ function markup(code: string, push: Push) {
     [/[^\s"'=<>/]+/y, "name"],
   ]
   const tagEnd = /(?:"[^"]*"?|'[^']*'?|[^"'<>])*/y
-  let at = 0
-  while (at < code.length) {
+  let done = false
+  /* The code in a script or a style, up to the tag that closes it. */
+  const embedded = (name: string, inner: State) => {
+    const close = new RegExp(`</${name}`, "ig")
+    close.lastIndex = at
+    const end = close.exec(code)?.index ?? code.length
+    const start = at
+    const scan = name === "script" ? js : css
+    scan(code.slice(start, end), push, 0, inner, (line, now) => (done = mark(start + line, [name, ...now])))
+    at = end
+  }
+  if (state.length) embedded(state[0] as string, state.slice(1))
+  while (at < code.length && !done) {
+    if (code[at - 1] === "\n" && mark(at, NONE)) return
     open.lastIndex = at
     const found = open.exec(code)
     const start = found ? found.index : code.length
     if (start > at) {
-      run(code.slice(at, start), [[/&#?\w+;/y, "number"], [/[^&]+/y, "plain"]], push)
+      const from = at
+      run(code.slice(from, start), [[/&#?\w+;/y, "number"], [/[^&\n]+|\n/y, "plain"]], push, 0, (line) => (done = mark(from + line, NONE)))
+      if (done) return
     }
     if (!found) return
     const tag = found[0]
@@ -304,23 +332,14 @@ function markup(code: string, push: Push) {
       at++
     }
     const name = tag.slice(slash).toLowerCase()
-    if (slash === 1 && (name === "script" || name === "style") && !inside.endsWith("/")) {
-      const close = new RegExp(`</${name}`, "ig")
-      close.lastIndex = at
-      const end = close.exec(code)?.index ?? code.length
-      if (name === "script") js(code.slice(at, end), push)
-      else css(code.slice(at, end), push)
-      at = end
-    }
+    if (slash === 1 && (name === "script" || name === "style") && !inside.endsWith("/")) embedded(name, NONE)
   }
 }
 
-function yaml(code: string, push: Push) {
+function yaml(code: string, push: Push, from: number, state: State, mark: Mark) {
   // Lines indented past this belong to a `|` or `>` block.
-  let block = -1
-  const lines = code.split("\n")
-  lines.forEach((line, index) => {
-    if (index) push("\n", "plain")
+  let block = (state[0] ?? -1) as number
+  const read = (line: string) => {
     const indent = line.length - line.trimStart().length
     if (block >= 0) {
       if (!line.trim() || indent > block) return push(line, "string")
@@ -341,13 +360,24 @@ function yaml(code: string, push: Push) {
       [/(?:true|false|null|~)(?=\s*(?:$|#|,|\]|\}))/y, "keyword"],
       [/[^\s#:{}[\],](?:[^#:{}[\],\n]|:(?!\s)|(?<!\s)#)*/y, "string"],
     ], push)
-  })
+  }
+  for (let at = from; ; ) {
+    if (at && mark(at, [block])) return
+    const end = code.indexOf("\n", at)
+    read(code.slice(at, end < 0 ? code.length : end))
+    if (end < 0) return
+    push("\n", "plain")
+    at = end + 1
+  }
 }
 
-const LANGUAGES: Record<Exclude<CodeLanguage, "text">, (code: string, push: Push) => void> = {
-  sql: (code, push) => run(code, SQL, push),
-  json: (code, push) => run(code, JSON_RULES, push),
-  python: (code, push) => run(code, PYTHON, push),
+const plain = (rules: Rule[]): Scan => (code, push, from, _, mark) => run(code, rules, push, from, (at) => mark(at, NONE))
+
+const LANGUAGES: Record<CodeLanguage, Scan> = {
+  text: plain([[/[^\n]+|\n/y, "plain"]]),
+  sql: plain(SQL),
+  json: plain(JSON_RULES),
+  python: plain(PYTHON),
   js,
   bash,
   html: markup,
@@ -355,25 +385,128 @@ const LANGUAGES: Record<Exclude<CodeLanguage, "text">, (code: string, push: Push
   yaml,
 }
 
-/** One list of tokens per line. */
-export function tokenize(code: string, language: CodeLanguage = "text"): CodeToken[][] {
-  const scan = language === "text" ? undefined : LANGUAGES[language]
-  if (!scan) return code.split("\n").map((text) => (text ? [{ text, kind: "plain" }] : []))
+const STEP = 1024
+
+/*
+ * How many characters after a line its colours can depend on. Two for a string
+ * that stops at a backslash with nothing after it. `css` looks 500 ahead.
+ */
+const AHEAD: Partial<Record<CodeLanguage, number>> = { css: 512, html: 512 }
+
+type Read = {
+  code: string
+  language: CodeLanguage
+  lines: CodeToken[][]
+  /** Where each line starts. */
+  starts: number[]
+  /** What was known there. Nothing for a line that starts inside a token, such as a long comment. */
+  states: (State | undefined)[]
+}
+
+const sameState = (a: State, b: State) => a.length === b.length && a.every((item, i) => item === b[i])
+
+/** The index of the last line that starts at or before `position`. */
+export function lineAt(starts: number[], position: number) {
+  let low = 0
+  let high = starts.length - 1
+  while (low < high) {
+    const middle = (low + high + 1) >> 1
+    if (starts[middle]! <= position) low = middle
+    else high = middle - 1
+  }
+  return low
+}
+
+function read(code: string, language: CodeLanguage, was?: Read): Read {
+  // The line to start at, and where the text is the same again.
+  let first = 0
+  let same = Infinity
+  if (was) {
+    const short = Math.min(was.code.length, code.length)
+    // In large steps first, because the browser compares two long texts much faster than this loop.
+    let head = 0
+    while (head + STEP <= short && was.code.slice(head, head + STEP) === code.slice(head, head + STEP)) head += STEP
+    while (head < short && was.code[head] === code[head]) head++
+    let tail = 0
+    const oldEnd = was.code.length
+    const newEnd = code.length
+    while (tail + STEP <= short - head && was.code.slice(oldEnd - tail - STEP, oldEnd - tail) === code.slice(newEnd - tail - STEP, newEnd - tail)) tail += STEP
+    while (tail < short - head && was.code[oldEnd - 1 - tail] === code[newEnd - 1 - tail]) tail++
+    same = code.length - tail
+    first = lineAt(was.starts, Math.max(0, head - (AHEAD[language] ?? 2)))
+    while (!was.states[first]) first--
+  }
+  const moved = was ? code.length - was.code.length : 0
+  const from = was?.starts[first] ?? 0
 
   let line: CodeToken[] = []
   const lines = [line]
+  const starts = [from]
+  const states: Read["states"] = [was?.states[first] ?? NONE]
+  let at = from
+  // The line of the old text from which nothing changes.
+  let rest = -1
   const add = (text: string, kind: Kind) => {
     if (!text) return
     const last = line[line.length - 1]
     if (last && last.kind === kind) last.text += text
     else line.push({ text, kind })
   }
-  scan(code, (text, kind) => {
-    if (!text.includes("\n")) return add(text, kind)
-    text.split("\n").forEach((part, index) => {
-      if (index) lines.push((line = []))
-      add(part, kind)
-    })
+  const push: Push = (text, kind) => {
+    for (let start = 0; ; ) {
+      const end = text.indexOf("\n", start)
+      if (end < 0) {
+        add(start ? text.slice(start) : text, kind)
+        break
+      }
+      add(text.slice(start, end), kind)
+      start = end + 1
+      lines.push((line = []))
+      starts.push(at + start)
+      states.push(undefined)
+    }
+    at += text.length
+  }
+  LANGUAGES[language](code, push, from, states[0]!, (position, state) => {
+    if (was && position >= same) {
+      const old = lineAt(was.starts, position - moved)
+      const before = was.states[old]
+      if (was.starts[old] === position - moved && before && sameState(before, state)) {
+        rest = old
+        return true
+      }
+    }
+    states[states.length - 1] = state
+    return false
   })
-  return lines
+  if (!was) return { code, language, lines, starts, states }
+
+  // The line that was reached is the first of the rest, so the empty one that was opened for it goes.
+  const until = rest < 0 ? lines.length : lines.length - 1
+  const after = rest < 0 ? was.lines.length : rest
+  const join = <T>(old: T[], now: T[], end = old.slice(after)) => old.slice(0, first).concat(now.slice(0, until), end)
+  return {
+    code,
+    language,
+    lines: join(was.lines, lines),
+    starts: join(was.starts, starts, was.starts.slice(after).map((start) => start + moved)),
+    states: join(was.states, states),
+  }
+}
+
+/** One list of tokens per line. */
+export function tokenize(code: string, language: CodeLanguage = "text"): CodeToken[][] {
+  return read(code, language).lines
+}
+
+/**
+ * Reads one text again and again as it changes, and only the lines that a change
+ * can touch. The others are the same lists as before. `starts` says where each line starts.
+ */
+export function codeReader() {
+  let last: Read | undefined
+  return (code: string, language: CodeLanguage = "text"): { lines: CodeToken[][]; starts: number[] } => {
+    if (last?.code !== code || last.language !== language) last = read(code, language, last?.language === language ? last : undefined)
+    return last
+  }
 }

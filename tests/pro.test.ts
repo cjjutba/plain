@@ -32,7 +32,7 @@ test("the catalogue holds names and descriptions, and nothing else of Plain Pro"
       }
   };
   walk(catalogue);
-  expect(readdirSync("content/pro").sort()).toEqual(["catalogue.json", "links", "pictures.json"]);
+  expect(readdirSync("content/pro").sort()).toEqual(["addresses.json", "catalogue.json", "links", "pictures.json"]);
 });
 
 test("the links on the pictures of a product stay inside them, and lead to its other pages", () => {

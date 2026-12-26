@@ -59,13 +59,13 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "ai-assistant-app": { icon: MessageIcon, line: "Chat, projects, pictures, plans and settings.", added: "2026-12-24T11:00Z", kinds: ["ai", "creative"], cover: "pictures", signIn: "pill-auth-screen", video: true },
   "developer-cloud": { icon: CloudIcon, line: "Put apps online from their code.", added: "2026-12-24T18:46Z", kinds: ["developers"], cover: "deploy", signIn: "grid-auth-screen", video: true },
   "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", added: "2026-12-24T18:20Z", kinds: ["business"], cover: "answer", start: "forms", signIn: "panel-auth-screen", video: true },
-  "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", added: "2026-12-24T17:52Z", kinds: ["business", "developers"], cover: "home", signIn: "sky-auth-screen" },
+  "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", added: "2026-12-24T17:52Z", kinds: ["business", "developers"], cover: "home", signIn: "sky-auth-screen", video: true },
   "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", added: "2026-12-24T18:31Z", kinds: ["money"], cover: "overview", signIn: "lilac-auth-screen", video: true },
   "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", added: "2026-12-24T16:23Z", kinds: ["developers"], cover: "overview", signIn: "circuit-auth-screen", video: true },
   "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", added: "2026-12-24T16:58Z", kinds: ["creative"], cover: "look-around", signIn: "gallery-auth-screen", video: true },
   "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", added: "2026-12-24T17:16Z", kinds: ["ai", "developers"], cover: "overview", signIn: "lattice-auth-screen", video: true },
-  "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", added: "2026-12-24T17:30Z", kinds: ["ai", "business"], cover: "check", signIn: "dialog-auth-screen" },
-  "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", added: "2026-12-24T19:03Z", kinds: ["money"], cover: "take", signIn: "wave-auth-screen" },
+  "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", added: "2026-12-24T17:30Z", kinds: ["ai", "business"], cover: "check", signIn: "dialog-auth-screen", video: true },
+  "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", added: "2026-12-24T19:03Z", kinds: ["money"], cover: "take", signIn: "wave-auth-screen", video: true },
 };
 
 /** The product that starts from this screen. */

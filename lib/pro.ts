@@ -3,7 +3,8 @@
  * content/pro/catalogue.json and the sizes of the pictures from
  * content/pro/pictures.json. Two scripts write those files from Plain Pro
  * (scripts/pro-sync.ts and scripts/pro-pictures.ts), so never edit them by hand.
- * The second one also writes content/pro/links, which the preview loads itself.
+ * The second one also writes content/pro/links, which the preview loads itself, and
+ * content/pro/addresses.json, where each screen is in its app.
  *
  * There is no Pro code in this repository, because it is public.
  */
