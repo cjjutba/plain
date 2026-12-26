@@ -27,9 +27,6 @@ export function liveOf(piece: ProPiece) {
   return href ? inApp(href) : `/view/${(piece as Exclude<ProPiece, { kind: "flow" }>).part.name}`;
 }
 
-/** Whether its picture shows the page it opens on. Some pictures show what a few presses later is there. */
-export const isExact = (piece: ProPiece) => piece.picture in ADDRESSES;
-
 /** The preview of a whole product: its first page, where each flow starts, and the screens only a link leads to. */
 export function stageOf(product: ProProduct) {
   const { start } = SHOWCASE[product.slug];

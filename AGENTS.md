@@ -129,7 +129,9 @@ when a task leaves you a choice.
 - `lib/new.ts`: how many days a product is new. Its badge (`components/site/new-badge.tsx`), the New tab and the
   "Newest" sort go by it and go away by themselves, in the browser. A new product needs only its real `added` time.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
-  product opens its flow or part in a dialog. The card is still a link to its own page.
+  product opens its flow or part in a dialog as large as the window. The card is still a link to its own page.
+  `product-morph.ts` grows the preview out of its card and back. The dialog has no X and no switches: it has a
+  back arrow, a bookmark, View preview and the arrows to the next one.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
   search asks for it at `/api/library`.
 - `components/site/search-dialog.tsx`: the site search. `lib/find.ts` ranks the list

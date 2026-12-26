@@ -519,11 +519,63 @@ test.describe("desktop", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL(/#flows$/);
-    await expect(cards.first()).toBeFocused();
+    /* Back to the card of the one that was looked at last. */
+    await expect(cards.nth(1)).toBeFocused();
     /* The same address, opened on its own, is a page. */
     await open(page, address);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
+  });
+
+  test("a card grows into its preview and the preview goes back into its card, also after the arrow keys and halfway", async ({ page }) => {
+    await open(page, "/products/ai-assistant-app#flows");
+    const cards = page.getByRole("tabpanel", { name: /^Flows/ }).getByRole("link");
+    const dialog = page.getByRole("dialog");
+    await cards.first().click();
+    await expect(dialog.getByRole("link", { name: "View preview" })).toHaveAttribute("target", "_blank");
+    await expect(dialog.getByRole("button", { name: "Close" })).toHaveCount(0);
+    await expect(dialog.getByText("Made of")).toHaveCount(0);
+
+    /* Where the preview is in each frame until it is gone. */
+    const watch = () =>
+      page.evaluate(() => {
+        const seen: DOMRect[] = [];
+        const look = () => {
+          const now = document.querySelector("[role=dialog] [data-preview]");
+          if (!now) return Object.assign(window, { last: seen.at(-1) });
+          seen.push(now.getBoundingClientRect());
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+    /* Far enough that the card is under the window. */
+    for (let step = 0; step < 20; step++) await dialog.press("ArrowRight");
+    await expect(dialog.getByText(/^21 of/)).toBeVisible();
+    await watch();
+    await dialog.getByRole("button", { name: "Back" }).click();
+    /* A second Escape while it closes doesn't leave the product. */
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/#flows$/);
+    await expect(cards.nth(20)).toBeFocused();
+    await expect(cards.nth(20)).toBeInViewport();
+    const picture = (await cards.nth(20).locator("> span").first().boundingBox())!;
+    const last = await page.evaluate(() => (window as unknown as { last: DOMRect }).last);
+    expect(Math.abs(last.x - picture.x) + Math.abs(last.y - picture.y)).toBeLessThan(24);
+
+    /* Pressed again while it closes, it turns around. */
+    await cards.nth(20).click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/#flows$/);
+    await cards.nth(19).click();
+    await expect(dialog.getByText(/^20 of/)).toBeVisible();
+    /* A press beside the preview closes it. */
+    await dialog.locator("[data-beside]").click({ position: { x: 4, y: 40 } });
+    await expect(dialog).toHaveCount(0);
+    await expect(cards.nth(19)).toBeFocused();
+    /* Nothing is left out of its card. */
+    await expect(page.locator('[style*="visibility"]')).toHaveCount(0);
   });
 
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
