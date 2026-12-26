@@ -89,3 +89,13 @@ test("a checkbox keeps the focus when it scrolls away, and a selection covers ro
   press("a", { ctrlKey: true });
   expect(screen.getByText("1000 selected")).toBeTruthy();
 });
+
+test("the browser's own find gets every row, until the next press", () => {
+  open(1000);
+  fireEvent.keyDown(document.body, { key: "f", metaKey: true });
+  expect(rows()).toHaveLength(1000);
+  scroll(500);
+  fireEvent.pointerDown(cell(500));
+  expect(rows().length).toBeLessThan(80);
+  expect(cell(500)).toBeTruthy();
+});

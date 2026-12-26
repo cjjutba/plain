@@ -90,6 +90,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useFindInPage } from "@/components/ui/find-in-page"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { toast } from "@/components/ui/toast"
@@ -2501,6 +2502,12 @@ function Rows({
   const [near, setNear] = React.useState({ from: Math.floor(top / 36) - SPARE, count: 50 })
   /* A press on a checkbox puts the focus in a row that is not the active one. */
   const [held, setHeld] = React.useState<string>()
+  /* The browser's own find only sees the rows that are in the page. */
+  const [finding, setFinding] = React.useState(false)
+  useFindInPage(
+    () => rows.length > FEW && flushSync(() => setFinding(true)),
+    () => setFinding(false)
+  )
 
   React.useLayoutEffect(() => {
     const area = end.current!.closest<HTMLElement>("[role=grid]")!
@@ -2526,7 +2533,7 @@ function Rows({
     }
   }, [])
 
-  const all = rows.length <= FEW
+  const all = rows.length <= FEW || finding
   const from = all ? 0 : Math.max(0, Math.min(near.from, rows.length - near.count))
   const to = all ? rows.length : Math.min(rows.length, Math.max(0, near.from) + near.count)
   /* The row that Tab goes to and the one with the focus stay, wherever the table is scrolled. */
