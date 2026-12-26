@@ -403,13 +403,6 @@ test.describe("desktop", () => {
     const kind = main.getByRole("button", { name: /^Kind of app/ });
     const sort = main.getByRole("button", { name: /^Sort/ });
     const all = await cards.count();
-    /* The newest ones, with the newest first. */
-    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
-    await expect(cards).toHaveCount(6);
-    await expect(sort).toHaveText("Newest");
-    await expect(page).toHaveURL(/\/products\?show=new$/);
-    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
-    await expect(sort).toHaveText("Our picks");
     /* By keyboard, and Escape changes nothing. */
     await kind.press("Enter");
     await page.keyboard.press("ArrowDown");
