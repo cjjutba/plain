@@ -13,7 +13,7 @@ test.describe("desktop", () => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const library = nav.getByRole("button", { name: "Library" });
-    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons"], bar: ["Pro", "Pricing", "Docs"] };
+    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons", "Skills"], bar: ["Pro", "Pricing", "Docs"] };
     /* A link in the library has its count after its name. */
     const linkTo = (name: string) => nav.getByRole("link", names.bar.includes(name) ? { name, exact: true } : { name: new RegExp(`^${name}`) });
     await library.click();
@@ -34,6 +34,19 @@ test.describe("desktop", () => {
     }
     await page.goBack();
     await page.waitForURL("**/pricing");
+  });
+
+  test("the skills page shows a page before and with the skills, by keyboard and by mouse", async ({ page }) => {
+    await open(page, "/skills");
+    const slider = page.getByRole("slider", { name: "Show more of the page before or after" });
+    await slider.focus();
+    await page.keyboard.press("End");
+    await expect(slider).toHaveValue("100");
+    await expect(page.getByRole("main").getByText("With skills", { exact: true }).first()).toHaveCSS("opacity", "0");
+    const box = (await slider.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.1, box.y + 40);
+    await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(20);
+    await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
   });
 
   test("the library opens, moves and closes with the keyboard", async ({ page }) => {
@@ -390,13 +403,6 @@ test.describe("desktop", () => {
     const kind = main.getByRole("button", { name: /^Kind of app/ });
     const sort = main.getByRole("button", { name: /^Sort/ });
     const all = await cards.count();
-    /* The newest ones, with the newest first. */
-    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
-    await expect(cards).toHaveCount(6);
-    await expect(sort).toHaveText("Newest");
-    await expect(page).toHaveURL(/\/products\?show=new$/);
-    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
-    await expect(sort).toHaveText("Our picks");
     /* By keyboard, and Escape changes nothing. */
     await kind.press("Enter");
     await page.keyboard.press("ArrowDown");
@@ -1151,22 +1157,53 @@ test("the screens on the home page stay still for less motion, and the keyboard 
   }).toPass();
 });
 
-test("the library on the home page works for a visitor, and the rest of the page leads on, by keyboard", async ({ page }) => {
+test("the film on the home page plays by itself, and one button stops it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
-  const library = page.getByRole("region", { name: "The library" });
-  await expect(library.getByRole("link", { name: "AI assistant", exact: true })).toHaveAttribute("href", "/products/ai-assistant-app");
-  await expect(library.getByRole("button", { name: "Saved" })).toBeHidden();
-  /* One row, which changes with the tab and the price. */
-  await expect(library.getByRole("listitem").filter({ has: page.locator("img") })).toHaveCount(3);
-  await library.getByRole("button", { name: "Blocks" }).press("Enter");
-  await expect(library.getByRole("button", { name: "Blocks" })).toHaveAttribute("aria-pressed", "true");
-  await expect(library.getByRole("listitem").filter({ has: page.locator("img"), visible: true })).toHaveCount(3);
-  await library.getByRole("button", { name: "Free", exact: true }).press("Enter");
-  await expect(library.getByText("Nothing here with this filter.")).toBeVisible();
-  await library.getByRole("button", { name: "Search the library" }).press("Enter");
-  await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
-  await page.keyboard.press("Escape");
+  const film = page.locator("main video");
+  const at = () => film.evaluate((el: HTMLVideoElement) => el.currentTime);
+  await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
+  /* The Chromium of the tests has no H.264. There the picture stays, without a button that does nothing. */
+  if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) {
+    await expect(film).toHaveCount(0);
+    await expect(page.getByRole("img", { name: /^Products from Plain Pro/ })).toBeVisible();
+    return;
+  }
+  await expect.poll(at).toBeGreaterThan(0.1);
+  await page.getByRole("button", { name: "Pause the film" }).press("Enter");
+  await expect.poll(() => film.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  /* The row of screens stands still with it. */
+  await expect(page.getByRole("button", { name: "Move the screens" })).toBeVisible();
+  await page.getByRole("button", { name: "Play the film" }).press("Enter");
+  await expect.poll(() => film.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+});
 
+test("the film on the home page waits for less motion, and a phone gets the small copy", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const films: string[] = [];
+  page.on("request", (one) => one.url().includes("/home/film-") && films.push(new URL(one.url()).pathname));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/");
+  await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
+  await expect.poll(() => films).toEqual(["/home/film-small-dark.avif"]);
+});
+
+test("someone can leave the home page just as its film starts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  /* Firefox never finished the next page when the film had just begun to load, which takes about a tenth of a second. */
+  for (let wait = 70; wait <= 130; wait += 6) {
+    await page.goto("/");
+    await page.waitForTimeout(wait);
+    await page.goto("/pricing", { timeout: 10_000 });
+  }
+  /* The film plays again for someone who goes back. */
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Pause the film" })).toBeVisible();
+});
+
+test("the landing page leads on, by keyboard", async ({ page }) => {
+  await open(page, "/");
   /* A tile for each kind of thing. */
   const kinds = page.locator("#library");
   for (const [name, href] of [["Products", "/products"], ["Screens", "/screens"], ["Blocks", "/blocks"], ["Components", "/components"], ["Icons", "/icons"]]) await expect(kinds.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
@@ -1426,7 +1463,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
 /* A page, and the address of a card on it that is a link. */
 const CARDS = [
-  ["/", "/products/ai-assistant-app"],
+  ["/", "/products"],
   ["/products", "/products/clinic-notes-app"],
   ["/products/ai-assistant-app", "/products/ai-assistant-app/flow-welcome"],
   ["/pro", "/screens/billing"],

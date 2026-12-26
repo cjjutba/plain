@@ -40,6 +40,7 @@ export const SITE: Opened[] = [
   "/try/focus-issues-screen",
   "/icons",
   "/icons/lock",
+  "/skills",
   "/signin",
   "/welcome",
   "/privacy",

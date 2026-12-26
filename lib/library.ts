@@ -9,6 +9,7 @@ import { PRO_PRODUCTS, PRO_SETS, pictureName, picturesOf, piecesOf, viewPictures
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { cardShots, phoneShot } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
+import { SKILLS } from "@/lib/skills";
 import { stepLabel, stepsOf } from "@/lib/steps";
 import { viewThumb, type Thumb } from "@/lib/thumbs";
 
@@ -65,7 +66,8 @@ const LISTS = [
   ["blocks", "Parts of a page, made of components."],
   ["components", "The parts everything is made of."],
   ["icons", "Every icon, in each style."],
-];
+  ["skills", "They teach your agent good design.", true],
+] as const;
 
 export function library(): Entry[] {
   return [
@@ -122,7 +124,8 @@ export function library(): Entry[] {
 
     ...COMPONENTS.map((item): Entry => ({ kind: "component", title: item.title, text: item.description, from: labelIn(CATEGORIES, item.category), href: `/components/${item.name}`, pro: false, words: "", names: NAMES.get(item.name), thumb: { name: item.name } })),
     ...ICONS.map((icon): Entry => ({ kind: "icon", title: icon.title, text: "", from: "", href: `/icons/${icon.name}`, pro: false, words: icon.words, shapes: iconShapes(icon.name, ICON_STYLE) })),
-    ...LISTS.map(([name, text]): Entry => ({ kind: "doc", title: `All ${name}`, text, from: "", href: `/${name}`, pro: false, words: "overview library list", names: [[name, 0]] })),
+    ...LISTS.map(([name, text, pro = false]): Entry => ({ kind: "doc", title: `All ${name}`, text, from: "", href: `/${name}`, pro, words: "overview library list", names: [[name, 0]] })),
+    ...SKILLS.map((skill): Entry => ({ kind: "doc", title: skill.title, text: skill.text, from: "Skills", href: `/skills#${skill.id}`, pro: true, words: `skills agent ai ${skill.words}` })),
     ...DOC_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Docs", href: page.href, pro: false, words: `docs guide ${page.words ?? ""}` })),
     ...DESIGN_PAGES.map((page): Entry => ({ kind: "doc", title: page.title, text: page.text, from: "Design system", href: page.href, pro: false, words: `design system tokens ${page.words ?? ""}` })),
   ];

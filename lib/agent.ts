@@ -20,6 +20,7 @@ import { ON_SALE } from "@/lib/pricing";
 import { PRO_PRODUCTS, PRO_SETS } from "@/lib/pro";
 import { MCP_URL, REGISTRY_URL, SITE_URL } from "@/lib/site";
 import { SCREENS, SCREEN_CATEGORIES, findScreen, screensIn, type Screen } from "@/lib/screens";
+import { SKILLS } from "@/lib/skills";
 import { DIFFERENT_API, FONTS_CSS, FONTS_TSX, MISSING_PARTS, MISSING_PROPS, OVERWRITE_FOR_AGENTS, REGISTRY_ADD, REGISTRY_ENTRY, RUNNERS, SHARED_WITH_SHADCN, TOKEN_IMPORT, TOKEN_PATHS, type Runner } from "@/lib/install";
 import { filesOf, findItem, kindOf, packageName, packagesOf, partsOf, sourcesOf } from "@/lib/registry";
 
@@ -829,7 +830,7 @@ export function llmsText() {
       list(SCREENS.map((s) => `[${s.title}](${SITE_URL}/screens/${s.name}.md): ${s.description}`)),
       "## Plain Pro",
       `Paid${ON_SALE ? "" : ", and not on sale yet, so none of it can be installed"}. [What is in it](${SITE_URL}/pro), [the price](${SITE_URL}/pricing).`,
-      list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/screens/${s.id}): ${s.screens.length} screens. ${s.text}`)]),
+      list([...PRO_PRODUCTS.map((p) => `[${p.title}](${SITE_URL}/products/${p.slug}): ${p.description}`), ...PRO_SETS.map((s) => `[${s.label}](${SITE_URL}/screens/${s.id}): ${s.screens.length} screens. ${s.text}`), `[Skills](${SITE_URL}/skills): ${SKILLS.length} skills that teach a coding agent to design, build and test a page.`]),
       "## Icons",
       `[Icons](${SITE_URL}/icons): ${ICONS.length} animated icons in ${iconStyles()}. Install one with \`@plain/icon-<name>\` or all of them with \`@plain/icons\`, and import it from \`@/components/icons/<name>\`. The props, SVG and source of one: ${SITE_URL}/icons/<name>.md`,
       list(ICON_CATEGORIES.map((c) => `${c.label}: ${ICONS.filter((i) => i.category === c.id).map((i) => i.name).join(", ")}`)),

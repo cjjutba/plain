@@ -128,7 +128,8 @@ test("names and addresses are each used once", () => {
 test("every page the search leads to is one the site answers", () => {
   const pages = new Set(sitemap().map(({ url }) => new URL(url).pathname));
   for (const { href, kind } of library()) {
-    expect(pages).toContain(href);
+    /* A skill is a place on the page of all of them. */
+    expect(pages).toContain(href.replace(/^(\/skills)#[\w-]+$/, "$1"));
     /* The docs have no name to check. */
     if (kind !== "doc") expect(proxy(new NextRequest(`http://localhost${href}`)).status, href).toBe(200);
   }
@@ -167,7 +168,7 @@ test("a group of screens never has the name of one, and every group has a page",
 
 test("only what comes with Pro is marked as Pro", () => {
   const pro = new Set([...PRO_SCREENS.map((s) => `/screens/${s.name}`), ...PRO_SETS.map((s) => `/screens/${s.id}`)]);
-  for (const entry of library()) expect(entry.pro, entry.href).toBe(entry.href.startsWith("/products/") || pro.has(entry.href));
+  for (const entry of library()) expect(entry.pro, entry.href).toBe(/^\/(products\/|skills)/.test(entry.href) || pro.has(entry.href));
 });
 
 test("only the products count as products, a set of screens does not", () => {

@@ -122,15 +122,15 @@ function Sets({ sets, count }: { sets: SetPicture[]; count: number }) {
 
 /* Real pages from our own test, both by the same agent. */
 const TRIES = [
-  { label: "Without", src: "/skills/invoices-without.avif", alt: "An invoices page on a phone. The table is wider than the card, so the amounts are cut off." },
-  { label: "With skills", src: "/skills/invoices-with.avif", alt: "The same page on a phone. Each invoice is a row with its whole amount, status and a Delete button." },
+  { label: "Without", src: "/skill-pictures/invoices-without.avif", alt: "An invoices page on a phone. The table is wider than the card, so the amounts are cut off." },
+  { label: "With skills", src: "/skill-pictures/invoices-with.avif", alt: "The same page on a phone. Each invoice is a row with its whole amount, status and a Delete button." },
 ];
 
 function Skills() {
   const [at, setAt] = useState(1);
   const one = TRIES[at];
   return (
-    <Card title="Four skills" text="Same agent, same request." href="/pro#skills" pro className="lg:col-span-2">
+    <Card title="Four skills" text="Same agent, same request." href="/skills" pro className="lg:col-span-2">
       <Pick label="Try to show" items={TRIES.map((t) => t.label)} at={at} onPick={setAt} className="mt-4 px-5.5" />
       <div className="mx-auto mt-auto w-[250px] pt-6">
         <div key={one.src} className="h-[330px] animate-in overflow-hidden rounded-t-composer border border-b-0 border-line duration-300 fade-in">
