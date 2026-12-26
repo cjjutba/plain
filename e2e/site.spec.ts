@@ -468,7 +468,7 @@ test.describe("desktop", () => {
   });
 
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
-    /* Every product shows its video at the size of a computer, so the pictures of that size are behind "View preview". */
+    /* Every product shows its video on its page, so its pictures are behind "View preview". */
     const through = async (inside: Locator) => {
       const now = inside.getByRole("status");
       const first = (await now.textContent())!;
@@ -478,16 +478,12 @@ test.describe("desktop", () => {
       await inside.getByRole("button", { name: "Back to the page before" }).click();
       await expect(now).toHaveText(first);
     };
-    await open(page, "/products/payments-app#flows");
-    /* The switch is beside the tabs, and brings the preview back from another one. */
-    await page.getByRole("radio", { name: "Desktop" }).click();
-    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("radio", { name: "Phone" }).click();
-    const preview = page.getByRole("tabpanel", { name: "Preview" });
-    await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
-    await through(preview);
     await open(page, "/try/payments-app");
-    await through(page.getByRole("main"));
+    const main = page.getByRole("main");
+    await through(main);
+    await page.getByRole("radio", { name: "Phone" }).click();
+    await expect(main.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
+    await through(main);
   });
 
   test("the tabs of a product share one row with View preview, which ends at the right edge", async ({ page }) => {
@@ -508,7 +504,7 @@ test.describe("desktop", () => {
     }
   });
 
-  test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
+  test("the video of a product plays, and stops with its button", async ({ page }) => {
     await open(page, "/products/ai-assistant-app");
     const preview = page.getByRole("tabpanel", { name: "Preview" });
     const video = preview.locator("video");
@@ -522,9 +518,6 @@ test.describe("desktop", () => {
     await expect.poll(plays).toBe(true);
     await preview.getByRole("button", { name: "Pause the video" }).press("Enter");
     await expect.poll(plays).toBe(false);
-    await page.getByRole("radio", { name: "Phone" }).click();
-    await expect(video).toHaveCount(0);
-    await expect(preview.getByRole("img", { name: /on a phone$/ })).toBeVisible();
   });
 
   test("a page of a product with no links on it has a button to the next one", async ({ page }) => {

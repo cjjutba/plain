@@ -154,7 +154,7 @@ function LivePart({ src, title, phone }: { src: string; title: string; phone: bo
  * The preview of something in Plain Pro. The preview of a product is pictures, and the links on the
  * pictures of a product can be pressed, so it can be clicked through like the app. There is
  * nothing under them: the size comes
- * from the page (product-preview.tsx), the mode from the site, and the app
+ * from the page (product-window.tsx), the mode from the site, and the app
  * itself has a window of its own (components/site/product-window.tsx).
  * For the rest, where Plain Pro is open (pro-open.ts), the real thing runs in the same place, over
  * its picture until it is there. Full screen opens it in a tab of its own, and so does Try it on a phone.

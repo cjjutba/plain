@@ -10,7 +10,7 @@ import { GUTTER } from "@/components/site/frame";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
-import { PreviewSize, ProductPreview, SizeOfPreview } from "@/components/site/product-preview";
+import { ProductPreview } from "@/components/site/product-preview";
 import { ProductIcon } from "@/components/site/product-icon";
 import { ProductPieces } from "@/components/site/product-pieces";
 import { ProductTabs } from "@/components/site/product-tabs";
@@ -64,34 +64,31 @@ async function Content({ params }: Props) {
         </div>
       </header>
 
-      <SizeOfPreview video={video}>
-        <div className="mt-6 lg:mt-4">
-          <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
-            <ProductTabs
-              home={home}
-              label={`What is in the ${product.title}`}
-              end={
-                <>
-                  <PreviewSize className="max-sm:hidden" />
-                  <SaveButton icon name={home.slice(1)} title={product.title} />
-                  <Button asChild size="md" className="@max-[820px]:w-9 @max-[820px]:px-0!">
-                    {/* Few people press it, and it brings every page of the product. */}
-                    <Link href={`/try/${slug}`} prefetch={false} title="View preview">
-                      <EyeIcon />
-                      <span className="@max-[820px]:sr-only">View preview</span>
-                    </Link>
-                  </Button>
-                </>
-              }
-              tabs={[
-                { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
-                { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
-                ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
-              ]}
-            />
-          </ProductPieces>
-        </div>
-      </SizeOfPreview>
+      <div className="mt-6 lg:mt-4">
+        <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
+          <ProductTabs
+            home={home}
+            label={`What is in the ${product.title}`}
+            end={
+              <>
+                <SaveButton icon name={home.slice(1)} title={product.title} />
+                <Button asChild size="md" className="@max-[700px]:w-9 @max-[700px]:px-0!">
+                  {/* Few people press it, and it brings every page of the product. */}
+                  <Link href={`/try/${slug}`} prefetch={false} title="View preview">
+                    <EyeIcon />
+                    <span className="@max-[700px]:sr-only">View preview</span>
+                  </Link>
+                </Button>
+              </>
+            }
+            tabs={[
+              { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
+              { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
+              ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
+            ]}
+          />
+        </ProductPieces>
+      </div>
 
       <section aria-labelledby="more" className="mt-20 sm:mt-28">
         <h2 id="more" className="mb-5 text-[22px] font-medium tracking-[-0.025em] sm:mb-6">
