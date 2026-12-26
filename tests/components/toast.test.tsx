@@ -231,8 +231,64 @@ it("shows none of the toasts that wait after all are closed", async () => {
     toast.dismiss();
   });
   await gone();
-  /* The first three were on their way. Sonner can miss a close that comes before it drew them. */
-  expect(shown().filter((name) => !many(3).includes(name!))).toEqual([]);
+  expect(shown()).toEqual([]);
+});
+
+/* A browser may draw a frame before the timer that Sonner draws a new toast from. */
+it.each([
+  ["by its id", (id: string | number) => toast.dismiss(id)],
+  ["with all others", () => toast.dismiss()],
+])("closes a toast %s in the same moment, also when the next frames come first", async (_, close) => {
+  let soon = true;
+  const frame = window.requestAnimationFrame;
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) => (soon ? (run(0), 0) : frame(run)));
+  render(<Toaster />);
+  act(() => {
+    close(toast.loading("Saving"));
+    soon = false;
+  });
+  await gone();
+  expect(shown()).toEqual([]);
+  vi.restoreAllMocks();
+});
+
+it("keeps a toast that is sent again right after it was closed", async () => {
+  render(<Toaster />);
+  act(() => {
+    toast.loading("Saving", { id: "again" });
+    toast.dismiss("again");
+    toast.loading("Still saving", { id: "again" });
+  });
+  await gone();
+  expect(shown()).toEqual(["Still saving"]);
+});
+
+it("gives every toast a number of its own, and remembers the ones it left out", async () => {
+  render(<Toaster />);
+  let ids: (string | number)[] = [];
+  act(() => void (ids = many(40).map((name, at) => (at % 2 ? toast.error(name, { description: "Why" }) : toast(name)))));
+  expect(ids.every((id) => Number.isSafeInteger(id))).toBe(true);
+  expect(new Set(ids).size).toBe(40);
+  await gone();
+  expect(shown().length).toBeLessThan(40);
+  const kept = toast.getHistory().filter((one) => ids.includes(one.id));
+  expect(kept.map((one) => one.id)).toEqual(ids);
+  expect(kept.map((one) => "title" in one && one.title)).toEqual(many(40));
+  expect(kept[5]).toMatchObject({ type: "error", description: "Why" });
+});
+
+it("shows the newest of the toasts that came while the tab was hidden", async () => {
+  /* A hidden tab draws no frames. */
+  const waiting: FrameRequestCallback[] = [];
+  const frames = vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) => waiting.push(run));
+  render(<Toaster />);
+  act(() => many(50).forEach((name) => toast(name)));
+  await gone();
+  expect(shown()).toHaveLength(3);
+  frames.mockRestore();
+  act(() => waiting.splice(0).forEach((run) => run(0)));
+  await gone();
+  expect(shown()).toEqual(many(50).slice(-12).reverse());
 });
 
 it("keeps a plain toast that got an Undo later", async () => {

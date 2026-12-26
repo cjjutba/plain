@@ -21,11 +21,16 @@ import { keepFocusInDialog, menuItemClasses, menuPanelClasses } from "@/componen
  */
 type ListMode = "words" | "picked" | "all"
 
+/** How long the focus is on a trigger before its options get ready, in milliseconds. Tab passes sooner. */
+const FOCUS_STAYS = 150
+
 const ListContext = React.createContext<{
   mode?: ListMode
   value?: string
   setMode: React.Dispatch<React.SetStateAction<ListMode | undefined>>
   words?: React.ReactNode
+  /** If a component in the words reads the same in SelectValue as in the list. */
+  near?: boolean
   setWords: (words: React.ReactNode) => void
   /** If a SelectValue is there to show the words. */
   showsWordsRef?: React.RefObject<boolean>
@@ -42,7 +47,8 @@ function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
 
   if (mode !== "all" && (open || defaultOpen || form !== undefined)) setMode("all")
 
-  const list = React.useMemo(() => ({ mode, value, setMode, words, setWords, showsWordsRef }), [mode, value, words])
+  const near = mode === "all" || (reaches(props.children, SelectContent) && reaches(props.children, SelectValue))
+  const list = React.useMemo(() => ({ mode, value, setMode, words, setWords, near, showsWordsRef }), [mode, value, words, near])
   return (
     <ListContext value={list}>
       <SelectPrimitive.Root data-slot="select" {...props} />
@@ -67,18 +73,51 @@ function pickedOption(children: React.ReactNode, value: string | undefined) {
   return clear ? picked : undefined
 }
 
+/** The words in SelectValue. Ones that fail there, such as a Radix part that needs its option, go back to the list. */
+class Words extends React.Component<{ children: React.ReactNode; onFail: () => void }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+/** If only tags and our trigger are around this part, so words read the same in it as in the list. */
+function reaches(nodes: React.ReactNode, part: React.ElementType): boolean {
+  return React.Children.toArray(nodes).some(
+    (node) =>
+      React.isValidElement<{ children?: React.ReactNode }>(node) &&
+      (node.type === part ||
+        ((typeof node.type === "string" || node.type === React.Fragment || node.type === SelectTrigger) && reaches(node.props.children, part)))
+  )
+}
+
+/** If words are only text and tags, which read nothing from around them. */
+function onlyText(words: React.ReactNode): boolean {
+  return React.Children.toArray(words).every(
+    (node) =>
+      !React.isValidElement<{ children?: React.ReactNode }>(node) ||
+      ((typeof node.type === "string" || node.type === React.Fragment) && onlyText(node.props.children))
+  )
+}
+
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
 function SelectValue({ children, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  const { mode, words, showsWordsRef } = React.useContext(ListContext)
+  const { mode, setMode, words, showsWordsRef } = React.useContext(ListContext)
   React.useLayoutEffect(() => {
     if (showsWordsRef) showsWordsRef.current = true
   }, [showsWordsRef])
   return (
     <SelectPrimitive.Value data-slot="select-value" {...props}>
-      {children === undefined && mode === "words" ? words : children}
+      {children === undefined && mode === "words" && words ? <Words onFail={() => setMode("picked")}>{words}</Words> : children}
     </SelectPrimitive.Value>
   )
 }
@@ -89,6 +128,7 @@ function SelectTrigger({
   children,
   ref,
   onFocus,
+  onBlur,
   onPointerDown,
   onClick,
   onKeyDown,
@@ -107,11 +147,13 @@ function SelectTrigger({
   }, [setMode, showsWordsRef])
 
   /*
-   * Focus only gets the options ready, in steps, so Tab moves on at once past a long list. The list itself comes
-   * first, with the picked option alone, because Radix fills a new list in one go. A press, a click or a key needs
-   * them now, but Tab only passes. A key needs them before Radix hears it, because typing picks an option of a
-   * closed list.
+   * Focus only gets the options ready, in steps, and only once it stays, so Tab moves on at once past a long list.
+   * The list itself comes first, with the picked option alone, because Radix fills a new list in one go. A press,
+   * a click or a key needs them now, but Tab only passes. A key needs them before Radix hears it, because typing
+   * picks an option of a closed list.
    */
+  const stays = React.useRef<number>(undefined)
+  React.useEffect(() => () => window.clearTimeout(stays.current), [])
   const showAll = () => setMode("all")
 
   return (
@@ -128,8 +170,15 @@ function SelectTrigger({
       ref={trigger}
       onFocus={(event) => {
         onFocus?.(event)
-        setMode((mode) => (mode === "words" ? "picked" : mode))
-        React.startTransition(showAll)
+        window.clearTimeout(stays.current)
+        stays.current = window.setTimeout(() => {
+          setMode((mode) => (mode === "words" ? "picked" : mode))
+          React.startTransition(showAll)
+        }, FOCUS_STAYS)
+      }}
+      onBlur={(event) => {
+        onBlur?.(event)
+        window.clearTimeout(stays.current)
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event)
@@ -162,13 +211,14 @@ function SelectContent({
   onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
-  const { mode, value, setWords } = React.useContext(ListContext)
+  const { mode, value, setWords, near } = React.useContext(ListContext)
   const picked = mode === "all" ? undefined : pickedOption(children, value)
   const clear = picked !== undefined
   const label = picked?.props.children
+  const ours = clear && (near || onlyText(label))
   /* The key keeps React from turning one option into another, which would keep what the first one's words remember. */
   const key = `picked:${value}`
-  const words = React.useMemo(() => (clear ? <React.Fragment key={key}>{label}</React.Fragment> : undefined), [clear, key, label])
+  const words = React.useMemo(() => (ours ? <React.Fragment key={key}>{label}</React.Fragment> : undefined), [ours, key, label])
 
   /* Before the browser paints, so nobody sees the words come later than the value. */
   React.useLayoutEffect(() => {
@@ -176,7 +226,7 @@ function SelectContent({
   }, [mode, words, setWords])
   React.useLayoutEffect(() => () => setWords(undefined), [setWords])
 
-  if (mode === "words" && clear) return null
+  if (mode === "words" && ours) return null
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -198,7 +248,7 @@ function SelectContent({
       >
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport className="p-1">
-          {mode === "picked" && clear ? <React.Fragment key={key}>{picked}</React.Fragment> : children}
+          {mode && mode !== "all" && clear ? <React.Fragment key={key}>{picked}</React.Fragment> : children}
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
