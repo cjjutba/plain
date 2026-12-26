@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import type { Entry } from "@/lib/library";
 import type { Mode } from "@/lib/look";
 import type { Pictures } from "@/lib/pro";
@@ -230,7 +231,7 @@ function Saved({ person, onFound }: { person: Person; onFound: () => void }) {
               <div className="flex items-start gap-2">
                 <div className="mr-auto min-w-0">
                   <h2 className="text-[15px] font-medium">
-                    <Link href={item.href} className="flex items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
+                    <Link href={item.href} prefetch={WHOLE_PAGES ? false : undefined} className="flex items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
                       {item.title}
                       {item.pro && <ProBadge small />}
                     </Link>
