@@ -92,9 +92,9 @@ when a task leaves you a choice.
 - `app/(site)/` and `components/site/`: the marketing pages (home, pricing,
   the products and Pro) and the
   parts they share with the docs (nav, footer, search, look switches).
-  `footer-art.tsx` draws the hills behind the links of the footer, with dots that turn into characters near the mouse.
-  `hero-water.ts` draws the rings behind the headline of the home page, and `hero-dots.tsx`
-  loads it after the page. What a drawing of
+  `footer-mark.ts` places the dots of the mark in the footer, and `footer-art.tsx` loads it near the end of a page.
+  `hero-water.ts` places the ones behind the headline of the home page, and `hero-dots.tsx`
+  loads it after the page. `dot-rings.ts` draws the rings of both, and what a drawing of
   dots needs besides its dots is in `dot-canvas.ts`.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private

@@ -54,7 +54,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
     /* A list above it can grow while it is in the window. Then it moves down, and the browser doesn't hold it in place. */
     <footer className={cn("relative isolate overflow-hidden [overflow-anchor:none]", wide && "border-t border-line")}>
       {/* On the smallest phones the last row takes two lines, so it starts above both. */}
-      <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[400px] max-[359px]:bottom-8 sm:h-[500px]" />
+      <FooterArt className="absolute inset-x-0 bottom-0 -z-10 h-[330px] max-[359px]:bottom-8 sm:h-[430px]" />
       <div className={cn(inside, "grid grid-cols-2 gap-x-6 gap-y-10 pt-14 sm:grid-cols-[1.6fr_repeat(3,1fr)] sm:pt-20 xl:grid-cols-[1fr_repeat(3,220px)]")}>
         <div className="max-sm:col-span-2">
           <p className="max-w-[14ch] text-[22px] leading-[1.2] font-medium tracking-[-0.025em] sm:text-[24px]">React screens and parts you own.</p>
@@ -85,7 +85,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
           </div>
         ))}
       </div>
-      <div className={cn(inside, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-[270px] pb-7 text-[14.5px] text-ink-2 sm:pt-[350px]")}>
+      <div className={cn(inside, "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-[285px] pb-7 text-[14.5px] text-ink-2 sm:pt-[395px]")}>
         <span>© 2026 Plain</span>
         <ul className="flex gap-3.5 sm:gap-7">
           {LEGAL.map(([href, label]) => (

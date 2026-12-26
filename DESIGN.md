@@ -395,9 +395,9 @@ the same rules, plus a few of its own:
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its
-  links is a wide plain drawn with dots: two hills in `ink` with a round stone in `brand` over
-  the valley between them, the two shapes of the mark (`components/site/footer-art.tsx`). Near the
-  mouse the dots turn into characters. It fades out under
+  links is the mark, drawn with the same small dots as the water behind the headline: its body in `ink`,
+  its stone in `brand`, and slow rings in its own shape that run out from it
+  (`components/site/footer-mark.ts`). It answers the mouse like the water, and shows on a phone too. It fades out above
   the last row, which has the copyright and the legal links.
 - Behind the headline of the home page is water made of small round dots, in `ink`
   (`components/site/hero-water.ts`). Slow rings run out from the words. The mouse lifts
