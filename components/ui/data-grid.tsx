@@ -1427,13 +1427,32 @@ function DataGrid<R>({
     const startWidth = widthOf(column)
     let width = startWidth
     dragged.current = true
+    const name = `--g-w${c}`
+    /* Until the pointer lets go, the width is only on what this column sizes: its cells, the pinned ones after it
+       and what is as wide as all columns. On the grid it would style every cell again for each move. */
+    const parts = () => [...el.querySelectorAll<HTMLElement>(`[style*="var(${name})"]`)]
+    const wide = (part: HTMLElement) => part.style.width.startsWith("calc")
+    const show = () => {
+      for (const part of parts()) {
+        if (wide(part)) part.style.minWidth = part.style.maxWidth = `max(100%, ${total} + ${width - startWidth}px)`
+        else part.style.setProperty(name, `${width}px`)
+      }
+    }
+    /* Rows that scroll in meanwhile. */
+    const added = new MutationObserver(show)
+    added.observe(el, { childList: true, subtree: true })
     follow(
       (move) => {
         width = Math.max(column.minWidth ?? 60, Math.round(startWidth + (move.clientX - startX) * (rtl ? -1 : 1)))
-        /* One variable on the grid, so no row renders while the pointer moves. */
-        el.style.setProperty(`--g-w${c}`, `${width}px`)
+        show()
       },
       () => {
+        added.disconnect()
+        el.style.setProperty(name, `${width}px`)
+        for (const part of parts()) {
+          if (wide(part)) part.style.minWidth = part.style.maxWidth = ""
+          else part.style.removeProperty(name)
+        }
         if (width !== startWidth) setWidth(column.id, width)
         setTimeout(() => (dragged.current = false))
       }
