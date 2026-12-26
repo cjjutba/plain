@@ -409,7 +409,7 @@ the same rules, plus a few of its own:
   that is all Pro, so nobody has to look up to know. Only the names at the top of the signed
   in home have it once, beside the title of their column. Nothing has a "Free" badge.
 - Products come before parts. The products page starts with a whole product, and on
-  the landing page they are the first column of the library, the first of its pictures and the first
+  the landing page they are the film and the first
   tile. The products page shows products only: one full picture of a
   page each, with no box around it and only its name and the Pro badge under it. Its title says what they are, with one line that counts them and one button to the prices. Above the pictures is the row the library home has too (`components/site/filter-row.tsx`): a menu for the kind of app and the tabs All and New on the left, and a menu for the order on the right. Three stand in a
   row on a computer or a tablet, four from 1800px and two on a phone, all the same size. A product's own page has no
@@ -423,9 +423,10 @@ the same rules, plus a few of its own:
 - Someone who is signed in opens the library in place of the landing page: five
   columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. At the
   end a row of skeletons and "Loading more" stand for half a second, and then twelve more are there. After
-  240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. A visitor sees the
-  top of the same library in a window under the headline, with a field, and can use it there.
-- Motion does six jobs. On the landing page a row of screens moves from left to right all the
+  240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. Under the headline a visitor sees a film instead: four
+  products of Pro in use, 15 seconds, no sound, going round. A phone has a tall one, filmed at the width of a phone, so its words
+  can be read. The first picture of the film is part of the page, and the film starts from it once the page has loaded. Nothing is written on it, so it has no Pro badge.
+- Motion does six jobs. On the landing page the film under the headline plays while it is in the window, and a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
   finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
   button stops all of it, because everything that moves for more than five seconds needs one. It
