@@ -156,7 +156,7 @@ when a task leaves you a choice.
   files are in `public/home/`, filmed from the products in the private repository by `kit/scripts/product-video/home.ts`.
 - `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
-  (`home-swap`), a search that types itself over a row of screens (`home-search`), a tile for each
+  (`home-swap`), a search that changes its words over a row of screens (`home-search`, and `lib/finds-script.ts` so a reload goes on where it was), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
   fan at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
@@ -329,7 +329,7 @@ when a task leaves you a choice.
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats: each row
   of the sidebar and the search, each card and each name in a list, also when the whole list is Pro. Only the
-  names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. What is free has no badge and no
+  names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. The pictures of the search on the landing page have none either, as CJ asked. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
   runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
