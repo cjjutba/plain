@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 
 import { PEOPLE, SIZES, expect, open, pick, ready, settled, test } from "./test";
 
@@ -800,4 +800,30 @@ test("the library keeps its pictures when the rest does not load, and tries agai
   await page.unroute("**/api/cards/**");
   await library.getByRole("button", { name: "Try again" }).press("Enter");
   await expect(cards.nth(23)).toBeAttached();
+});
+
+test("the row on the home page goes on past the filter button on a phone, and a picked word comes into sight", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  for (const width of [360, 375, 390, 402, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/");
+    const library = page.getByRole("region", { name: "The library" });
+    const filter = library.getByRole("button", { name: "Filter" });
+    const saved = library.getByRole("button", { name: "Saved" });
+    /** How far the end of a word is from where the row stops. */
+    const room = async (word: Locator) => (await filter.boundingBox())!.x - (await word.boundingBox())!.x - (await word.boundingBox())!.width;
+    /* The last word is cut, which is what says that there is more. */
+    expect(await room(saved)).toBeLessThan(0);
+    await saved.press("Enter");
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => room(saved)).toBeGreaterThanOrEqual(0);
+    /* Also when the button gets a word and takes more of the row. */
+    await filter.press("Enter");
+    await page.getByRole("menuitemradio", { name: "Free" }).press("Enter");
+    await expect(filter).toHaveText("Free");
+    await expect.poll(() => room(saved)).toBeGreaterThanOrEqual(0);
+    await library.getByRole("button", { name: "Latest" }).press("Enter");
+    await expect.poll(async () => (await library.getByRole("button", { name: "Latest" }).boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  }
 });
