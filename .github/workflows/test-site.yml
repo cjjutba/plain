@@ -1,7 +1,7 @@
 name: Test website
 
 # Builds the site for Cloudflare and publishes the test copy at
-# https://plain-site.dev-cjjutba.workers.dev (docs/CLOUDFLARE.md). Cloudflare only
+# https://staging.plainui.dev (docs/CLOUDFLARE.md). Cloudflare only
 # keeps the files. Vercel and the production branch have nothing to do with this.
 #
 # Every merge builds at once on a machine of its own, so none waits for another. They
@@ -23,10 +23,10 @@ jobs:
     timeout-minutes: 15
     # What makes it the test copy. All of them can be read in the pages, so none is a secret.
     env:
-      NEXT_PUBLIC_SITE_URL: https://plain-site.dev-cjjutba.workers.dev
+      NEXT_PUBLIC_SITE_URL: https://staging.plainui.dev
       NEXT_PUBLIC_PREVIEW: "1"
       NEXT_PUBLIC_ACCOUNTS: "1"
-      NEXT_PUBLIC_PRO_URL: https://plain-pro-demos.dev-cjjutba.workers.dev
+      NEXT_PUBLIC_PRO_URL: https://demos.plainui.dev
     steps:
       - uses: actions/checkout@v7
 
@@ -75,7 +75,7 @@ jobs:
     # Only main can use this environment, so no pull request can read the key.
     environment:
       name: test-site
-      url: https://plain-site.dev-cjjutba.workers.dev
+      url: https://staging.plainui.dev
     permissions:
       contents: read
       deployments: read
@@ -143,4 +143,4 @@ jobs:
       - name: It is online and hidden from search engines
         if: steps.order.outputs.publish
         run: |
-          curl --silent --show-error --fail --head --retry 5 https://plain-site.dev-cjjutba.workers.dev/ | grep -i "x-robots-tag: noindex"
+          curl --silent --show-error --fail --head --retry 5 https://staging.plainui.dev/ | grep -i "x-robots-tag: noindex"
