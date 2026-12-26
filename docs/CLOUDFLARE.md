@@ -42,6 +42,10 @@ server, so `scripts/cloudflare.ts` does those parts:
   packs in `out/packs/`, eight pages in one. The Worker takes a file out of its pack at the address
   it always had (`lib/packs.ts`). Such a page adds an eighth of a file, so thousands more fit. The
   headers are in the pack with each file.
+- A Worker that slept runs all of its code before its first answer, whatever is asked. So the script
+  puts the list of the pages in packs, and the drawings of the icons, in it finished
+  (`FINISHED`). A large list or a package that `/mcp` starts to use makes every
+  first answer slower, so look at the size of `.cloudflare/worker.js` after such a change.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them. So a link that comes into view would load its whole page. The links of long lists

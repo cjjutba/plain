@@ -8,8 +8,7 @@
  * A pack is the length of its list in four bytes, the list as JSON, then every file
  * one after another. Text is in there gzipped, ready to send.
  */
-import { ICONS } from "@/lib/icons";
-import { PRO_PRODUCTS, piecesOf } from "@/lib/pro";
+import { PAGES } from "@/lib/pack-pages";
 
 /** More pages in a pack is fewer files, but more to read for every request. */
 const PAGES_IN_PACK = 8;
@@ -18,7 +17,6 @@ const PAGES_IN_PACK = 8;
 type Packed = { at: number; size: number; gzip: boolean; headers: Record<string, string> };
 type PackList = Record<string, Packed>;
 
-const PAGES = [...ICONS.map(({ name }) => `/icons/${name}`), ...PRO_PRODUCTS.flatMap((product) => piecesOf(product).map(({ slug }) => `/products/${product.slug}/${slug}`))];
 const PLACES = new Map(PAGES.map((page, at) => [page, Math.floor(at / PAGES_IN_PACK)]));
 
 /** `/icons/bell`, everything under it, `/icons/bell.md` and `/r/icon-bell.json` are in the pack of the bell. A page of a product has the same, but no markdown and nothing in the registry. */
