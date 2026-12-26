@@ -404,8 +404,9 @@ test.describe("desktop", () => {
     await open(page, "/products");
     await tab.press("Enter");
     await expect(main.getByRole("listitem").filter({ hasText: "Booking app" })).toBeVisible();
-    await expect(badge.first()).toBeVisible();
-    await open(page, "/products/booking-app");
+    /* It lies on the picture, and a press on it opens the product too. */
+    await badge.first().click();
+    await page.waitForURL("**/products/booking-app");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*New$/);
     await page.clock.setFixedTime("2027-01-09T09:25Z");
     await open(page, "/products/booking-app");
