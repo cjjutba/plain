@@ -82,24 +82,37 @@ async function setsOf(folder: string): Promise<ProSet[]> {
   });
 }
 
+/* What has only types and sums in it is code for the rest of the product. There is nothing to see. */
+const isSeen = (part: TheirPart) => !/^types\b/.test(part.words);
+
+/** The groups of a product with what can be seen. A part that is listed with the screens it belongs to is a block. */
+function groupsOf(product: TheirProduct): ProProduct["groups"] {
+  return product.groups.flatMap(({ id, title, text, kind, parts }) => {
+    const seen = parts.filter(isSeen).map(({ name, title, description, words }) => ({ name, slug: name.replace(`${product.name}-`, ""), title, description, words }));
+    const isScreen = (part: ProPart) => part.name.endsWith("-screen");
+    const others = kind === "screen" ? seen.filter((part) => !isScreen(part)) : [];
+    const groups: ProProduct["groups"] = [{ id, title, text, kind, parts: seen.filter((part) => !others.includes(part)) }];
+    if (others.length) groups.push({ id: `${id}-parts`, title, text, kind: "block", parts: others });
+    return groups;
+  });
+}
+
 async function productsOf(folder: string): Promise<ProProduct[]> {
   const { PRODUCTS = [] } = await load<{ PRODUCTS: TheirProduct[] }>(folder, "lib/products.ts");
-  return PRODUCTS.map((product) => ({
-    name: product.name,
-    slug: slug(product.title),
-    title: product.title,
-    description: product.description,
-    href: product.href,
-    cover: COVERS[product.name] ?? product.flows[0].parts[0],
-    flows: product.flows.map(({ id, title, text, words, parts, href }) => ({ id, title, text, words, parts, href })),
-    groups: product.groups.map(({ id, title, text, kind, parts }) => ({
-      id,
-      title,
-      text,
-      kind,
-      parts: parts.map(({ name, title, description, words }) => ({ name, slug: name.replace(`${product.name}-`, ""), title, description, words })),
-    })),
-  }));
+  return PRODUCTS.map((product) => {
+    const groups = groupsOf(product);
+    const shown = new Set(groups.flatMap((group) => group.parts.map((part) => part.name)));
+    return {
+      name: product.name,
+      slug: slug(product.title),
+      title: product.title,
+      description: product.description,
+      href: product.href,
+      cover: COVERS[product.name] ?? product.flows[0].parts[0],
+      flows: product.flows.map(({ id, title, text, words, parts, href }) => ({ id, title, text, words, parts: parts.filter((name) => shown.has(name)), href })),
+      groups,
+    };
+  });
 }
 
 async function sync() {

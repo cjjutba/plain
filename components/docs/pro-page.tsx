@@ -3,7 +3,7 @@ import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ON_SALE, PRICE } from "@/lib/pricing";
-import { flowSlug, partsOfKind, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
+import { flowSlug, partsOfKind, pictureName, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 import { SHOWCASE } from "@/lib/showcase";
 
 /** What a page says in the place where a free one has its install command. */
@@ -25,7 +25,7 @@ export function stageOf(product: ProProduct) {
   const { start } = SHOWCASE[product.slug];
   const cover = { id: "cover", label: "The app", live: inApp(product.href), pictures: picturesOf(product.cover), name: product.cover };
   const flows = product.flows.map((flow) => {
-    const name = `${product.name}-flow-${flow.id}`;
+    const name = pictureName(`${product.name}-flow-${flow.id}`);
     return { id: flow.id, label: flow.title, live: inApp(flow.href), pictures: picturesOf(name), name };
   });
   const screens = partsOfKind(product, "screen").filter((part) => start || part.name !== product.cover).map((part) => ({ id: part.slug, label: part.title, live: `/view/${part.name}`, pictures: picturesOf(part.name), name: part.name, unlisted: true }));

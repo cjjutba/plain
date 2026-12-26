@@ -46,6 +46,16 @@ export const { products: PRO_PRODUCTS, sets: PRO_SETS } = catalogue as ProCatalo
 
 export const PRO_SCREENS = PRO_SETS.flatMap((set) => set.screens);
 export const partsOfKind = (product: ProProduct, kind: ProGroup["kind"]) => product.groups.filter((group) => group.kind === kind).flatMap((group) => group.parts);
+
+/* A string is the name of another picture: a flow that starts on a screen shows the picture of that screen. */
+const SIZES = sizes as unknown as Record<string, [number, number] | string>;
+
+/** The name its pictures are under, which is its own unless it shows the same page as something else. */
+export function pictureName(name: string) {
+  const same = SIZES[name];
+  return typeof same === "string" ? same : name;
+}
+
 const count = (kind: ProGroup["kind"]) => PRO_PRODUCTS.reduce((sum, product) => sum + partsOfKind(product, kind).length, 0);
 
 export const PRO_COUNT = {
@@ -66,9 +76,9 @@ export const flowSlug = (flow: ProFlow) => `flow-${flow.id}`;
 /** Everything with a page of its own under a product, in order: the flows, the screens, the blocks, the components. */
 export function piecesOf(product: ProProduct) {
   return [
-    ...product.flows.map((flow) => ({ kind: "flow" as const, slug: flowSlug(flow), title: flow.title, description: flow.text, words: flow.words, picture: `${product.name}-flow-${flow.id}`, flow })),
+    ...product.flows.map((flow) => ({ kind: "flow" as const, slug: flowSlug(flow), title: flow.title, description: flow.text, words: flow.words, picture: pictureName(`${product.name}-flow-${flow.id}`), flow })),
     ...(["screen", "block", "component"] as const).flatMap((kind) =>
-      partsOfKind(product, kind).map((part) => ({ kind, slug: part.slug, title: part.title, description: part.description, words: part.words, picture: part.name, part })),
+      partsOfKind(product, kind).map((part) => ({ kind, slug: part.slug, title: part.title, description: part.description, words: part.words, picture: pictureName(part.name), part })),
     ),
   ];
 }
@@ -81,18 +91,17 @@ export const SMALL = 1200;
 /** Only a whole page in a mode has a small copy. The other views are never on a card. */
 export const hasSmall = (file: string, width: number) => width >= 1280 && /-(light|dark)$/.test(file);
 
-const SIZES = sizes as unknown as Record<string, [number, number]>;
-
 function picture(file: string): Picture | undefined {
   const size = SIZES[file];
-  if (!size) return;
+  if (!size || typeof size === "string") return;
   const src = `/pro/${file}.avif`;
   const srcSet = hasSmall(file, size[0]) ? `/pro/${file}-small.avif ${SMALL}w, ${src} ${Math.round(size[0] * SCALE)}w` : undefined;
   return { src, width: size[0], height: size[1], srcSet };
 }
 
 /** The pictures of a screen or a part, by its registry name. */
-export function picturesOf(name: string): Pictures {
+export function picturesOf(of: string): Pictures {
+  const name = pictureName(of);
   return { light: picture(`${name}-light`), dark: picture(`${name}-dark`), phone: picture(`${name}-phone`), phoneDark: picture(`${name}-phone-dark`) };
 }
 

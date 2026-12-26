@@ -11,7 +11,7 @@ import { proxy } from "@/proxy";
 import sitemap from "@/app/sitemap";
 import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
-import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
+import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, pictureName, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { KINDS, SHOWCASE, moreLike } from "@/lib/showcase";
 import { NextRequest } from "next/server";
@@ -43,7 +43,7 @@ test("the links on the pictures of a product stay inside them, and lead to its o
     const pages = new Set(piecesOf(product).filter(({ kind }) => kind === "flow" || kind === "screen").map((piece) => piece.picture));
     expect(Object.keys(links).length, product.name).toBeGreaterThan(pages.size / 2);
     const { start } = SHOWCASE[product.slug];
-    expect(links[start ? `${product.name}-flow-${start}` : product.cover]?.wide, `the preview of ${product.name} starts on a page with links`).toBeDefined();
+    expect(links[start ? pictureName(`${product.name}-flow-${start}`) : product.cover]?.wide, `the preview of ${product.name} starts on a page with links`).toBeDefined();
     for (const [name, spots] of Object.entries(links)) {
       expect(pages).toContain(name);
       for (const kind of ["wide", "phone"] as const)
@@ -85,7 +85,14 @@ test("only pictures and videos of Pro are public, and no Pro name is in the regi
 });
 
 test("everything in the catalogue has its pictures, and no picture is left over", () => {
-  const sizes: Record<string, [number, number]> = JSON.parse(readFileSync("content/pro/pictures.json", "utf8"));
+  const kept: Record<string, [number, number] | string> = JSON.parse(readFileSync("content/pro/pictures.json", "utf8"));
+  /* A name instead of a size: a flow that shows the picture of the screen it starts on, or a part that is called like the video of its product. */
+  const same = Object.entries(kept).filter(([, size]) => typeof size === "string");
+  for (const [name, of] of same) {
+    expect(name).toMatch(/^[a-z]+-(flow-.+|video)$/);
+    expect(picturesOf(name).light, name).toEqual(picturesOf(of as string).light);
+  }
+  const sizes = Object.fromEntries(Object.entries(kept).filter(([, size]) => typeof size !== "string")) as Record<string, [number, number]>;
   const names = [...PRO_SCREENS.map((s) => s.name), ...PRO_PRODUCTS.flatMap((p) => piecesOf(p).map((piece) => piece.picture))];
   for (const name of names) {
     const { light, dark } = picturesOf(name);
