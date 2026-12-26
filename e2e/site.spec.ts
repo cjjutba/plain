@@ -468,6 +468,16 @@ test.describe("desktop", () => {
   });
 
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
+    /* Every product shows its video at the size of a computer, so the pictures of that size are behind "View preview". */
+    const through = async (inside: Locator) => {
+      const now = inside.getByRole("status");
+      const first = (await now.textContent())!;
+      const links = inside.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
+      await links.getByRole("button", { name: "Open Payments", exact: true }).first().click();
+      await expect(now).toHaveText("Payments");
+      await inside.getByRole("button", { name: "Back to the page before" }).click();
+      await expect(now).toHaveText(first);
+    };
     await open(page, "/products/payments-app#flows");
     /* The switch is beside the tabs, and brings the preview back from another one. */
     await page.getByRole("radio", { name: "Desktop" }).click();
@@ -475,14 +485,9 @@ test.describe("desktop", () => {
     await page.getByRole("radio", { name: "Phone" }).click();
     const preview = page.getByRole("tabpanel", { name: "Preview" });
     await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
-    await page.getByRole("radio", { name: "Desktop" }).click();
-    const links = preview.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
-    const now = preview.getByRole("status");
-    const first = (await now.textContent())!;
-    await links.getByRole("button", { name: "Open Payments", exact: true }).first().click();
-    await expect(now).toHaveText("Payments");
-    await preview.getByRole("button", { name: "Back to the page before" }).click();
-    await expect(now).toHaveText(first);
+    await through(preview);
+    await open(page, "/try/payments-app");
+    await through(page.getByRole("main"));
   });
 
   test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
