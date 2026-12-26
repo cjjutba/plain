@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { pageOf, saves } from "./near";
+import { WHOLE, pageOf, saves } from "./near";
 
 /* What loads ahead by itself, once the page that opened has nothing left to do. */
 
@@ -57,6 +57,6 @@ export function loadFirst(router: ReturnType<typeof useRouter>, path: string) {
     /* On a list, what it lists comes before the other links above it. */
     const inside = (href: string) => Number(path !== "/" && href.startsWith(`${path}/`));
     const first = [...pages].sort((a, b) => inside(b) - inside(a)).slice(0, FIRST);
-    for (const href of first) router.prefetch(href, { kind: "full" });
+    for (const href of first) router.prefetch(href, WHOLE);
   });
 }

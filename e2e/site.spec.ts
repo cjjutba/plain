@@ -36,6 +36,43 @@ test.describe("desktop", () => {
     await page.waitForURL("**/pricing");
   });
 
+  /* Resting on a card loads its page ahead. The copy on Cloudflare asks for that in a way of its own, so test-site.yml runs this there too. */
+  const LISTS = { "/products": "/products/", "/screens": "/screens/", "/blocks": "/products/", "/components": "/components/", "/icons": "/icons/" };
+  for (const [list, pages] of Object.entries(LISTS)) {
+    test(`a click opens the card that the mouse rested on, on ${list}`, async ({ page }) => {
+      const asked = new Set<string>();
+      page.on("request", (request) => {
+        const { pathname, searchParams } = new URL(request.url());
+        /* The files of a page start with its address. */
+        if (searchParams.has("_rsc")) asked.add(pathname);
+      });
+      /* The copy also asks the live demos if they are open, which is another site and no part of this. */
+      await page.route("**/open.json", (route) => route.fulfill({ json: {}, headers: { "Access-Control-Allow-Origin": "*" } }));
+      await open(page, list);
+      const title = page.getByRole("heading", { level: 1 }).filter({ visible: true });
+      const name = (await title.textContent())!;
+      for (const nth of [1, 2]) {
+        const card = page.getByRole("main").locator(`a[href^="${pages}"]`).filter({ visible: true }).nth(nth);
+        const href = (await card.getAttribute("href"))!;
+        /* A scroll on the way to the card calls it off, and then the mouse has to move again, as a hand does. */
+        let moves = 0;
+        await expect
+          .poll(async () => {
+            const has = [...asked].some((path) => path.startsWith(href));
+            if (!has) await card.hover({ position: { x: 12 + (moves++ % 8), y: 8 } });
+            return has;
+          })
+          .toBe(true);
+        await card.click();
+        await page.waitForURL(`**${href}`);
+        await expect(title).not.toHaveText(name);
+        await page.goBack();
+        /* The address changes before the list is back, and the page that was open has links like these too. */
+        await expect(title).toHaveText(name);
+      }
+    });
+  }
+
   test("the skills page shows a page before and with the skills, by keyboard and by mouse", async ({ page }) => {
     await open(page, "/skills");
     const slider = page.getByRole("slider", { name: "Show more of the page before or after" });

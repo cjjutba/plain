@@ -48,6 +48,18 @@ jobs:
 
       - run: pnpm build:cloudflare
 
+      # Next loads pages ahead in another way when they are files, and the tests of a pull request run on a server. So
+      # this copy is tried before it is published. The machine has Chrome.
+      - name: A click on a card opens its page
+        env:
+          E2E_URL: http://localhost:8787
+          E2E_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          pnpm preview:cloudflare > "$RUNNER_TEMP/preview.log" 2>&1 &
+          curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8787/products || { cat "$RUNNER_TEMP/preview.log"; exit 1; }
+          pnpm test:browsers --project=chromium -g "the mouse rested on"
+          kill %1
+
       # The files that are the same in public/ come with the checkout of the next job. Pages are nearly alike, so a long window makes them tiny.
       - name: Pack what was built
         run: |

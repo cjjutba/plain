@@ -52,6 +52,9 @@ server, so `scripts/cloudflare.ts` does those parts:
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them. So a link that comes into view would load its whole page. The links of long lists
   don't (`WHOLE_PAGES` in `lib/ahead.ts`): a page loads when someone rests on its link.
+- Never ask Next for a page ahead with `kind: "full"` or `prefetch={true}` here. In an export it gets the HTML
+  instead of the page's files, and then a click on that link does nothing. `WHOLE` in
+  `components/site/near.tsx` has the right one for each build, and `test-site.yml` clicks through a few cards before it publishes.
 
 ## How the test copy is published
 

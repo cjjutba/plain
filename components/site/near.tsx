@@ -3,8 +3,16 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { WHOLE_PAGES } from "@/lib/ahead";
+
 /** How long a pointer or the focus stays on a link before its page loads, in milliseconds. One that only passes over a list asks for nothing. */
 const REST = 50;
+
+/**
+ * How to ask for a whole page ahead. On Cloudflare a page is a file, and "shell" brings all of it. There Next asks for
+ * "full" at the address of the page itself, gets the HTML, and a click on that link then waits for good.
+ */
+export const WHOLE = { kind: WHOLE_PAGES ? "shell" : "full" } as const;
 
 /** The parts of the site that have pages. The files, the frames and the addresses of accounts are links too, and some of those do something when they are asked for. A test fails when a new part is not here. */
 export const PAGES = /^\/(?:(?:blocks|components|design-system|docs|icons|products|screens|try)(?:\/[\w/-]+)?|pricing|privacy|pro|refunds|skills|terms)?$/;
@@ -47,7 +55,7 @@ export function LoadNear() {
       const link = e.type !== "pointercancel" && e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]");
       const href = link && pageOf(link);
       if (!href || saves()) return;
-      timer = window.setTimeout(() => router.prefetch(href, { kind: "full" }), REST);
+      timer = window.setTimeout(() => router.prefetch(href, WHOLE), REST);
     };
     /* A move or a scroll starts the wait again. A finger that scrolls ends with pointercancel. */
     const events = ["pointerover", "pointermove", "pointerdown", "pointercancel", "scroll", "focusin"];
