@@ -9,7 +9,7 @@ import type { Mode } from "@/lib/look";
 import { cn } from "@/lib/utils";
 
 import { useLook } from "./look";
-import { setStopped, useLessMotion, useSeen, useStopped } from "./seen";
+import { setStopped, useLessMotion, useLetGo, useSeen, useStopped } from "./seen";
 
 /* The tall film is for phones, where the wide one would be too small to read. */
 const PHONE = "(max-width: 639px)";
@@ -44,6 +44,7 @@ export function HomeFilm() {
   const stopped = useStopped();
   const [box, seen] = useSeen<HTMLDivElement>();
   const video = useRef<HTMLVideoElement>(null);
+  const times = useLetGo(video);
   /* A phone that saves power says no to a film that starts by itself. */
   const [refused, setRefused] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -54,6 +55,10 @@ export function HomeFilm() {
   const plays = !stopped && (!waits || asked);
   const file = (tall: boolean, mode: Mode) => `/home/film-${tall ? "tall" : "wide"}-${mode}`;
   const src = `${file(phone, mode)}.mp4`;
+  const runs = loaded && seen && plays;
+  /* The film gets its file when it first plays. Safari reads a part of the file before that, also of the one for the other size. */
+  const [begun, setBegun] = useState(false);
+  if (runs && !begun) setBegun(true);
   /* The same button as the one of the screens further down: it stops everything that moves. */
   function press() {
     setAsked(!plays);
@@ -63,7 +68,7 @@ export function HomeFilm() {
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    if (loaded && seen && plays)
+    if (runs)
       el.play().catch((why: DOMException) => {
         if (why.name !== "NotAllowedError") return;
         setRefused(true);
@@ -72,7 +77,7 @@ export function HomeFilm() {
     else el.pause();
     /* Next keeps a page you left, hidden, and it would play on there. */
     return () => el.pause();
-  }, [loaded, seen, plays, src]);
+  }, [runs, src, times]);
 
   return (
     <div
@@ -89,18 +94,18 @@ export function HomeFilm() {
       {broken !== src && (
         <>
           <video
-            key={src}
+            key={`${src} ${times}`}
             ref={video}
-            src={src}
+            src={begun ? src : undefined}
             {...(phone ? TALL_SIZE : WIDE_SIZE)}
             muted
             loop
             playsInline
             preload="none"
             aria-hidden="true"
-            onPlaying={() => setShows(src)}
+            onPlaying={() => setShows(`${src} ${times}`)}
             onError={() => setBroken(src)}
-            className={cn("absolute inset-0 size-full", shows !== src && "invisible")}
+            className={cn("absolute inset-0 size-full", shows !== `${src} ${times}` && "invisible")}
           />
           <Button
             variant="secondary"

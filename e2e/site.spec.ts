@@ -1114,7 +1114,7 @@ test("the screens on the home page stay still for less motion, and the keyboard 
 test("the film on the home page plays by itself, and one button stops it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
-  const film = page.locator("video[src*='/home/film-']");
+  const film = page.locator("main video");
   const at = () => film.evaluate((el: HTMLVideoElement) => el.currentTime);
   await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
   /* The Chromium of the tests has no H.264. There the picture stays, without a button that does nothing. */
@@ -1141,6 +1141,19 @@ test("the film on the home page waits for less motion, and a phone gets the tall
   await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
   await expect.poll(() => films).toEqual(["/home/film-tall-dark.avif"]);
+});
+
+test("someone can leave the home page just as its film starts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  /* Firefox never finished the next page when the film had just begun to load, which takes about a tenth of a second. */
+  for (let wait = 70; wait <= 130; wait += 6) {
+    await page.goto("/");
+    await page.waitForTimeout(wait);
+    await page.goto("/pricing", { timeout: 10_000 });
+  }
+  /* The film plays again for someone who goes back. */
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Pause the film" })).toBeVisible();
 });
 
 test("the landing page leads on, by keyboard", async ({ page }) => {
