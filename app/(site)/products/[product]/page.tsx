@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { HowToGet, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
+import { HowToGet, inApp, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
 import { NewBadge, NewScript } from "@/components/site/new-badge";
+import { PreviewLink } from "@/components/site/preview-link";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -77,11 +78,10 @@ async function Content({ params }: Props) {
               <>
                 <SaveButton icon name={home.slice(1)} title={product.title} />
                 <Button asChild size="md" className="@max-[700px]:w-9 @max-[700px]:px-0!">
-                  {/* Few people press it, and it brings every page of the product. */}
-                  <Link href={`/try/${slug}`} prefetch={false} title="View preview">
+                  <PreviewLink slug={slug} live={inApp(product.href)} title="View preview in a new tab">
                     <EyeIcon />
                     <span className="@max-[700px]:sr-only">View preview</span>
-                  </Link>
+                  </PreviewLink>
                 </Button>
               </>
             }

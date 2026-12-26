@@ -561,10 +561,14 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: /Payments app/ })).toBeVisible();
   });
 
-  test("View preview opens a product in the whole window, and Back leaves it", async ({ page }) => {
-    await open(page, "/products/ai-assistant-app");
-    await page.getByRole("link", { name: "View preview" }).click();
+  test("View preview opens a product in a new tab, and its page stays", async ({ page: from, context }) => {
+    await open(from, "/products/ai-assistant-app");
+    const opened = context.waitForEvent("page");
+    await from.getByRole("link", { name: "View preview" }).press("Enter");
+    const page = await opened;
     await page.waitForURL("**/try/ai-assistant-app");
+    await ready(page);
+    expect(new URL(from.url()).pathname).toBe("/products/ai-assistant-app");
     /* There is no live app next to the tests, so the window goes through the pictures. */
     const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
     await links.getByRole("button", { name: "Open All chats" }).first().click();
