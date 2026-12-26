@@ -52,6 +52,8 @@ export function useBarAway(bar: React.RefObject<HTMLElement | null>) {
     };
     const settle = () => {
       const y = place();
+      /* It moved, and the browser is about to say so. Then it isn't still, and the wait starts again. */
+      if (y !== last) return;
       const tall = el.offsetHeight;
       const seen = box.clientHeight - y;
       glide(y >= tall && seen < tall / 2 ? y : y + tall);

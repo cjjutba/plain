@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { FilterButton } from "./filter-button";
 import { FilterMenu } from "./filter-menu";
 import { FilterRow } from "./filter-row";
 import { Showcase, type ShowcaseItem } from "./showcase";
@@ -89,6 +90,7 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
         before={<FilterMenu label="Kind of app" choices={[{ id: "all", label: "All kinds" }, ...kinds]} picked={kind} onPick={(kind) => pick({ kind })} />}
         show={{ label: "Show", choices: TABS, picked: tab, onPick: (tab) => pick({ tab }) }}
         after={<FilterMenu label="Sort" align="end" choices={SORTS} picked={sort} onPick={(sort) => pick({ sort })} />}
+        phone={<FilterButton groups={[{ label: "Sort", choices: SORTS, picked: sort, usual: FIRST[tab], onPick: (sort) => pick({ sort: sort as Sort }) }]} />}
       />
       <p role="status" className="sr-only">
         {shown.length} {shown.length === 1 ? "app" : "apps"}

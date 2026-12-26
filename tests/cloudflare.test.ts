@@ -8,6 +8,7 @@ import { expect, test } from "vitest";
 import { FORWARDED, forwardedPath } from "@/lib/accounts";
 import nextConfig from "@/next.config";
 import { answerFromPack, packOf } from "@/lib/packs";
+import { answerPart } from "@/lib/ranges";
 import { headers, packPages, redirectLines, shareParts } from "@/scripts/cloudflare";
 
 test("a choice in a redirect is one line each, and a rest of a path is a splat", () => {
@@ -93,9 +94,42 @@ test("an icon alone in the registry is in a pack, and what all of them share is 
   for (const shared of ["/icons", "/r/icon.json", "/r/icons.json", "/r/bell.json"]) expect(packOf(shared)).toBeUndefined();
 });
 
-test("Cloudflare runs the Worker for the MCP server, the pages in packs and what is passed on, and for nothing else", () => {
+test("Cloudflare runs the Worker for the MCP server, the pages in packs, the videos and what is passed on, and for nothing else", () => {
   const settings = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
-  expect(settings.assets.run_worker_first).toEqual(["/mcp", "/icons/*", "/products/*/*", "/r/icon-*", ...FORWARDED]);
+  expect(settings.assets.run_worker_first).toEqual(["/mcp", "/icons/*", "/products/*/*", "/r/icon-*", "/home/*.mp4", "/pro/*.mp4", ...FORWARDED]);
+  /* Every folder with a video has its line. */
+  for (const { name, parentPath } of readdirSync("public", { recursive: true, withFileTypes: true })) if (name.endsWith(".mp4")) expect(["public/home", "public/pro"]).toContain(parentPath);
+});
+
+test("a video is sent in the parts a browser asks for", async () => {
+  const assets = async () => new Response("0123456789", { headers: { "Content-Type": "video/mp4", ETag: '"now"' } });
+  const ask = (headers: HeadersInit, method = "GET") => answerPart(new Request("https://plain.test/home/film.mp4", { method, headers }), assets);
+  for (const [range, part, says] of [
+    ["bytes=0-1", "01", "bytes 0-1/10"],
+    ["bytes=4-", "456789", "bytes 4-9/10"],
+    ["bytes=8-99", "89", "bytes 8-9/10"],
+    ["bytes=-3", "789", "bytes 7-9/10"],
+    ["bytes=-99", "0123456789", "bytes 0-9/10"],
+  ]) {
+    const answer = await ask({ Range: range });
+    expect(answer.status, range).toBe(206);
+    expect(answer.headers.get("Content-Range"), range).toBe(says);
+    expect(answer.headers.get("Content-Type"), range).toBe("video/mp4");
+    expect(await answer.text(), range).toBe(part);
+  }
+  for (const range of ["bytes=10-", "bytes=-0"]) {
+    const answer = await ask({ Range: range });
+    expect(answer.status, range).toBe(416);
+    expect(answer.headers.get("Content-Range"), range).toBe("bytes */10");
+  }
+  /* What is not one part of the file is answered with all of it. */
+  for (const headers of [{}, { Range: "bytes=5-2" }, { Range: "bytes=0-1,4-5" }, { Range: "bytes=-" }, { Range: "lines=1-2" }, { Range: "bytes=0-1", "If-Range": '"old"' }] as HeadersInit[]) {
+    const answer = await ask(headers);
+    expect(answer.status).toBe(200);
+    expect(await answer.text()).toBe("0123456789");
+  }
+  expect((await ask({ Range: "bytes=0-1", "If-Range": '"now"' })).status).toBe(206);
+  expect((await ask({ Range: "bytes=0-1" }, "HEAD")).status).toBe(200);
 });
 
 test("the account server gets its own addresses, and the site keeps the rest", () => {

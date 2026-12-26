@@ -8,21 +8,10 @@ import type { ModeChoice } from "@/lib/look";
 
 import { useCloseOnLeave } from "./leave";
 import { useLook } from "./look";
+import type { LateMenuProps } from "./menu-button";
 
-type Props = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** The button gets the focus back. */
-  button: React.RefObject<HTMLButtonElement | null>;
-  /** The id of the button, which names the menu. */
-  labelledBy: string;
-};
-
-/**
- * What the sun or moon in the header opens. theme-button.tsx loads it when someone reaches for it.
- * It hangs from a span over the button, so the button itself stays where it is, with its focus, when this arrives.
- */
-export function ThemeMenu({ open, onOpenChange, button, labelledBy }: Props) {
+/** What the sun or moon in the header opens. theme-button.tsx loads it when someone reaches for it. */
+export function ThemeMenu({ open, onOpenChange, button, labelledBy }: LateMenuProps) {
   const { choice, setMode } = useLook();
   useCloseOnLeave(open, onOpenChange);
   return (

@@ -12,6 +12,7 @@ import { setListPage, writeListQuery, type ListPage } from "@/lib/list-query";
 import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
+import { FilterButton } from "./filter-button";
 import { FilterMenu } from "./filter-menu";
 import { FilterRow } from "./filter-row";
 import { GUTTER, PICTURES } from "./frame";
@@ -134,6 +135,14 @@ function List({ kind, group, cards, groups, at, fresh, query, tab, show, sort }:
         /* Links, so one works before the page has started too. A second press shows both again. */
         also={mixed ? { label: "Price", picked: show, choices: SHOW.map((one) => ({ ...one, href: one.id === show ? `/${noun}` : `/${noun}?show=${one.id}` })), onPick: (id) => pick({ show: id === show ? "all" : id }) } : undefined}
         after={<FilterMenu label="Sort" align="end" picked={sort} choices={SORT} onPick={(sort) => pick({ sort })} />}
+        phone={
+          <FilterButton
+            groups={[
+              ...(mixed ? [{ label: "Price", picked: show, usual: "all", choices: [{ id: "all", label: "All" }, ...SHOW], onPick: (show: string) => pick({ show }) }] : []),
+              { label: "Sort", picked: sort, usual: "latest", choices: SORT, onPick: (sort) => pick({ sort }) },
+            ]}
+          />
+        }
       />
       <section aria-label={query ? `Matches for ${query}` : `Every ${kind}`} className={cn(GUTTER, "pt-4")}>
         <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-ink-2", query && "mb-5 min-h-9")}>
