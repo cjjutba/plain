@@ -1562,8 +1562,8 @@ test("the rings behind the headline let go of the mouse when less motion is turn
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-/** Goes to the footer, where the drawing shows. Answers a place on the left hill, for the mouse. */
-async function hill(page: Page) {
+/** Goes to the footer, where the drawing shows. Answers a place on the body of the mark, for the mouse. */
+async function mark(page: Page) {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/pricing");
   const art = page.locator("[data-footer-art]");
@@ -1572,29 +1572,43 @@ async function hill(page: Page) {
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
   const box = (await art.boundingBox())!;
-  return { x: box.x + box.width / 2 - 200, y: box.y + box.height - 160 };
+  return { x: box.x + box.width / 2 - 100, y: box.y + box.height - 220 };
 }
 
-test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
-  const { x, y } = await hill(page);
+/** If the body of the mark, left of the stone, has blue dots. Without the mouse it has none. */
+const lit = (page: Page) =>
+  page.locator("[data-footer-art]").evaluate((element) => {
+    const canvas = element as HTMLCanvasElement;
+    const sharp = canvas.width / canvas.clientWidth;
+    const [x, y] = [canvas.clientWidth / 2 - 140, canvas.clientHeight - 260].map((side) => Math.round(side * sharp));
+    const { data } = canvas.getContext("2d")!.getImageData(x, y, Math.round(80 * sharp), Math.round(80 * sharp));
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && data[i + 2] - data[i] > 40) return true;
+    return false;
+  });
+
+test("the mark in the footer moves by itself, turns blue near the mouse, and lets go of it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { x, y } = await mark(page);
   const rest = await drawing(page);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
+  expect(await lit(page)).toBe(false);
   /* The page skips a move that comes before it knows that the drawing is in view. */
   let step = 0;
-  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
+  await expect.poll(async () => { await page.mouse.move(x + (step++ % 9), y); return lit(page); }).toBe(true);
   await page.mouse.move(x, 10);
-  await expect.poll(() => drawing(page)).toBe(rest);
-  await page.keyboard.press("d");
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  await expect.poll(() => lit(page)).toBe(false);
 });
 
-test("the drawing in the footer stands still for less motion", async ({ page }) => {
+test("the mark in the footer stands still for less motion, and follows the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const { x, y } = await hill(page);
+  const { x, y } = await mark(page);
   const rest = await drawing(page);
   await page.mouse.move(x, y);
-  /* Two frames later it would have started. */
-  await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(next)))));
+  /* Longer than a slow frame takes. */
+  await page.waitForTimeout(300);
   expect(await drawing(page)).toBe(rest);
+  await page.keyboard.press("d");
+  await expect.poll(() => drawing(page)).not.toBe(rest);
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {
