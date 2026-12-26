@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 import { BlockFrame } from "./block-frame";
 import { ProLinksLayer } from "./pro-links";
-import { PRO_ALLOWS, useHere, useProOpen } from "./pro-open";
+import { PRO_ALLOWS, useHere, useOwnTab, useProOpen, withMode } from "./pro-open";
 
 export type ProView = {
   id: string;
@@ -155,7 +155,7 @@ function LivePart({ src, title, phone }: { src: string; title: string; phone: bo
  * pictures of a product can be pressed, so it can be clicked through like the app. There is
  * nothing under them: the size comes
  * from the page (product-window.tsx), the mode from the site, and the app
- * itself has a window of its own (components/site/product-window.tsx).
+ * itself opens in a tab of its own (components/site/preview-link.tsx).
  * For the rest, where Plain Pro is open (pro-open.ts), the real thing runs in the same place, over
  * its picture until it is there. Full screen opens it in a tab of its own, and so does Try it on a phone.
  */
@@ -214,7 +214,8 @@ export function ProStage({
   const follows = !device && Boolean(pictures.phone) && !part;
   const phone = (device ? device === "phone" : onPhone && !part) && (running || Boolean(pictures.phone));
   const shownNow = phone ? pictures.phone && phonePictures(pictures) : (pictures.light ?? pictures.dark) && pictures;
-  const src = `${PRO_URL}${view.live}${view.live.includes("?") ? "&" : "?"}mode=${mode}`;
+  const src = `${PRO_URL}${withMode(view.live, mode)}`;
+  const tab = useOwnTab(view.live, mode);
   /* A view with one picture has it in one mode, so there is nothing to switch. */
   const modes = running || Boolean(pictures.light && pictures.dark && !phone);
   const spots = running ? undefined : links[view.name ?? ""];
@@ -306,7 +307,7 @@ export function ProStage({
           {open && !running && (
             <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
               <Button asChild size="lg" className="pointer-events-auto shadow-pop">
-                <a href={src} target="_blank" rel="noreferrer">
+                <a href={tab} target="_blank" rel="noreferrer">
                   <PlayIcon />
                   Try it
                 </a>
@@ -341,7 +342,7 @@ export function ProStage({
             {modes && <ModePair value={mode} onChange={setPicked} />}
             {open && (
               <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden">
-                <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
+                <a href={tab} target="_blank" rel="noreferrer" aria-label={`Open ${title} full screen, in a new tab`} title="Full screen">
                   <ExpandIcon />
                 </a>
               </Button>
