@@ -159,11 +159,13 @@ uses another one. Provider logos are the only exception.
   paints that list in every style. Never draw a style by hand. A shape is a `body` (closed,
   can be filled), a `line` or a `dot`, and says how it lies:
   - `cut`: a detail on a body. It is a hole in a body at full strength, and stands dark on
-    one that steps back. `through` makes it a hole in every filled style.
+    one that steps back. `through` makes it a hole in every filled style. It comes right
+    after its body in the list.
   - `over`: in front. It hides what is behind it in the line styles, and keeps a gap of
     0.9 in the filled ones.
   - `joined`: other lines run into it. They stop at its edge where their colour differs, so
-    no colour shows on the wrong side. Put it after them in the list.
+    no colour shows on the wrong side. It comes after them in the list. A line that lies
+    along a body that is `low` comes after that body, or tonal cuts it to half its thickness.
   - `fill`: the closed shape of a body whose line is open, such as a house under its roof.
   - `low`: it steps back in tonal, and stands behind the pane in glass.
   - `lined` and `filled`: only in the styles with lines, or only in the filled ones. The

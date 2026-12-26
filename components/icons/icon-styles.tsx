@@ -77,13 +77,13 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     return path({ shape, colour: "black", filled, width: lines && filled ? line * 0.8 : line + 2 * GAP })
   }
 
-  const mask = (name: string, show: (shape: IconShape) => React.ReactNode, last?: React.ReactNode) => (
+  const mask = (name: string, show: (shape: IconShape) => React.ReactNode) => (
     <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
       <g stroke="white">{layers.map((shape) => {
         const shown = show(shape)
         /* A joined shape in the same colour as what it joins becomes one with it, with no seam. */
         return [(shape.over || !shown) && clear(shape), shown]
-      })}{last}</g>
+      })}</g>
     </mask>
   )
 
@@ -95,8 +95,8 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     <path key={keys++} d="M-4 8L20 8.01" strokeWidth={24} strokeLinecap="butt" mask={`url(#${id}-${name})`} {...props} />
   )
 
-  const sheet = (name: string, show: (shape: IconShape) => React.ReactNode, props?: React.ComponentProps<"path">, last?: React.ReactNode) => [
-    mask(name, show, last),
+  const sheet = (name: string, show: (shape: IconShape) => React.ReactNode, props?: React.ComponentProps<"path">) => [
+    mask(name, show),
     colour(name, props),
   ]
 
@@ -128,8 +128,24 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
       ),
     ]
 
-  /* The tint stops at the line, so a see-through colour is as strong on both sides of it. */
-  const edge = (shape: IconShape) => path({ shape, colour: "black", width: line * TRIM })
+  /*
+   * The tint of duotone, from back to front. It stops at every line, so a see-through colour is as strong on both sides of it.
+   * What is in front paints over the lines behind it, because the outline doesn't show those.
+   */
+  const tint = (name: string, show: (shape: IconShape) => React.ReactNode, opacity: number) => {
+    const groups = drawing.reduce<IconShape[][]>((all, shape) => (shape.over ? [...all, [shape]] : [...all.slice(0, -1), [...all.at(-1)!, shape]]), [[]])
+    return [
+      <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
+        <g stroke="white">
+          {groups.map((group) => [
+            group.map((shape) => [shape.over && clear(shape), show(shape)]),
+            group.map((shape) => path({ shape, colour: "black", width: line * TRIM })),
+          ])}
+        </g>
+      </mask>,
+      colour(name, { opacity }),
+    ]
+  }
 
   /* The body a detail lies on. */
   const under = (shape: IconShape) =>
@@ -160,8 +176,8 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
           drawing.filter((shape) => shape.stone).map((shape) => path({ shape })),
         ]
       return [
-        sheet("tint", (shape) => shape.as === "body" && !shape.cut && inside(shape, "white"), { opacity: 0.13 }, drawing.map(edge)),
-        sheet("shade", shade, { opacity: 0.2 }, drawing.map(edge)),
+        tint("tint", (shape) => shape.as === "body" && !shape.cut && inside(shape, "white"), 0.13),
+        tint("shade", shade, 0.2),
         outline(),
       ]
 
