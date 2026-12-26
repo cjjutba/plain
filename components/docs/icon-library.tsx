@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useDeferredValue, useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 
@@ -161,6 +161,8 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
   }, []);
 
   const asked = query.trim();
+  /* One letter fits most of the icons. The field waits for the first of them, and the others follow a moment later. */
+  const settled = useDeferredValue(asked) === asked;
   const found = asked ? rankIcons(icons, asked) : icons;
   const groups = asked
     ? [{ id: "found", label: found.length === 1 ? "1 match" : `${found.length} matches`, icons: found }]
@@ -236,7 +238,7 @@ export function IconLibrary({ icons, outlines }: { icons: readonly IconItem[]; o
                 {group.label}
               </h2>
               <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
-                {group.icons.map((icon, i) => (
+                {(asked && !settled ? group.icons.slice(0, FIRST) : group.icons).map((icon, i) => (
                   <li key={icon.name}>
                     <IconLink
                       href={pageOf(icon, style)}

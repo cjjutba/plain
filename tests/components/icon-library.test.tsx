@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { IconLibrary } from "@/components/docs/icon-library";
 import { drawingOf } from "@/components/docs/icon-outlines";
+import { rankIcons } from "@/lib/icon-search";
 import { ICONS, ICON_CATEGORIES } from "@/lib/icons";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, replace() {} }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/icons" }));
@@ -90,4 +91,29 @@ test("paper gets the whole list", () => {
   expect(drawn()).toBe(ICONS.length);
   fireEvent(window, new Event("afterprint"));
   expect(drawn()).toBe(first);
+});
+
+test("a letter that fits many icons shows the first of them at once, and then the others", async () => {
+  list();
+  const field = screen.getByRole("searchbox");
+  const cardsNow = () => document.querySelectorAll("li a[href^='/icons/']").length;
+  const matches = rankIcons(ICONS, "s");
+  const seen: { cards: number; title: string | null }[] = [];
+  const watch = new MutationObserver(() => seen.push({ cards: cardsNow(), title: screen.getAllByRole("heading")[0].textContent }));
+  watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+  /* Outside of act, so that React draws the two steps one after the other as it does in a browser. */
+  const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  env.IS_REACT_ACT_ENVIRONMENT = false;
+  try {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "s");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.waitFor(() => expect(cardsNow()).toBe(matches.length));
+  } finally {
+    env.IS_REACT_ACT_ENVIRONMENT = true;
+    watch.disconnect();
+  }
+  expect(matches.length).toBeGreaterThan(240);
+  /* The count is of all of them from the start. */
+  expect(seen[0]).toEqual({ cards: 120, title: `${matches.length} matches` });
+  expect([...document.querySelectorAll("li a[href^='/icons/']")].map((a) => a.getAttribute("href"))).toEqual(matches.map(({ name }) => `/icons/${name}`));
 });
