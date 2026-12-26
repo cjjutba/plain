@@ -14,16 +14,35 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+const settle = () => act(async () => void (await new Promise((done) => setTimeout(done, 20))));
+
 async function open() {
   const { ProductWindow } = await import("@/components/site/product-window");
   render(<ProductWindow home="/products/ai-assistant-app" live="/preview?to=%2Floft" {...stage} />);
-  await act(async () => void (await new Promise((done) => setTimeout(done, 20))));
+  await settle();
 }
 
-test("the app runs in the window when it is open", async () => {
-  answer.mockResolvedValue(Response.json({ open: true }));
-  await open();
-  expect(screen.getByTitle("AI assistant app, live").getAttribute("src")).toMatch(/^https:\/\/demos\.test\/preview\?to=%2Floft&mode=(light|dark)$/);
+async function link(live: string) {
+  const { PreviewLink } = await import("@/components/site/preview-link");
+  render(<PreviewLink slug="ai-assistant-app" live={live}>View preview</PreviewLink>);
+  const before = screen.getByRole("link").getAttribute("href");
+  await settle();
+  expect(screen.getByRole("link").getAttribute("target")).toBe("_blank");
+  return [before, screen.getByRole("link").getAttribute("href")];
+}
+
+test("View preview opens a product at its own address, and at the shared one until it has that", async () => {
+  answer.mockImplementation(async () => Response.json({ open: true, addresses: { loft: "https://ai-assistant.test" } }));
+  const [before, after] = await link("/preview?to=%2Floft");
+  expect(before).toBe("/try/ai-assistant-app");
+  expect(after).toMatch(/^https:\/\/ai-assistant\.test\/preview\?to=%2Floft&mode=(light|dark)$/);
+  cleanup();
+  expect((await link("/preview?to=%2Fgantry"))[1]).toMatch(/^https:\/\/demos\.test\/preview\?to=%2Fgantry&mode=/);
+});
+
+test("View preview stays on the pictures when it is closed", async () => {
+  answer.mockResolvedValue(Response.json({ open: false }));
+  expect(await link("/preview?to=%2Floft")).toEqual(["/try/ai-assistant-app", "/try/ai-assistant-app"]);
 });
 
 test.each([
@@ -33,6 +52,5 @@ test.each([
 ])("the pictures are there when %s", async (_, how) => {
   answer.mockImplementation(how);
   await open();
-  expect(screen.queryByTitle(/live$/)).toBeNull();
   expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
 });
