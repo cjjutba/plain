@@ -19257,6 +19257,3042 @@
      ]
     }
    ]
+  },
+  {
+   "name": "trellis",
+   "slug": "booking-app",
+   "title": "Booking app",
+   "description": "A complete booking product for salons and local businesses.",
+   "href": "/trellis",
+   "cover": "trellis-calendar-screen",
+   "flows": [
+    {
+     "id": "sign-up",
+     "title": "Sign up",
+     "text": "Pick a side, then a name, an email and the code.",
+     "words": "sign up register create account auth verify email welcome role",
+     "parts": [
+      "trellis-welcome-screen",
+      "trellis-auth-screen",
+      "trellis-code-input"
+     ],
+     "href": "/trellis/welcome"
+    },
+    {
+     "id": "sign-in",
+     "title": "Sign in",
+     "text": "With a password or a provider, or with a new password.",
+     "words": "sign in login auth forgot reset password two factor",
+     "parts": [
+      "trellis-auth-screen"
+     ],
+     "href": "/trellis/sign-in"
+    },
+    {
+     "id": "setup",
+     "title": "Set up the business",
+     "text": "Seven short questions, then a list that ticks itself off.",
+     "words": "onboarding welcome first run setup checklist getting started",
+     "parts": [
+      "trellis-setup-screen",
+      "trellis-start-screen"
+     ],
+     "href": "/trellis/setup"
+    },
+    {
+     "id": "join",
+     "title": "Join a team",
+     "text": "Open the invite, choose a password and start.",
+     "words": "invite accept staff member employee",
+     "parts": [
+      "trellis-join-screen"
+     ],
+     "href": "/trellis/join/sample"
+    },
+    {
+     "id": "businesses",
+     "title": "Switch business",
+     "text": "Go from one business to another, or add one.",
+     "words": "workspace switcher multiple account organization create",
+     "parts": [
+      "trellis-businesses-screen"
+     ],
+     "href": "/trellis/businesses"
+    },
+    {
+     "id": "home",
+     "title": "See the day",
+     "text": "Who comes next, what was sold, and what waits.",
+     "words": "home dashboard overview today agenda statistics",
+     "parts": [
+      "trellis-home-screen",
+      "trellis-stat",
+      "trellis-bars"
+     ],
+     "href": "/trellis"
+    },
+    {
+     "id": "find",
+     "title": "Find a place",
+     "text": "Search by treatment, area and day, on a list or a map.",
+     "words": "search discover explore marketplace map nearby filter",
+     "parts": [
+      "trellis-explore-screen",
+      "trellis-results-screen",
+      "trellis-find-bar",
+      "trellis-place-map"
+     ],
+     "href": "/trellis/find"
+    },
+    {
+     "id": "book",
+     "title": "Book a visit",
+     "text": "Pick services, a person and a time, then confirm.",
+     "words": "booking appointment schedule reserve checkout deposit slot",
+     "parts": [
+      "trellis-venue-screen",
+      "trellis-book-screen",
+      "trellis-service-menu",
+      "trellis-day-times",
+      "trellis-card-form"
+     ],
+     "href": "/trellis/at/wrenfield/book"
+    },
+    {
+     "id": "pick-person",
+     "title": "Book with one person",
+     "text": "Read about someone, then book a visit with them.",
+     "words": "stylist staff profile barber therapist",
+     "parts": [
+      "trellis-stylist-screen",
+      "trellis-book-screen"
+     ],
+     "href": "/trellis/at/wrenfield/team/jo"
+    },
+    {
+     "id": "waitlist-join",
+     "title": "Join the waitlist",
+     "text": "Ask for a full day, and take the place that comes free.",
+     "words": "waiting list full notify offer slot",
+     "parts": [
+      "trellis-join-waitlist-screen",
+      "trellis-free-spot-screen"
+     ],
+     "href": "/trellis/at/wrenfield/waitlist"
+    },
+    {
+     "id": "move",
+     "title": "Move or cancel a booking",
+     "text": "Pick another time, or cancel with the fee in sight.",
+     "words": "reschedule change cancellation policy fee refund",
+     "parts": [
+      "trellis-my-booking-screen",
+      "trellis-move-booking-screen",
+      "trellis-cancel-booking-screen"
+     ],
+     "href": "/trellis/me/bookings/bk-spa"
+    },
+    {
+     "id": "again",
+     "title": "Look after bookings",
+     "text": "See what is coming, and book the last one again.",
+     "words": "my bookings history upcoming rebook calendar",
+     "parts": [
+      "trellis-my-bookings-screen",
+      "trellis-booking-card",
+      "trellis-booked-screen"
+     ],
+     "href": "/trellis/me"
+    },
+    {
+     "id": "prepare",
+     "title": "Fill in a form first",
+     "text": "Answer what the place asks before the visit.",
+     "words": "consultation intake consent questionnaire signature",
+     "parts": [
+      "trellis-my-forms-screen",
+      "trellis-fill-form-screen",
+      "trellis-form-fill"
+     ],
+     "href": "/trellis/me/forms"
+    },
+    {
+     "id": "rate",
+     "title": "Write a review",
+     "text": "Stars and a few words after a visit.",
+     "words": "rating feedback stars testimonial",
+     "parts": [
+      "trellis-write-review-screen",
+      "trellis-stars"
+     ],
+     "href": "/trellis/me/bookings/bk-nails/review"
+    },
+    {
+     "id": "gift",
+     "title": "Give a gift card",
+     "text": "Pick an amount and a colour, and send it by email.",
+     "words": "voucher present certificate buy",
+     "parts": [
+      "trellis-buy-gift-screen",
+      "trellis-gift-art"
+     ],
+     "href": "/trellis/at/wrenfield/gift-card"
+    },
+    {
+     "id": "membership-buy",
+     "title": "Become a member",
+     "text": "Pick a membership and pay for it each month.",
+     "words": "subscription recurring plan package club",
+     "parts": [
+      "trellis-buy-membership-screen"
+     ],
+     "href": "/trellis/at/wrenfield/membership"
+    },
+    {
+     "id": "shop",
+     "title": "Shop products",
+     "text": "Fill a basket, then send it or pick it up.",
+     "words": "store cart checkout order ecommerce delivery",
+     "parts": [
+      "trellis-shop-screen",
+      "trellis-my-orders-screen",
+      "trellis-product-art"
+     ],
+     "href": "/trellis/at/wrenfield/shop"
+    },
+    {
+     "id": "pay-phone",
+     "title": "Pay from the phone",
+     "text": "Open the bill from a code, tip and pay.",
+     "words": "qr code payment link tip gratuity self checkout",
+     "parts": [
+      "trellis-pay-here-screen",
+      "trellis-card-form"
+     ],
+     "href": "/trellis/pay/s-open"
+    },
+    {
+     "id": "wallet",
+     "title": "Keep cards and gifts",
+     "text": "Cards, gift cards and memberships in one wallet.",
+     "words": "payment method saved card credit balance",
+     "parts": [
+      "trellis-wallet-screen"
+     ],
+     "href": "/trellis/me/wallet"
+    },
+    {
+     "id": "ask-place",
+     "title": "Write to a place",
+     "text": "Ask something before or after a visit.",
+     "words": "chat message inbox conversation support",
+     "parts": [
+      "trellis-place-messages-screen",
+      "trellis-chat"
+     ],
+     "href": "/trellis/me/messages?with=lowtide"
+    },
+    {
+     "id": "own-data",
+     "title": "Look after your details",
+     "text": "Change them, choose the messages, or delete everything.",
+     "words": "profile account privacy export delete notifications",
+     "parts": [
+      "trellis-my-details-screen",
+      "trellis-my-settings-screen"
+     ],
+     "href": "/trellis/me/settings"
+    },
+    {
+     "id": "calendar",
+     "title": "Run the calendar",
+     "text": "Everyone on one day, a week or a month, with dragging.",
+     "words": "schedule agenda drag drop resize week month staff planner",
+     "parts": [
+      "trellis-calendar-screen",
+      "trellis-time-grid",
+      "trellis-month-grid",
+      "trellis-calendar-bar"
+     ],
+     "href": "/trellis/calendar"
+    },
+    {
+     "id": "new-visit",
+     "title": "Add an appointment",
+     "text": "Pick a client, services and people, once or every few weeks.",
+     "words": "create booking front desk recurring repeat series",
+     "parts": [
+      "trellis-new-appointment-screen",
+      "trellis-client-picker",
+      "trellis-service-lines",
+      "trellis-repeat-rule"
+     ],
+     "href": "/trellis/appointments/new"
+    },
+    {
+     "id": "walk-in",
+     "title": "Take a walk-in",
+     "text": "Someone is here now: a service, a person, and start.",
+     "words": "drop in no appointment queue",
+     "parts": [
+      "trellis-new-appointment-screen"
+     ],
+     "href": "/trellis/appointments/new?walkIn=1"
+    },
+    {
+     "id": "group-visit",
+     "title": "Book a group",
+     "text": "Several clients at the same time, with a person each.",
+     "words": "wedding party family multiple guests",
+     "parts": [
+      "trellis-group-appointment-screen"
+     ],
+     "href": "/trellis/appointments/group"
+    },
+    {
+     "id": "one-visit",
+     "title": "Look after an appointment",
+     "text": "From booked to done, or moved, missed or cancelled.",
+     "words": "status check in no show reschedule cancel fee",
+     "parts": [
+      "trellis-appointment-screen",
+      "trellis-appointment-details",
+      "trellis-status-steps",
+      "trellis-visit-dialogs"
+     ],
+     "href": "/trellis/appointments/a-next"
+    },
+    {
+     "id": "find-visit",
+     "title": "Find an appointment",
+     "text": "Search and filter them all, and save the list.",
+     "words": "list export csv history table",
+     "parts": [
+      "trellis-appointments-screen"
+     ],
+     "href": "/trellis/appointments"
+    },
+    {
+     "id": "waitlist-desk",
+     "title": "Fill a free place",
+     "text": "Offer it to whoever waits, or book them in.",
+     "words": "waiting list queue offer slot",
+     "parts": [
+      "trellis-waitlist-screen",
+      "trellis-waiting-list"
+     ],
+     "href": "/trellis/waitlist"
+    },
+    {
+     "id": "my-day",
+     "title": "Work through your day",
+     "text": "Clock in, see who is next and what to know.",
+     "words": "staff timesheet clock shift personal agenda",
+     "parts": [
+      "trellis-my-day-screen"
+     ],
+     "href": "/trellis/my-day"
+    },
+    {
+     "id": "notices",
+     "title": "Read what happened",
+     "text": "Bookings, reviews and messages, day by day.",
+     "words": "notifications inbox activity alerts unread",
+     "parts": [
+      "trellis-notices-screen"
+     ],
+     "href": "/trellis/notices"
+    },
+    {
+     "id": "clients",
+     "title": "Find a client",
+     "text": "Search everyone, or look at one group of them.",
+     "words": "customers people directory contacts export filter",
+     "parts": [
+      "trellis-clients-screen"
+     ],
+     "href": "/trellis/clients"
+    },
+    {
+     "id": "one-client",
+     "title": "Know a client",
+     "text": "Their visits, sales, forms and what they own.",
+     "words": "customer profile history timeline notes",
+     "parts": [
+      "trellis-client-screen",
+      "trellis-client-card",
+      "trellis-client-dialogs"
+     ],
+     "href": "/trellis/clients/hana-sato"
+    },
+    {
+     "id": "add-client",
+     "title": "Add a client",
+     "text": "Only a name is needed. Someone who is here already is found.",
+     "words": "new customer create contact edit",
+     "parts": [
+      "trellis-client-form-screen"
+     ],
+     "href": "/trellis/clients/new"
+    },
+    {
+     "id": "import-clients",
+     "title": "Import clients",
+     "text": "From a spreadsheet, checked line by line before it is saved.",
+     "words": "csv upload migrate mapping columns",
+     "parts": [
+      "trellis-import-clients-screen"
+     ],
+     "href": "/trellis/clients/import"
+    },
+    {
+     "id": "doubles",
+     "title": "Make one of two clients",
+     "text": "Doubles are found, and everything they did is kept.",
+     "words": "duplicates merge dedupe",
+     "parts": [
+      "trellis-doubles-screen"
+     ],
+     "href": "/trellis/clients/doubles"
+    },
+    {
+     "id": "segments",
+     "title": "Group your clients",
+     "text": "Rules that keep a group up to date by themselves.",
+     "words": "segments audience smart list rules filter",
+     "parts": [
+      "trellis-segments-screen",
+      "trellis-segment-form-screen",
+      "trellis-rule-builder"
+     ],
+     "href": "/trellis/clients/segments"
+    },
+    {
+     "id": "points",
+     "title": "Thank clients with points",
+     "text": "Points for each dollar, rewards to take, levels to reach.",
+     "words": "loyalty rewards program tiers",
+     "parts": [
+      "trellis-loyalty-screen",
+      "trellis-rewards-screen"
+     ],
+     "href": "/trellis/clients/points"
+    },
+    {
+     "id": "signed-form",
+     "title": "Read a signed form",
+     "text": "What a client answered, to read or to print.",
+     "words": "consent intake waiver signature print",
+     "parts": [
+      "trellis-signed-form-screen"
+     ],
+     "href": "/trellis/clients/forms/fa1"
+    },
+    {
+     "id": "checkout",
+     "title": "Check a client out",
+     "text": "From the calendar or from nothing: basket, tip, payment, receipt.",
+     "words": "pos point of sale till cashier pay tip",
+     "parts": [
+      "trellis-checkout-screen",
+      "trellis-till-items",
+      "trellis-basket",
+      "trellis-take-payment"
+     ],
+     "href": "/trellis/checkout?appointment=a-next"
+    },
+    {
+     "id": "quick-pay",
+     "title": "Ask for an amount",
+     "text": "Show a code to scan, or send the link.",
+     "words": "payment link qr charge invoice",
+     "parts": [
+      "trellis-quick-pay-screen"
+     ],
+     "href": "/trellis/checkout/quick"
+    },
+    {
+     "id": "sales",
+     "title": "Look through your sales",
+     "text": "Every sale, by day, state or client.",
+     "words": "orders transactions history export",
+     "parts": [
+      "trellis-sales-screen",
+      "trellis-sale-screen",
+      "trellis-span-bar"
+     ],
+     "href": "/trellis/sales"
+    },
+    {
+     "id": "refund",
+     "title": "Give money back",
+     "text": "All of it or a part, the way it was paid.",
+     "words": "refund return void",
+     "parts": [
+      "trellis-sale-screen",
+      "trellis-refund-dialog"
+     ],
+     "href": "/trellis/sales/s-paid"
+    },
+    {
+     "id": "receipt",
+     "title": "Hand over a receipt",
+     "text": "Print it, or send it by email.",
+     "words": "invoice print email",
+     "parts": [
+      "trellis-receipt-screen",
+      "trellis-receipt-paper"
+     ],
+     "href": "/trellis/sales/s-paid/receipt"
+    },
+    {
+     "id": "close-day",
+     "title": "Close the day",
+     "text": "What came in, and what should be in the drawer.",
+     "words": "end of day cash register float drawer count",
+     "parts": [
+      "trellis-day-summary-screen",
+      "trellis-register-screen"
+     ],
+     "href": "/trellis/sales/register"
+    },
+    {
+     "id": "payouts",
+     "title": "Follow the money to your bank",
+     "text": "Payments, fees, and each payout with what is in it.",
+     "words": "transfer deposit bank settlement",
+     "parts": [
+      "trellis-payments-screen",
+      "trellis-payouts-screen",
+      "trellis-payout-screen"
+     ],
+     "href": "/trellis/sales/payouts"
+    },
+    {
+     "id": "pay-setup",
+     "title": "Start taking cards",
+     "text": "A bank account, and how often the money comes.",
+     "words": "payment provider onboarding bank account",
+     "parts": [
+      "trellis-pay-setup-screen"
+     ],
+     "href": "/trellis/sales/payments/setup"
+    },
+    {
+     "id": "disputes",
+     "title": "Answer a dispute",
+     "text": "Your side is half written from what the app knows.",
+     "words": "chargeback bank evidence claim",
+     "parts": [
+      "trellis-disputes-screen"
+     ],
+     "href": "/trellis/sales/disputes"
+    },
+    {
+     "id": "gift-cards",
+     "title": "Look after gift cards",
+     "text": "See what is left, send one again, or stop it.",
+     "words": "voucher balance code expiry",
+     "parts": [
+      "trellis-gift-cards-screen",
+      "trellis-gift-card-screen"
+     ],
+     "href": "/trellis/sales/gift-cards"
+    },
+    {
+     "id": "members",
+     "title": "Look after memberships",
+     "text": "Pause, restart or end one, and count visits.",
+     "words": "subscription recurring plan members",
+     "parts": [
+      "trellis-subscriptions-screen",
+      "trellis-subscription-screen"
+     ],
+     "href": "/trellis/sales/memberships"
+    },
+    {
+     "id": "packages-sold",
+     "title": "Use up a package",
+     "text": "See which visits are left, and book the next one.",
+     "words": "bundle course credits sessions",
+     "parts": [
+      "trellis-sold-packages-screen"
+     ],
+     "href": "/trellis/sales/packages"
+    },
+    {
+     "id": "orders",
+     "title": "Pack product orders",
+     "text": "From new to ready, sent or picked up.",
+     "words": "ecommerce fulfilment shipping pick up",
+     "parts": [
+      "trellis-orders-screen"
+     ],
+     "href": "/trellis/sales/orders"
+    },
+    {
+     "id": "services",
+     "title": "Set up your services",
+     "text": "How long, how much, by whom, and in which room.",
+     "words": "menu treatments price list duration category",
+     "parts": [
+      "trellis-services-screen",
+      "trellis-service-form-screen"
+     ],
+     "href": "/trellis/services"
+    },
+    {
+     "id": "extras",
+     "title": "Offer extras",
+     "text": "Something small that goes with a service, picked while booking.",
+     "words": "add-ons upsell options",
+     "parts": [
+      "trellis-service-form-screen",
+      "trellis-service-menu"
+     ],
+     "href": "/trellis/services/scalp"
+    },
+    {
+     "id": "packages",
+     "title": "Put services in a package",
+     "text": "Several visits for one price, with what they save.",
+     "words": "bundle course series credits",
+     "parts": [
+      "trellis-bundles-screen",
+      "trellis-bundle-form-screen",
+      "trellis-count-list"
+     ],
+     "href": "/trellis/services/packages"
+    },
+    {
+     "id": "memberships",
+     "title": "Start a membership",
+     "text": "A price each month, and the visits in it.",
+     "words": "subscription recurring plan",
+     "parts": [
+      "trellis-memberships-screen",
+      "trellis-membership-form-screen"
+     ],
+     "href": "/trellis/services/memberships"
+    },
+    {
+     "id": "products",
+     "title": "Know what is on the shelf",
+     "text": "What it is worth, and what runs low.",
+     "words": "inventory stock retail catalog",
+     "parts": [
+      "trellis-products-screen",
+      "trellis-product-screen",
+      "trellis-product-form-screen"
+     ],
+     "href": "/trellis/stock"
+    },
+    {
+     "id": "reorder",
+     "title": "Order from a supplier",
+     "text": "What runs low goes in at once. Count it when it comes.",
+     "words": "purchase order reorder receive delivery",
+     "parts": [
+      "trellis-stock-orders-screen",
+      "trellis-stock-order-form-screen",
+      "trellis-stock-order-screen"
+     ],
+     "href": "/trellis/stock?show=low"
+    },
+    {
+     "id": "stocktake",
+     "title": "Count the shelf",
+     "text": "Type each number, see what is off, and finish later.",
+     "words": "stocktake inventory audit",
+     "parts": [
+      "trellis-stocktakes-screen",
+      "trellis-stocktake-screen"
+     ],
+     "href": "/trellis/stock/counts"
+    },
+    {
+     "id": "suppliers",
+     "title": "Keep your suppliers",
+     "text": "Who to call, and where an order goes.",
+     "words": "vendor contacts wholesale",
+     "parts": [
+      "trellis-suppliers-screen",
+      "trellis-supplier-form-screen"
+     ],
+     "href": "/trellis/stock/suppliers"
+    },
+    {
+     "id": "move-stock",
+     "title": "Move stock between places",
+     "text": "From one shop to the other, never more than there is.",
+     "words": "transfer locations branches warehouse",
+     "parts": [
+      "trellis-move-stock-screen"
+     ],
+     "href": "/trellis/stock/move"
+    },
+    {
+     "id": "invite",
+     "title": "Add someone to the team",
+     "text": "An invite by email, a role, services and hours.",
+     "words": "staff employee onboarding invite",
+     "parts": [
+      "trellis-team-screen",
+      "trellis-team-form-screen",
+      "trellis-weekly-hours-screen",
+      "trellis-hours-editor"
+     ],
+     "href": "/trellis/team"
+    },
+    {
+     "id": "member-page",
+     "title": "Know how someone is doing",
+     "text": "Visits, sales, rating, the week and days off.",
+     "words": "staff profile performance",
+     "parts": [
+      "trellis-team-member-screen"
+     ],
+     "href": "/trellis/team/ines"
+    },
+    {
+     "id": "shifts",
+     "title": "Plan the week",
+     "text": "Everyone on one page. Change a single day.",
+     "words": "rota roster schedule",
+     "parts": [
+      "trellis-shifts-screen"
+     ],
+     "href": "/trellis/team/shifts"
+    },
+    {
+     "id": "time-off",
+     "title": "Answer who wants time off",
+     "text": "See the visits in the way before you say yes.",
+     "words": "holiday leave absence vacation approval",
+     "parts": [
+      "trellis-time-off-screen"
+     ],
+     "href": "/trellis/team/time-off"
+    },
+    {
+     "id": "clock-in",
+     "title": "Clock in and out",
+     "text": "With a pause, on any phone.",
+     "words": "time clock punch break",
+     "parts": [
+      "trellis-clock-screen"
+     ],
+     "href": "/trellis/clock"
+    },
+    {
+     "id": "timesheets",
+     "title": "Approve the hours",
+     "text": "What was worked beside what was planned.",
+     "words": "timesheet attendance approve",
+     "parts": [
+      "trellis-timesheets-screen"
+     ],
+     "href": "/trellis/team/timesheets"
+    },
+    {
+     "id": "pay",
+     "title": "Pay the team",
+     "text": "Hours, commission and tips are added up.",
+     "words": "payroll wages salary run",
+     "parts": [
+      "trellis-pay-runs-screen",
+      "trellis-pay-run-screen",
+      "trellis-commission-screen"
+     ],
+     "href": "/trellis/team/pay"
+    },
+    {
+     "id": "earnings",
+     "title": "See what you earned",
+     "text": "This week, last week and what was paid.",
+     "words": "payslip income commission tips",
+     "parts": [
+      "trellis-earnings-screen"
+     ],
+     "href": "/trellis/earnings"
+    },
+    {
+     "id": "roles",
+     "title": "Decide who may do what",
+     "text": "Roles side by side, and new ones.",
+     "words": "permissions access rights",
+     "parts": [
+      "trellis-roles-screen",
+      "trellis-role-form-screen"
+     ],
+     "href": "/trellis/team/roles"
+    },
+    {
+     "id": "team-chat",
+     "title": "Write to the team",
+     "text": "One talk that everyone reads.",
+     "words": "staff chat internal messages",
+     "parts": [
+      "trellis-team-messages-screen",
+      "trellis-chat"
+     ],
+     "href": "/trellis/team-messages"
+    },
+    {
+     "id": "campaign",
+     "title": "Write to many clients",
+     "text": "Pick a design, a group and the words, then send it.",
+     "words": "email marketing newsletter sms blast campaign",
+     "parts": [
+      "trellis-campaigns-screen",
+      "trellis-campaign-designs-screen",
+      "trellis-campaign-form-screen",
+      "trellis-message-editor",
+      "trellis-message-preview"
+     ],
+     "href": "/trellis/marketing"
+    },
+    {
+     "id": "campaign-results",
+     "title": "See what a campaign brought",
+     "text": "From who got it to who booked.",
+     "words": "analytics opens clicks conversion",
+     "parts": [
+      "trellis-campaign-screen"
+     ],
+     "href": "/trellis/marketing/campaigns/c1"
+    },
+    {
+     "id": "automatic",
+     "title": "Let reminders send themselves",
+     "text": "Change the words, the way and the time.",
+     "words": "automation reminder sms email workflow",
+     "parts": [
+      "trellis-automations-screen",
+      "trellis-automation-form-screen"
+     ],
+     "href": "/trellis/marketing/automatic"
+    },
+    {
+     "id": "sent",
+     "title": "Check that a message arrived",
+     "text": "Every message, and send it again.",
+     "words": "message log delivery history resend",
+     "parts": [
+      "trellis-sent-messages-screen"
+     ],
+     "href": "/trellis/marketing/sent"
+    },
+    {
+     "id": "chat",
+     "title": "Answer your clients",
+     "text": "All chats in one place. Take over from the assistant.",
+     "words": "inbox chat conversations support",
+     "parts": [
+      "trellis-talks-screen",
+      "trellis-chat"
+     ],
+     "href": "/trellis/marketing/chat?with=k3"
+    },
+    {
+     "id": "deal",
+     "title": "Start a deal",
+     "text": "A code, a sale, or free hours for less.",
+     "words": "discount coupon promo code offer",
+     "parts": [
+      "trellis-deals-screen",
+      "trellis-deal-form-screen",
+      "trellis-deal-screen"
+     ],
+     "href": "/trellis/marketing/deals"
+    },
+    {
+     "id": "use-code",
+     "title": "Use a code while booking",
+     "text": "The price goes down before you pay.",
+     "words": "coupon promo discount checkout",
+     "parts": [
+      "trellis-book-screen"
+     ],
+     "href": "/trellis/at/wrenfield/book"
+    },
+    {
+     "id": "hour-prices",
+     "title": "Fill the quiet hours",
+     "text": "Lower prices when it is empty, higher when full.",
+     "words": "dynamic pricing peak off-peak",
+     "parts": [
+      "trellis-prices-screen",
+      "trellis-price-week"
+     ],
+     "href": "/trellis/marketing/prices"
+    },
+    {
+     "id": "reviews",
+     "title": "Answer a review",
+     "text": "Read them, answer, or hide one.",
+     "words": "ratings feedback testimonials reply",
+     "parts": [
+      "trellis-reviews-screen",
+      "trellis-review-list"
+     ],
+     "href": "/trellis/marketing/reviews"
+    },
+    {
+     "id": "senders",
+     "title": "Choose who messages come from",
+     "text": "Names, channels, and a quiet time at night.",
+     "words": "sender id email sms settings",
+     "parts": [
+      "trellis-senders-screen"
+     ],
+     "href": "/trellis/marketing/senders"
+    },
+    {
+     "id": "page",
+     "title": "Make your booking page",
+     "text": "Words, pictures and what is good to know.",
+     "words": "website editor public profile photos",
+     "parts": [
+      "trellis-page-editor-screen",
+      "trellis-page-preview"
+     ],
+     "href": "/trellis/online"
+    },
+    {
+     "id": "links",
+     "title": "Make a link and a code to print",
+     "text": "Each one opens the right service.",
+     "words": "qr code booking link share poster",
+     "parts": [
+      "trellis-links-screen",
+      "trellis-link-code"
+     ],
+     "href": "/trellis/online/links"
+    },
+    {
+     "id": "sell-online",
+     "title": "Sell products online",
+     "text": "What you sell, and how it is sent.",
+     "words": "online store ecommerce shipping settings",
+     "parts": [
+      "trellis-shop-settings-screen"
+     ],
+     "href": "/trellis/online/shop"
+    },
+    {
+     "id": "apps",
+     "title": "Connect another app",
+     "text": "What it may do, and what it did last.",
+     "words": "integrations calendar sync connect",
+     "parts": [
+      "trellis-tools-screen",
+      "trellis-tool-screen"
+     ],
+     "href": "/trellis/online/apps"
+    },
+    {
+     "id": "assistant",
+     "title": "Teach the booking assistant",
+     "text": "Try it before clients talk to it.",
+     "words": "ai receptionist chatbot settings",
+     "parts": [
+      "trellis-assistant-screen",
+      "trellis-assistant-talks-screen"
+     ],
+     "href": "/trellis/online/assistant"
+    },
+    {
+     "id": "report",
+     "title": "Find out what sells",
+     "text": "Pick the days, turn it around, save it.",
+     "words": "analytics business reports csv export",
+     "parts": [
+      "trellis-reports-screen",
+      "trellis-report-screen",
+      "trellis-report-table"
+     ],
+     "href": "/trellis/reports"
+    },
+    {
+     "id": "own-report",
+     "title": "Build your own report",
+     "text": "Three questions, with the answer beside them.",
+     "words": "custom report builder metrics dimensions",
+     "parts": [
+      "trellis-report-form-screen"
+     ],
+     "href": "/trellis/reports/new"
+    },
+    {
+     "id": "team-numbers",
+     "title": "See how the team does",
+     "text": "Sales, full hours and who came back.",
+     "words": "staff performance leaderboard",
+     "parts": [
+      "trellis-performance-screen"
+     ],
+     "href": "/trellis/reports/team"
+    },
+    {
+     "id": "goals",
+     "title": "Set a goal for the month",
+     "text": "The mark shows where you should be today.",
+     "words": "targets kpi progress team goals",
+     "parts": [
+      "trellis-goals-screen",
+      "trellis-goal-bar"
+     ],
+     "href": "/trellis/reports/goals"
+    },
+    {
+     "id": "settings-find",
+     "title": "Find a setting",
+     "text": "One search over everything that can change.",
+     "words": "settings preferences search admin",
+     "parts": [
+      "trellis-settings-screen"
+     ],
+     "href": "/trellis/settings"
+    },
+    {
+     "id": "place",
+     "title": "Open a second place",
+     "text": "Address and hours, up to what the plan allows.",
+     "words": "location branch opening hours business",
+     "parts": [
+      "trellis-business-form-screen",
+      "trellis-locations-screen",
+      "trellis-location-form-screen"
+     ],
+     "href": "/trellis/settings/locations"
+    },
+    {
+     "id": "rules",
+     "title": "Decide who can book when",
+     "text": "Rules, closed days, the waitlist and rooms.",
+     "words": "booking rules notice holiday closed waitlist",
+     "parts": [
+      "trellis-booking-rules-screen",
+      "trellis-closed-days-screen",
+      "trellis-waitlist-rules-screen",
+      "trellis-rooms-screen",
+      "trellis-calendar-settings-screen",
+      "trellis-lists-screen",
+      "trellis-word-list"
+     ],
+     "href": "/trellis/settings/booking"
+    },
+    {
+     "id": "form-build",
+     "title": "Build a form for clients",
+     "text": "Questions on one side, the client's page beside.",
+     "words": "form builder consent intake questionnaire",
+     "parts": [
+      "trellis-forms-screen",
+      "trellis-form-builder-screen",
+      "trellis-question-list"
+     ],
+     "href": "/trellis/settings/forms/new"
+    },
+    {
+     "id": "money-rules",
+     "title": "Say how you are paid",
+     "text": "Ways, taxes, tips, deposits and receipts.",
+     "words": "payment settings tax tips receipts deposits gift cards",
+     "parts": [
+      "trellis-ways-to-pay-screen",
+      "trellis-taxes-screen",
+      "trellis-tips-screen",
+      "trellis-receipts-screen",
+      "trellis-fee-rules-screen",
+      "trellis-gift-rules-screen",
+      "trellis-hours-rules-screen"
+     ],
+     "href": "/trellis/settings/pay"
+    },
+    {
+     "id": "stay-safe",
+     "title": "Keep the account safe",
+     "text": "A code, every device, and who changed what.",
+     "words": "security two step password devices audit log",
+     "parts": [
+      "trellis-account-screen",
+      "trellis-security-screen",
+      "trellis-notice-settings-screen",
+      "trellis-activity-screen"
+     ],
+     "href": "/trellis/settings/security"
+    },
+    {
+     "id": "leave-with-data",
+     "title": "Take the data and leave",
+     "text": "Every list as a file, then close.",
+     "words": "export delete account close data",
+     "parts": [
+      "trellis-your-data-screen"
+     ],
+     "href": "/trellis/settings/data"
+    },
+    {
+     "id": "change-plan",
+     "title": "Change the plan and pay",
+     "text": "Compare, pay, and find every invoice.",
+     "words": "upgrade subscription billing invoice cancel card",
+     "parts": [
+      "trellis-plans-screen",
+      "trellis-pay-plan-screen",
+      "trellis-billing-screen",
+      "trellis-invoice-screen",
+      "trellis-leave-plan-screen",
+      "trellis-pay-problem-screen"
+     ],
+     "href": "/trellis/plans"
+    },
+    {
+     "id": "more-texts",
+     "title": "Get more text messages",
+     "text": "A pack now, or by itself.",
+     "words": "sms credit top up auto recharge",
+     "parts": [
+      "trellis-message-credit-screen"
+     ],
+     "href": "/trellis/billing/messages"
+    },
+    {
+     "id": "get-help",
+     "title": "Find an answer or ask",
+     "text": "Answers show while someone writes.",
+     "words": "help center support contact changelog",
+     "parts": [
+      "trellis-help-screen",
+      "trellis-help-article-screen",
+      "trellis-contact-screen",
+      "trellis-whats-new-screen",
+      "trellis-help-list"
+     ],
+     "href": "/trellis/help"
+    }
+   ],
+   "groups": [
+    {
+     "id": "doors",
+     "title": "Ways in",
+     "text": "The first ten minutes, and the way back in.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-welcome-screen",
+       "slug": "welcome-screen",
+       "title": "Welcome",
+       "description": "Book as a client, or run a business.",
+       "words": "role choose landing start side"
+      },
+      {
+       "name": "trellis-auth-screen",
+       "slug": "auth-screen",
+       "title": "Sign in and sign up",
+       "description": "Password, provider, code and new password in one flow.",
+       "words": "login register forgot reset verify two factor"
+      },
+      {
+       "name": "trellis-setup-screen",
+       "slug": "setup-screen",
+       "title": "Setup",
+       "description": "Seven questions about the business, one at a time.",
+       "words": "onboarding wizard steps first run"
+      },
+      {
+       "name": "trellis-start-screen",
+       "slug": "start-screen",
+       "title": "Getting started",
+       "description": "What is left to do before the first client.",
+       "words": "onboarding checklist progress tasks"
+      },
+      {
+       "name": "trellis-join-screen",
+       "slug": "join-screen",
+       "title": "Join a team",
+       "description": "An invite with the role, and a password to choose.",
+       "words": "accept invitation member"
+      },
+      {
+       "name": "trellis-businesses-screen",
+       "slug": "businesses-screen",
+       "title": "Your businesses",
+       "description": "Open one, or add another.",
+       "words": "workspace switcher organization account"
+      },
+      {
+       "name": "trellis-lost-screen",
+       "slug": "lost-screen",
+       "title": "Page not found",
+       "description": "Says so, and leads back.",
+       "words": "404 missing error"
+      }
+     ]
+    },
+    {
+     "id": "day",
+     "title": "The day",
+     "text": "What a front desk keeps open.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-home-screen",
+       "slug": "home-screen",
+       "title": "Home",
+       "description": "Today's numbers, who is next and what waits.",
+       "words": "dashboard overview agenda today statistics"
+      },
+      {
+       "name": "trellis-calendar-screen",
+       "slug": "calendar-screen",
+       "title": "Calendar",
+       "description": "A day by person, a week or a month.",
+       "words": "schedule agenda planner scheduler drag"
+      },
+      {
+       "name": "trellis-appointments-screen",
+       "slug": "appointments-screen",
+       "title": "All appointments",
+       "description": "A list to search, filter and export.",
+       "words": "table history bookings csv"
+      },
+      {
+       "name": "trellis-appointment-screen",
+       "slug": "appointment-screen",
+       "title": "An appointment",
+       "description": "Who, what, the note, and what happened to it.",
+       "words": "booking detail status history"
+      },
+      {
+       "name": "trellis-new-appointment-screen",
+       "slug": "new-appointment-screen",
+       "title": "New appointment",
+       "description": "Client, services, time and price on one page.",
+       "words": "create edit booking walk in repeat"
+      },
+      {
+       "name": "trellis-group-appointment-screen",
+       "slug": "group-appointment-screen",
+       "title": "Group appointment",
+       "description": "Several people who start at the same time.",
+       "words": "party wedding multiple clients"
+      },
+      {
+       "name": "trellis-waitlist-screen",
+       "slug": "waitlist-screen",
+       "title": "Waitlist",
+       "description": "Who waits, what would suit them, and an offer.",
+       "words": "waiting list queue standby"
+      },
+      {
+       "name": "trellis-my-day-screen",
+       "slug": "my-day-screen",
+       "title": "My day",
+       "description": "The day of one person, with a clock.",
+       "words": "staff personal agenda timesheet"
+      },
+      {
+       "name": "trellis-notices-screen",
+       "slug": "notices-screen",
+       "title": "Notices",
+       "description": "Everything that happened, new ones first.",
+       "words": "notifications activity inbox alerts"
+      }
+     ]
+    },
+    {
+     "id": "find-and-book",
+     "title": "Find and book",
+     "text": "From a search to a visit in the calendar.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-explore-screen",
+       "slug": "explore-screen",
+       "title": "Explore",
+       "description": "A search, kinds of places, and the next visit.",
+       "words": "discover home marketplace landing search"
+      },
+      {
+       "name": "trellis-results-screen",
+       "slug": "results-screen",
+       "title": "Results",
+       "description": "Places that fit, beside a map of them.",
+       "words": "search list map filter sort"
+      },
+      {
+       "name": "trellis-venue-screen",
+       "slug": "venue-screen",
+       "title": "Place",
+       "description": "Services, team, reviews, hours, and a button to book.",
+       "words": "venue salon profile business detail page"
+      },
+      {
+       "name": "trellis-stylist-screen",
+       "slug": "stylist-screen",
+       "title": "Person",
+       "description": "What one person does and what clients say.",
+       "words": "stylist staff profile barber"
+      },
+      {
+       "name": "trellis-book-screen",
+       "slug": "book-screen",
+       "title": "Book a visit",
+       "description": "Four steps, with the price always in sight.",
+       "words": "booking wizard schedule slot appointment"
+      },
+      {
+       "name": "trellis-booked-screen",
+       "slug": "booked-screen",
+       "title": "Booked",
+       "description": "The day, the place, and what to do before.",
+       "words": "confirmation success thank you"
+      },
+      {
+       "name": "trellis-join-waitlist-screen",
+       "slug": "join-waitlist-screen",
+       "title": "Join the waitlist",
+       "description": "Ask for a place on a day that is full.",
+       "words": "waiting list notify full"
+      },
+      {
+       "name": "trellis-free-spot-screen",
+       "slug": "free-spot-screen",
+       "title": "A free place",
+       "description": "Take it or leave it, from a link.",
+       "words": "waitlist offer notification accept"
+      }
+     ]
+    },
+    {
+     "id": "their-side",
+     "title": "Their own pages",
+     "text": "What a client looks after by themselves.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-my-bookings-screen",
+       "slug": "my-bookings-screen",
+       "title": "My bookings",
+       "description": "The next visit in large, then the rest.",
+       "words": "upcoming history appointments list"
+      },
+      {
+       "name": "trellis-my-booking-screen",
+       "slug": "my-booking-screen",
+       "title": "A booking",
+       "description": "When, where, what it costs, and what can change.",
+       "words": "appointment detail manage"
+      },
+      {
+       "name": "trellis-move-booking-screen",
+       "slug": "move-booking-screen",
+       "title": "Move a booking",
+       "description": "Pick another time. The old one is kept until then.",
+       "words": "reschedule change date"
+      },
+      {
+       "name": "trellis-cancel-booking-screen",
+       "slug": "cancel-booking-screen",
+       "title": "Cancel a booking",
+       "description": "The fee and what comes back, before the button.",
+       "words": "cancellation policy refund late"
+      },
+      {
+       "name": "trellis-fill-form-screen",
+       "slug": "fill-form-screen",
+       "title": "Fill in a form",
+       "description": "Questions of the place, with a name to sign.",
+       "words": "consultation intake consent questionnaire"
+      },
+      {
+       "name": "trellis-my-forms-screen",
+       "slug": "my-forms-screen",
+       "title": "My forms",
+       "description": "What to fill in, and what was sent.",
+       "words": "documents consent list"
+      },
+      {
+       "name": "trellis-write-review-screen",
+       "slug": "write-review-screen",
+       "title": "Write a review",
+       "description": "Stars, and a few words if they like.",
+       "words": "rating feedback"
+      },
+      {
+       "name": "trellis-favourites-screen",
+       "slug": "favourites-screen",
+       "title": "Favourites",
+       "description": "Places that were kept for later.",
+       "words": "saved wishlist bookmarks hearts"
+      },
+      {
+       "name": "trellis-place-messages-screen",
+       "slug": "place-messages-screen",
+       "title": "Messages",
+       "description": "Conversations with places, side by side.",
+       "words": "chat inbox conversation"
+      },
+      {
+       "name": "trellis-my-details-screen",
+       "slug": "my-details-screen",
+       "title": "My details",
+       "description": "Name, email and phone for every booking.",
+       "words": "profile account edit"
+      },
+      {
+       "name": "trellis-my-settings-screen",
+       "slug": "my-settings-screen",
+       "title": "Settings",
+       "description": "Which messages come, a copy, and deleting it all.",
+       "words": "notifications privacy export delete account"
+      }
+     ]
+    },
+    {
+     "id": "spend",
+     "title": "Buying and paying",
+     "text": "Everything a client pays for.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-buy-gift-screen",
+       "slug": "buy-gift-screen",
+       "title": "Give a gift card",
+       "description": "The card changes while it is written.",
+       "words": "voucher present checkout"
+      },
+      {
+       "name": "trellis-buy-membership-screen",
+       "slug": "buy-membership-screen",
+       "title": "Become a member",
+       "description": "Visits that are paid ahead, each month.",
+       "words": "subscription recurring plan"
+      },
+      {
+       "name": "trellis-shop-screen",
+       "slug": "shop-screen",
+       "title": "Shop",
+       "description": "A shelf, a basket, and how it gets there.",
+       "words": "store cart checkout products"
+      },
+      {
+       "name": "trellis-my-orders-screen",
+       "slug": "my-orders-screen",
+       "title": "My orders",
+       "description": "What was ordered and where it is.",
+       "words": "purchases delivery status tracking"
+      },
+      {
+       "name": "trellis-wallet-screen",
+       "slug": "wallet-screen",
+       "title": "Wallet",
+       "description": "Cards, gift cards and memberships.",
+       "words": "payment methods saved balance"
+      },
+      {
+       "name": "trellis-pay-here-screen",
+       "slug": "pay-here-screen",
+       "title": "Pay from the phone",
+       "description": "A bill behind a code, with a tip.",
+       "words": "qr payment link gratuity"
+      }
+     ]
+    },
+    {
+     "id": "calendar-parts",
+     "title": "Parts of the calendar",
+     "text": "What the front desk moves things around with.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "trellis-calendar-bar",
+       "slug": "calendar-bar",
+       "title": "Calendar bar",
+       "description": "The day, whose it is, the view, and add.",
+       "words": "toolbar navigation filter header"
+      },
+      {
+       "name": "trellis-time-grid",
+       "slug": "time-grid",
+       "title": "Time grid",
+       "description": "Columns with visits to drag, stretch or move by keys.",
+       "words": "scheduler timeline day week drag drop resize"
+      },
+      {
+       "name": "trellis-month-grid",
+       "slug": "month-grid",
+       "title": "Month grid",
+       "description": "A month with the first visits of each day.",
+       "words": "calendar overview days"
+      },
+      {
+       "name": "trellis-appointment-details",
+       "slug": "appointment-details",
+       "title": "Appointment details",
+       "description": "Everything about a visit, for a page or a panel.",
+       "words": "booking summary info"
+      },
+      {
+       "name": "trellis-status-steps",
+       "slug": "status-steps",
+       "title": "Status steps",
+       "description": "From booked to done, one press each.",
+       "words": "progress workflow state stepper"
+      },
+      {
+       "name": "trellis-visit-dialogs",
+       "slug": "visit-dialogs",
+       "title": "Move, cancel and block",
+       "description": "Three dialogs that warn before they save.",
+       "words": "reschedule cancellation no show break modal"
+      },
+      {
+       "name": "trellis-client-picker",
+       "slug": "client-picker",
+       "title": "Client picker",
+       "description": "Find a client while typing, or add one.",
+       "words": "search customer combobox select create"
+      },
+      {
+       "name": "trellis-service-lines",
+       "slug": "service-lines",
+       "title": "Service lines",
+       "description": "Services with a person, a time and a price.",
+       "words": "order lines items editor"
+      },
+      {
+       "name": "trellis-repeat-rule",
+       "slug": "repeat-rule",
+       "title": "Repeat",
+       "description": "How often a visit comes back, with the days.",
+       "words": "recurring series recurrence schedule"
+      },
+      {
+       "name": "trellis-waiting-list",
+       "slug": "waiting-list",
+       "title": "Waiting list",
+       "description": "Who waits, with the times that are free.",
+       "words": "queue waitlist standby"
+      }
+     ]
+    },
+    {
+     "id": "clients",
+     "title": "Clients",
+     "text": "Who comes, and what to know about them.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-clients-screen",
+       "slug": "clients-screen",
+       "title": "Clients",
+       "description": "Everyone, with visits, money and the next visit.",
+       "words": "customers people list table search export"
+      },
+      {
+       "name": "trellis-client-screen",
+       "slug": "client-screen",
+       "title": "A client",
+       "description": "Their visits, sales, forms, messages and what they own.",
+       "words": "customer profile history detail"
+      },
+      {
+       "name": "trellis-client-form-screen",
+       "slug": "client-form-screen",
+       "title": "New or changed client",
+       "description": "How to reach them, and what to watch out for.",
+       "words": "customer create edit contact allergy"
+      },
+      {
+       "name": "trellis-import-clients-screen",
+       "slug": "import-clients-screen",
+       "title": "Import clients",
+       "description": "Read a file, match its columns, check, and save.",
+       "words": "csv upload migrate mapping"
+      },
+      {
+       "name": "trellis-doubles-screen",
+       "slug": "doubles-screen",
+       "title": "Doubles",
+       "description": "The same person twice, side by side.",
+       "words": "duplicates merge dedupe"
+      },
+      {
+       "name": "trellis-segments-screen",
+       "slug": "segments-screen",
+       "title": "Segments",
+       "description": "Groups that fill themselves.",
+       "words": "audience smart list groups"
+      },
+      {
+       "name": "trellis-segment-form-screen",
+       "slug": "segment-form-screen",
+       "title": "New segment",
+       "description": "Rules, and who fits them right now.",
+       "words": "audience builder conditions filter"
+      },
+      {
+       "name": "trellis-loyalty-screen",
+       "slug": "loyalty-screen",
+       "title": "Loyalty points",
+       "description": "Who has points, and what they could take.",
+       "words": "rewards program members balance"
+      },
+      {
+       "name": "trellis-rewards-screen",
+       "slug": "rewards-screen",
+       "title": "Rewards and levels",
+       "description": "What points are worth, and the levels to reach.",
+       "words": "loyalty tiers perks settings"
+      },
+      {
+       "name": "trellis-signed-form-screen",
+       "slug": "signed-form-screen",
+       "title": "Signed form",
+       "description": "The answers of a client, to read or print.",
+       "words": "consent intake waiver signature"
+      }
+     ]
+    },
+    {
+     "id": "people-parts",
+     "title": "Parts for clients",
+     "text": "What the client pages are made of.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "trellis-client-card",
+       "slug": "client-card",
+       "title": "Client card",
+       "description": "How to reach someone, their level and a warning.",
+       "words": "contact profile customer allergy"
+      },
+      {
+       "name": "trellis-rule-builder",
+       "slug": "rule-builder",
+       "title": "Rule builder",
+       "description": "Rules under each other, with a fitting field for each.",
+       "words": "segment filter conditions query"
+      },
+      {
+       "name": "trellis-client-dialogs",
+       "slug": "client-dialogs",
+       "title": "Write, send, give",
+       "description": "A message, a form, or points for one client.",
+       "words": "dialog email text credit balance"
+      },
+      {
+       "name": "trellis-hours-editor",
+       "slug": "hours-editor",
+       "title": "Hours for a week",
+       "description": "On or off, from and to, and copy to all.",
+       "words": "opening working hours schedule editor"
+      }
+     ]
+    },
+    {
+     "id": "sales",
+     "title": "Sales",
+     "text": "From the basket to the bank.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-checkout-screen",
+       "slug": "checkout-screen",
+       "title": "Checkout",
+       "description": "What was done, a tip, and how they pay.",
+       "words": "pos point of sale till cashier tip split payment"
+      },
+      {
+       "name": "trellis-quick-pay-screen",
+       "slug": "quick-pay-screen",
+       "title": "Quick payment",
+       "description": "An amount, with a code to scan.",
+       "words": "payment link qr charge"
+      },
+      {
+       "name": "trellis-sales-screen",
+       "slug": "sales-screen",
+       "title": "Sales",
+       "description": "Every sale, with filters and a file to export.",
+       "words": "transactions history table export"
+      },
+      {
+       "name": "trellis-sale-screen",
+       "slug": "sale-screen",
+       "title": "A sale",
+       "description": "What was sold, who was paid for it, and refunds.",
+       "words": "order detail refund transaction"
+      },
+      {
+       "name": "trellis-receipt-screen",
+       "slug": "receipt-screen",
+       "title": "Receipt",
+       "description": "On paper or by email.",
+       "words": "invoice print email"
+      },
+      {
+       "name": "trellis-day-summary-screen",
+       "slug": "day-summary-screen",
+       "title": "Day summary",
+       "description": "One day added up, ready to print.",
+       "words": "end of day report z report"
+      },
+      {
+       "name": "trellis-register-screen",
+       "slug": "register-screen",
+       "title": "Cash register",
+       "description": "Open it, move cash, count it at night.",
+       "words": "drawer float cash count close"
+      },
+      {
+       "name": "trellis-payments-screen",
+       "slug": "payments-screen",
+       "title": "Payments",
+       "description": "Each payment by itself, with how it was made.",
+       "words": "transactions card cash filter"
+      },
+      {
+       "name": "trellis-payouts-screen",
+       "slug": "payouts-screen",
+       "title": "Payouts",
+       "description": "What is on its way to the bank.",
+       "words": "transfer deposit settlement"
+      },
+      {
+       "name": "trellis-payout-screen",
+       "slug": "payout-screen",
+       "title": "A payout",
+       "description": "The payments in it, and their fees.",
+       "words": "transfer deposit detail fees"
+      },
+      {
+       "name": "trellis-pay-setup-screen",
+       "slug": "pay-setup-screen",
+       "title": "Take card payments",
+       "description": "The bank account, and when the money comes.",
+       "words": "provider onboarding bank"
+      },
+      {
+       "name": "trellis-disputes-screen",
+       "slug": "disputes-screen",
+       "title": "Disputes",
+       "description": "Answer the bank, or give the money back.",
+       "words": "chargeback evidence claim"
+      },
+      {
+       "name": "trellis-gift-cards-screen",
+       "slug": "gift-cards-screen",
+       "title": "Gift cards sold",
+       "description": "Codes, and what is left on them.",
+       "words": "voucher balance list"
+      },
+      {
+       "name": "trellis-gift-card-screen",
+       "slug": "gift-card-screen",
+       "title": "A gift card",
+       "description": "Where it was used. Send, change or stop it.",
+       "words": "voucher detail expiry"
+      },
+      {
+       "name": "trellis-subscriptions-screen",
+       "slug": "subscriptions-screen",
+       "title": "Members",
+       "description": "Who pays each month, and what that brings.",
+       "words": "membership subscription recurring revenue"
+      },
+      {
+       "name": "trellis-subscription-screen",
+       "slug": "subscription-screen",
+       "title": "A member",
+       "description": "Visits that are left, a break, or the end.",
+       "words": "membership subscription pause cancel"
+      },
+      {
+       "name": "trellis-sold-packages-screen",
+       "slug": "sold-packages-screen",
+       "title": "Packages sold",
+       "description": "Visits that are paid and still to come.",
+       "words": "bundle course credits sessions"
+      },
+      {
+       "name": "trellis-orders-screen",
+       "slug": "orders-screen",
+       "title": "Product orders",
+       "description": "What to pack, send or hand over.",
+       "words": "ecommerce fulfilment shipping"
+      }
+     ]
+    },
+    {
+     "id": "services",
+     "title": "Services and stock",
+     "text": "What is sold, and what is on the shelf.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-services-screen",
+       "slug": "services-screen",
+       "title": "Services",
+       "description": "By category, with the extras at the end.",
+       "words": "menu treatments price list"
+      },
+      {
+       "name": "trellis-service-form-screen",
+       "slug": "service-form-screen",
+       "title": "New or changed service",
+       "description": "Time, price, deposit, people and room.",
+       "words": "duration price category add-on extra"
+      },
+      {
+       "name": "trellis-bundles-screen",
+       "slug": "bundles-screen",
+       "title": "Packages",
+       "description": "Services together, for less.",
+       "words": "bundle course series"
+      },
+      {
+       "name": "trellis-bundle-form-screen",
+       "slug": "bundle-form-screen",
+       "title": "New package",
+       "description": "What is in it, and what they save.",
+       "words": "bundle course price builder"
+      },
+      {
+       "name": "trellis-memberships-screen",
+       "slug": "memberships-screen",
+       "title": "Memberships",
+       "description": "Each one, with how many clients have it.",
+       "words": "subscription plans recurring"
+      },
+      {
+       "name": "trellis-membership-form-screen",
+       "slug": "membership-form-screen",
+       "title": "New membership",
+       "description": "A price, the visits, and a colour.",
+       "words": "subscription plan editor"
+      },
+      {
+       "name": "trellis-products-screen",
+       "slug": "products-screen",
+       "title": "Products",
+       "description": "The shelf, its worth, and what runs low.",
+       "words": "inventory stock table retail"
+      },
+      {
+       "name": "trellis-product-screen",
+       "slug": "product-screen",
+       "title": "A product",
+       "description": "How many, how it sells, and every move.",
+       "words": "inventory detail history adjust"
+      },
+      {
+       "name": "trellis-product-form-screen",
+       "slug": "product-form-screen",
+       "title": "New or changed product",
+       "description": "Price, cost, code and when to warn.",
+       "words": "inventory sku barcode supplier"
+      },
+      {
+       "name": "trellis-stock-orders-screen",
+       "slug": "stock-orders-screen",
+       "title": "Stock orders",
+       "description": "What was ordered, and what is to come.",
+       "words": "purchase orders list"
+      },
+      {
+       "name": "trellis-stock-order-form-screen",
+       "slug": "stock-order-form-screen",
+       "title": "New stock order",
+       "description": "One press puts in all that runs low.",
+       "words": "purchase order reorder builder"
+      },
+      {
+       "name": "trellis-stock-order-screen",
+       "slug": "stock-order-screen",
+       "title": "A stock order",
+       "description": "Send it, then count the box.",
+       "words": "purchase order receive delivery"
+      },
+      {
+       "name": "trellis-stocktakes-screen",
+       "slug": "stocktakes-screen",
+       "title": "Counts",
+       "description": "Shelves that were counted, and when.",
+       "words": "stocktake inventory audit"
+      },
+      {
+       "name": "trellis-stocktake-screen",
+       "slug": "stocktake-screen",
+       "title": "Count the stock",
+       "description": "A number for each product, kept while typing.",
+       "words": "stocktake inventory audit"
+      },
+      {
+       "name": "trellis-suppliers-screen",
+       "slug": "suppliers-screen",
+       "title": "Suppliers",
+       "description": "Who you buy from.",
+       "words": "vendor contacts wholesale"
+      },
+      {
+       "name": "trellis-supplier-form-screen",
+       "slug": "supplier-form-screen",
+       "title": "New or changed supplier",
+       "description": "Where an order goes.",
+       "words": "vendor contact form"
+      },
+      {
+       "name": "trellis-move-stock-screen",
+       "slug": "move-stock-screen",
+       "title": "Move stock",
+       "description": "From one place to another.",
+       "words": "transfer locations branches"
+      }
+     ]
+    },
+    {
+     "id": "team",
+     "title": "Team and pay",
+     "text": "Who works when, what they may do, and their pay.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-team-screen",
+       "slug": "team-screen",
+       "title": "Team",
+       "description": "In today, not in today, and invited.",
+       "words": "staff list employees directory"
+      },
+      {
+       "name": "trellis-team-member-screen",
+       "slug": "team-member-screen",
+       "title": "A team member",
+       "description": "The month, the week and what they do.",
+       "words": "staff profile performance rating"
+      },
+      {
+       "name": "trellis-team-form-screen",
+       "slug": "team-form-screen",
+       "title": "New or changed person",
+       "description": "Role, services, colour and pay.",
+       "words": "invite staff employee form"
+      },
+      {
+       "name": "trellis-weekly-hours-screen",
+       "slug": "weekly-hours-screen",
+       "title": "Weekly hours",
+       "description": "When someone works in a normal week.",
+       "words": "working hours availability editor"
+      },
+      {
+       "name": "trellis-shifts-screen",
+       "slug": "shifts-screen",
+       "title": "Shifts",
+       "description": "The week of everyone. A press changes one day.",
+       "words": "rota roster schedule planner"
+      },
+      {
+       "name": "trellis-time-off-screen",
+       "slug": "time-off-screen",
+       "title": "Time off",
+       "description": "Asks to answer, and days to come.",
+       "words": "holiday leave absence requests"
+      },
+      {
+       "name": "trellis-clock-screen",
+       "slug": "clock-screen",
+       "title": "Clock in",
+       "description": "Come, take a pause, and leave.",
+       "words": "time clock punch break timer"
+      },
+      {
+       "name": "trellis-timesheets-screen",
+       "slug": "timesheets-screen",
+       "title": "Timesheets",
+       "description": "Hours by person, to change and approve.",
+       "words": "attendance hours approval"
+      },
+      {
+       "name": "trellis-pay-runs-screen",
+       "slug": "pay-runs-screen",
+       "title": "Pay runs",
+       "description": "What the team was paid, each time.",
+       "words": "payroll history list"
+      },
+      {
+       "name": "trellis-pay-run-screen",
+       "slug": "pay-run-screen",
+       "title": "A pay run",
+       "description": "A line for each person, with extras.",
+       "words": "payroll details wages commission tips"
+      },
+      {
+       "name": "trellis-commission-screen",
+       "slug": "commission-screen",
+       "title": "Wages and commission",
+       "description": "An hour, a service and a product, for everyone.",
+       "words": "rates percent salary editor"
+      },
+      {
+       "name": "trellis-earnings-screen",
+       "slug": "earnings-screen",
+       "title": "My earnings",
+       "description": "What someone earned, and how it adds up.",
+       "words": "payslip income breakdown"
+      },
+      {
+       "name": "trellis-roles-screen",
+       "slug": "roles-screen",
+       "title": "Roles",
+       "description": "Side by side, what each one may do.",
+       "words": "permissions matrix access table"
+      },
+      {
+       "name": "trellis-role-form-screen",
+       "slug": "role-form-screen",
+       "title": "New or changed role",
+       "description": "Tick what it may see and change.",
+       "words": "permissions editor custom role"
+      },
+      {
+       "name": "trellis-team-messages-screen",
+       "slug": "team-messages-screen",
+       "title": "Team messages",
+       "description": "One talk for the whole team.",
+       "words": "staff chat internal"
+      }
+     ]
+    },
+    {
+     "id": "marketing",
+     "title": "Marketing",
+     "text": "Messages, deals, prices and reviews.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-campaigns-screen",
+       "slug": "campaigns-screen",
+       "title": "Campaigns",
+       "description": "Drafts, planned and sent, with what they earned.",
+       "words": "email marketing newsletter list"
+      },
+      {
+       "name": "trellis-campaign-designs-screen",
+       "slug": "campaign-designs-screen",
+       "title": "Pick a design",
+       "description": "Five looks, each with words to begin with.",
+       "words": "email templates gallery"
+      },
+      {
+       "name": "trellis-campaign-form-screen",
+       "slug": "campaign-form-screen",
+       "title": "Write a campaign",
+       "description": "Who, what and when, with a live preview.",
+       "words": "email composer editor sms"
+      },
+      {
+       "name": "trellis-campaign-screen",
+       "slug": "campaign-screen",
+       "title": "Campaign results",
+       "description": "Opened, clicked, booked and earned.",
+       "words": "analytics funnel conversion"
+      },
+      {
+       "name": "trellis-automations-screen",
+       "slug": "automations-screen",
+       "title": "Automatic messages",
+       "description": "Each one with a switch.",
+       "words": "automation reminders workflows"
+      },
+      {
+       "name": "trellis-automation-form-screen",
+       "slug": "automation-form-screen",
+       "title": "An automatic message",
+       "description": "Its words, its way and its time.",
+       "words": "reminder template editor"
+      },
+      {
+       "name": "trellis-sent-messages-screen",
+       "slug": "sent-messages-screen",
+       "title": "Sent messages",
+       "description": "Who got what, and what did not arrive.",
+       "words": "message log delivery status"
+      },
+      {
+       "name": "trellis-talks-screen",
+       "slug": "talks-screen",
+       "title": "Chat with clients",
+       "description": "Every chat, with the assistant beside you.",
+       "words": "inbox conversations messenger"
+      },
+      {
+       "name": "trellis-deals-screen",
+       "slug": "deals-screen",
+       "title": "Deals",
+       "description": "Codes, sales and last minute prices.",
+       "words": "discounts coupons promotions list"
+      },
+      {
+       "name": "trellis-deal-form-screen",
+       "slug": "deal-form-screen",
+       "title": "New or changed deal",
+       "description": "Kind, code, days and services.",
+       "words": "coupon promo code editor"
+      },
+      {
+       "name": "trellis-deal-screen",
+       "slug": "deal-screen",
+       "title": "Deal results",
+       "description": "How often it was used, and what it brought.",
+       "words": "coupon analytics usage"
+      },
+      {
+       "name": "trellis-prices-screen",
+       "slug": "prices-screen",
+       "title": "Busy and quiet hours",
+       "description": "A week with the dear and cheap hours.",
+       "words": "dynamic pricing peak surge"
+      },
+      {
+       "name": "trellis-reviews-screen",
+       "slug": "reviews-screen",
+       "title": "Reviews",
+       "description": "Stars, words and your answers.",
+       "words": "ratings feedback reply moderation"
+      },
+      {
+       "name": "trellis-senders-screen",
+       "slug": "senders-screen",
+       "title": "Senders and channels",
+       "description": "Who messages come from, and when.",
+       "words": "sender sms email settings"
+      }
+     ]
+    },
+    {
+     "id": "online",
+     "title": "Online page and tools",
+     "text": "The public page and what is connected.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-page-editor-screen",
+       "slug": "page-editor-screen",
+       "title": "Booking page editor",
+       "description": "Every change shows on a phone beside it.",
+       "words": "public profile website builder photos"
+      },
+      {
+       "name": "trellis-links-screen",
+       "slug": "links-screen",
+       "title": "Booking links",
+       "description": "How often each one was opened and booked.",
+       "words": "qr codes share links tracking"
+      },
+      {
+       "name": "trellis-shop-settings-screen",
+       "slug": "shop-settings-screen",
+       "title": "Online shop settings",
+       "description": "What clients can buy, and what sending costs.",
+       "words": "store shipping products settings"
+      },
+      {
+       "name": "trellis-tools-screen",
+       "slug": "tools-screen",
+       "title": "Connected apps",
+       "description": "What is on, and what you can add.",
+       "words": "integrations marketplace"
+      },
+      {
+       "name": "trellis-tool-screen",
+       "slug": "tool-screen",
+       "title": "One connected app",
+       "description": "What it does, its options and its last work.",
+       "words": "integration details permissions log"
+      },
+      {
+       "name": "trellis-assistant-screen",
+       "slug": "assistant-screen",
+       "title": "Booking assistant",
+       "description": "Its name, its manners and what it knows.",
+       "words": "ai chatbot receptionist configuration"
+      },
+      {
+       "name": "trellis-assistant-talks-screen",
+       "slug": "assistant-talks-screen",
+       "title": "What the assistant did",
+       "description": "Every chat it answered, and how it ended.",
+       "words": "ai conversations outcomes log"
+      }
+     ]
+    },
+    {
+     "id": "reports",
+     "title": "Reports",
+     "text": "Numbers that answer a question.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-reports-screen",
+       "slug": "reports-screen",
+       "title": "All reports",
+       "description": "Each by the question it answers.",
+       "words": "analytics library list search"
+      },
+      {
+       "name": "trellis-report-screen",
+       "slug": "report-screen",
+       "title": "One report",
+       "description": "Sums, a drawing and every line.",
+       "words": "analytics chart table export compare"
+      },
+      {
+       "name": "trellis-report-form-screen",
+       "slug": "report-form-screen",
+       "title": "Report builder",
+       "description": "What to count, by what, and which numbers.",
+       "words": "custom report editor preview"
+      },
+      {
+       "name": "trellis-performance-screen",
+       "slug": "performance-screen",
+       "title": "Team performance",
+       "description": "Everyone beside each other.",
+       "words": "staff analytics table ranking"
+      },
+      {
+       "name": "trellis-goals-screen",
+       "slug": "goals-screen",
+       "title": "Team goals",
+       "description": "For everyone together and each person.",
+       "words": "targets progress kpi monthly"
+      }
+     ]
+    },
+    {
+     "id": "settings",
+     "title": "Settings",
+     "text": "Everything a business can decide.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-settings-screen",
+       "slug": "settings-screen",
+       "title": "All settings",
+       "description": "By what they are about, with a search.",
+       "words": "preferences index admin"
+      },
+      {
+       "name": "trellis-business-form-screen",
+       "slug": "business-form-screen",
+       "title": "Your business",
+       "description": "Name, kind and how to reach you.",
+       "words": "company profile form"
+      },
+      {
+       "name": "trellis-locations-screen",
+       "slug": "locations-screen",
+       "title": "Locations",
+       "description": "Every place, and if it is open now.",
+       "words": "branches addresses"
+      },
+      {
+       "name": "trellis-location-form-screen",
+       "slug": "location-form-screen",
+       "title": "Location form",
+       "description": "Address, phone and hours of a place.",
+       "words": "branch opening hours edit"
+      },
+      {
+       "name": "trellis-closed-days-screen",
+       "slug": "closed-days-screen",
+       "title": "Closed days",
+       "description": "Holidays, with the visits in the way.",
+       "words": "holiday closure vacation"
+      },
+      {
+       "name": "trellis-calendar-settings-screen",
+       "slug": "calendar-settings-screen",
+       "title": "Calendar settings",
+       "description": "Hours that show, and what colours mean.",
+       "words": "calendar view preferences"
+      },
+      {
+       "name": "trellis-booking-rules-screen",
+       "slug": "booking-rules-screen",
+       "title": "Booking rules",
+       "description": "How early, how late and how many.",
+       "words": "online booking notice limits"
+      },
+      {
+       "name": "trellis-waitlist-rules-screen",
+       "slug": "waitlist-rules-screen",
+       "title": "Waitlist rules",
+       "description": "Who gets a place that comes free.",
+       "words": "waiting list automatic offer"
+      },
+      {
+       "name": "trellis-rooms-screen",
+       "slug": "rooms-screen",
+       "title": "Rooms and chairs",
+       "description": "What services need to happen.",
+       "words": "resources equipment"
+      },
+      {
+       "name": "trellis-lists-screen",
+       "slug": "lists-screen",
+       "title": "Your own words",
+       "description": "Reasons, breaks and sources to pick from.",
+       "words": "custom fields options"
+      },
+      {
+       "name": "trellis-forms-screen",
+       "slug": "forms-screen",
+       "title": "Forms",
+       "description": "Questions that clients answer before a visit.",
+       "words": "intake consent list"
+      },
+      {
+       "name": "trellis-form-builder-screen",
+       "slug": "form-builder-screen",
+       "title": "Form builder",
+       "description": "Questions, with the client's page beside.",
+       "words": "questionnaire editor preview"
+      },
+      {
+       "name": "trellis-ways-to-pay-screen",
+       "slug": "ways-to-pay-screen",
+       "title": "Ways to pay",
+       "description": "What the till takes.",
+       "words": "payment methods"
+      },
+      {
+       "name": "trellis-fee-rules-screen",
+       "slug": "fee-rules-screen",
+       "title": "Deposits and late cancels",
+       "description": "What is paid before, and after a no show.",
+       "words": "cancellation fee policy"
+      },
+      {
+       "name": "trellis-taxes-screen",
+       "slug": "taxes-screen",
+       "title": "Taxes",
+       "description": "Rates, and what they are on.",
+       "words": "vat sales tax rates"
+      },
+      {
+       "name": "trellis-tips-screen",
+       "slug": "tips-screen",
+       "title": "Tips",
+       "description": "What clients can pick, and a service charge.",
+       "words": "gratuity percent"
+      },
+      {
+       "name": "trellis-receipts-screen",
+       "slug": "receipts-screen",
+       "title": "Receipt words",
+       "description": "The text on receipts, with a preview.",
+       "words": "receipt template number"
+      },
+      {
+       "name": "trellis-gift-rules-screen",
+       "slug": "gift-rules-screen",
+       "title": "Gift card rules",
+       "description": "Amounts, the most, and how long they last.",
+       "words": "voucher settings expiry"
+      },
+      {
+       "name": "trellis-hours-rules-screen",
+       "slug": "hours-rules-screen",
+       "title": "Hours and pay rules",
+       "description": "How the clock rounds and when you pay.",
+       "words": "timesheet payroll settings"
+      },
+      {
+       "name": "trellis-account-screen",
+       "slug": "account-screen",
+       "title": "Your account",
+       "description": "The person who is signed in.",
+       "words": "profile name email"
+      },
+      {
+       "name": "trellis-notice-settings-screen",
+       "slug": "notice-settings-screen",
+       "title": "Notices to you",
+       "description": "What to hear about, and how.",
+       "words": "notification preferences"
+      },
+      {
+       "name": "trellis-security-screen",
+       "slug": "security-screen",
+       "title": "Sign-in and security",
+       "description": "Password, a second step and every device.",
+       "words": "two factor sessions password"
+      },
+      {
+       "name": "trellis-activity-screen",
+       "slug": "activity-screen",
+       "title": "Activity",
+       "description": "Who changed what, and when.",
+       "words": "audit log history"
+      },
+      {
+       "name": "trellis-your-data-screen",
+       "slug": "your-data-screen",
+       "title": "Your data",
+       "description": "Files to take, and closing for good.",
+       "words": "export delete account"
+      }
+     ]
+    },
+    {
+     "id": "plan-help",
+     "title": "Plan and help",
+     "text": "Paying for the app, and finding answers.",
+     "kind": "screen",
+     "parts": [
+      {
+       "name": "trellis-plans-screen",
+       "slug": "plans-screen",
+       "title": "Plans",
+       "description": "Side by side, with answers under them.",
+       "words": "pricing upgrade compare"
+      },
+      {
+       "name": "trellis-pay-plan-screen",
+       "slug": "pay-plan-screen",
+       "title": "Pay for a plan",
+       "description": "People, month or year, and a card.",
+       "words": "checkout subscription upgrade"
+      },
+      {
+       "name": "trellis-billing-screen",
+       "slug": "billing-screen",
+       "title": "Plan and invoices",
+       "description": "What you pay, your card and every invoice.",
+       "words": "subscription billing"
+      },
+      {
+       "name": "trellis-invoice-screen",
+       "slug": "invoice-screen",
+       "title": "Invoice",
+       "description": "One invoice, ready to print.",
+       "words": "bill pdf print"
+      },
+      {
+       "name": "trellis-leave-plan-screen",
+       "slug": "leave-plan-screen",
+       "title": "Cancel the plan",
+       "description": "What stops, when, and why.",
+       "words": "churn cancel subscription"
+      },
+      {
+       "name": "trellis-pay-problem-screen",
+       "slug": "pay-problem-screen",
+       "title": "Payment problem",
+       "description": "Another card when one was refused.",
+       "words": "failed payment update card"
+      },
+      {
+       "name": "trellis-message-credit-screen",
+       "slug": "message-credit-screen",
+       "title": "Text message credit",
+       "description": "What is left, and packs to buy.",
+       "words": "sms balance top up"
+      },
+      {
+       "name": "trellis-help-screen",
+       "slug": "help-screen",
+       "title": "Help",
+       "description": "Answers by subject, with a search.",
+       "words": "support center knowledge base"
+      },
+      {
+       "name": "trellis-help-article-screen",
+       "slug": "help-article-screen",
+       "title": "Help article",
+       "description": "Steps, a button to do it, and feedback.",
+       "words": "guide how to"
+      },
+      {
+       "name": "trellis-contact-screen",
+       "slug": "contact-screen",
+       "title": "Write to us",
+       "description": "A question, with answers while you type.",
+       "words": "support contact form"
+      },
+      {
+       "name": "trellis-whats-new-screen",
+       "slug": "whats-new-screen",
+       "title": "What is new",
+       "description": "Changes to the app, newest first.",
+       "words": "changelog updates"
+      }
+     ]
+    },
+    {
+     "id": "client-parts",
+     "title": "Parts for clients",
+     "text": "What the pages of a client are made of.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "trellis-client-bar",
+       "slug": "client-bar",
+       "title": "Client bar",
+       "description": "The logo, a short search and their menu.",
+       "words": "header navigation menu account"
+      },
+      {
+       "name": "trellis-client-page",
+       "slug": "client-page",
+       "title": "Client page",
+       "description": "A title, a way back and what is on it.",
+       "words": "layout header"
+      },
+      {
+       "name": "trellis-find-bar",
+       "slug": "find-bar",
+       "title": "Find bar",
+       "description": "What, where and when in one line.",
+       "words": "search autocomplete location date"
+      },
+      {
+       "name": "trellis-place-card",
+       "slug": "place-card",
+       "title": "Place card",
+       "description": "A picture, the rating and a few services.",
+       "words": "listing venue salon heart"
+      },
+      {
+       "name": "trellis-place-map",
+       "slug": "place-map",
+       "title": "Place map",
+       "description": "A drawn map with a rating on each pin.",
+       "words": "location pins markers"
+      },
+      {
+       "name": "trellis-service-menu",
+       "slug": "service-menu",
+       "title": "Service menu",
+       "description": "Services by category, to add or to book.",
+       "words": "price list catalog"
+      },
+      {
+       "name": "trellis-day-times",
+       "slug": "day-times",
+       "title": "Day and time",
+       "description": "A strip of days with the free times under it.",
+       "words": "calendar slot picker schedule availability"
+      },
+      {
+       "name": "trellis-visit-summary",
+       "slug": "visit-summary",
+       "title": "Visit summary",
+       "description": "The place, the day and what it costs.",
+       "words": "cart order review receipt"
+      },
+      {
+       "name": "trellis-booking-card",
+       "slug": "booking-card",
+       "title": "Booking card",
+       "description": "One visit, in a list or in large.",
+       "words": "appointment upcoming item"
+      },
+      {
+       "name": "trellis-card-form",
+       "slug": "card-form",
+       "title": "Pay with a card",
+       "description": "A kept card or a new one, sent once.",
+       "words": "payment credit checkout"
+      },
+      {
+       "name": "trellis-gift-art",
+       "slug": "gift-art",
+       "title": "Gift card picture",
+       "description": "The card with its amount, names and code.",
+       "words": "voucher certificate design"
+      },
+      {
+       "name": "trellis-opening-hours",
+       "slug": "opening-hours",
+       "title": "Opening hours",
+       "description": "Seven days, with today in bold.",
+       "words": "schedule business times"
+      },
+      {
+       "name": "trellis-review-list",
+       "slug": "review-list",
+       "title": "Reviews",
+       "description": "How the stars spread, and what people wrote.",
+       "words": "ratings testimonials feedback"
+      },
+      {
+       "name": "trellis-form-fill",
+       "slug": "form-fill",
+       "title": "Form questions",
+       "description": "Six kinds of questions, to answer or to read.",
+       "words": "survey questionnaire consent signature"
+      },
+      {
+       "name": "trellis-chat",
+       "slug": "chat",
+       "title": "Chat",
+       "description": "Two sides, days, and a field to write.",
+       "words": "messages conversation thread"
+      },
+      {
+       "name": "trellis-count-list",
+       "slug": "count-list",
+       "title": "List with counts",
+       "description": "Pick things and say how many.",
+       "words": "quantity picker line items stepper"
+      },
+      {
+       "name": "trellis-message-editor",
+       "slug": "message-editor",
+       "title": "Message editor",
+       "description": "Buttons put the client's name in.",
+       "words": "template variables merge tags textarea"
+      },
+      {
+       "name": "trellis-message-preview",
+       "slug": "message-preview",
+       "title": "Message preview",
+       "description": "An email or a text, as it arrives.",
+       "words": "email sms mockup preview"
+      },
+      {
+       "name": "trellis-price-week",
+       "slug": "price-week",
+       "title": "Week of prices",
+       "description": "Hours that cost more or less.",
+       "words": "pricing heatmap schedule week"
+      },
+      {
+       "name": "trellis-page-preview",
+       "slug": "page-preview",
+       "title": "Page preview",
+       "description": "The booking page on a small phone.",
+       "words": "phone mockup live preview"
+      },
+      {
+       "name": "trellis-link-code",
+       "slug": "link-code",
+       "title": "Link as a code",
+       "description": "A code to save and print.",
+       "words": "qr code dialog download"
+      },
+      {
+       "name": "trellis-report-table",
+       "slug": "report-table",
+       "title": "Report answer",
+       "description": "Sums, bars and a table to sort.",
+       "words": "analytics chart table totals"
+      },
+      {
+       "name": "trellis-goal-bar",
+       "slug": "goal-bar",
+       "title": "Goal bar",
+       "description": "How far, with a mark for today.",
+       "words": "progress target meter pace"
+      },
+      {
+       "name": "trellis-word-list",
+       "slug": "word-list",
+       "title": "Word list",
+       "description": "Words of your own, to add and sort.",
+       "words": "editable list tags options"
+      },
+      {
+       "name": "trellis-question-list",
+       "slug": "question-list",
+       "title": "Question editor",
+       "description": "Add, sort and change the questions of a form.",
+       "words": "form builder fields"
+      },
+      {
+       "name": "trellis-help-list",
+       "slug": "help-list",
+       "title": "Help list",
+       "description": "Answers as links, with a small search.",
+       "words": "articles knowledge base"
+      }
+     ]
+    },
+    {
+     "id": "sales-parts",
+     "title": "Parts of a sale",
+     "text": "The till, piece by piece.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "trellis-till-items",
+       "slug": "till-items",
+       "title": "Things to sell",
+       "description": "Tiles with a search and a tab for each kind.",
+       "words": "pos catalog grid products services"
+      },
+      {
+       "name": "trellis-basket",
+       "slug": "basket",
+       "title": "Basket",
+       "description": "Lines with a count, a price, and who did it.",
+       "words": "cart lines items price quantity"
+      },
+      {
+       "name": "trellis-take-payment",
+       "slug": "take-payment",
+       "title": "Take a payment",
+       "description": "Card, cash with change, a gift card, or a part.",
+       "words": "split payment cash change card"
+      },
+      {
+       "name": "trellis-receipt-paper",
+       "slug": "receipt-paper",
+       "title": "Receipt paper",
+       "description": "Everything a receipt needs, tax too.",
+       "words": "invoice print"
+      },
+      {
+       "name": "trellis-refund-dialog",
+       "slug": "refund-dialog",
+       "title": "Give money back",
+       "description": "An amount, a way, and why.",
+       "words": "refund return"
+      },
+      {
+       "name": "trellis-span-bar",
+       "slug": "span-bar",
+       "title": "Days to look at",
+       "description": "Today, this month, or days of your own.",
+       "words": "date range filter period"
+      }
+     ]
+    },
+    {
+     "id": "frame",
+     "title": "Around every page",
+     "text": "The frame, the search and the shape of a page.",
+     "kind": "block",
+     "parts": [
+      {
+       "name": "trellis-rail",
+       "slug": "rail",
+       "title": "Side rail",
+       "description": "Areas as icons, with the pages of the open one.",
+       "words": "sidebar navigation menu drawer"
+      },
+      {
+       "name": "trellis-top-bar",
+       "slug": "top-bar",
+       "title": "Top bar",
+       "description": "Search, what is new, and the account menu.",
+       "words": "header notifications inbox avatar menu"
+      },
+      {
+       "name": "trellis-search",
+       "slug": "search",
+       "title": "Search",
+       "description": "Clients, services and pages from one field.",
+       "words": "command menu palette shortcut find"
+      },
+      {
+       "name": "trellis-page",
+       "slug": "page",
+       "title": "Page",
+       "description": "The title, the way back, and the actions.",
+       "words": "header layout breadcrumb actions"
+      },
+      {
+       "name": "trellis-form-page",
+       "slug": "form-page",
+       "title": "Form page",
+       "description": "A long form with its save bar at the foot.",
+       "words": "edit create settings sticky save"
+      },
+      {
+       "name": "trellis-center",
+       "slug": "center",
+       "title": "Centered page",
+       "description": "One question in the middle of the window.",
+       "words": "card layout onboarding"
+      },
+      {
+       "name": "trellis-offline",
+       "slug": "offline",
+       "title": "Offline bar",
+       "description": "Says that nothing new is saved for now.",
+       "words": "connection network lost banner"
+      },
+      {
+       "name": "trellis-status",
+       "slug": "status",
+       "title": "Appointment status",
+       "description": "Booked, here, done or missed, in its colour.",
+       "words": "badge state tag"
+      },
+      {
+       "name": "trellis-week-art",
+       "slug": "week-art",
+       "title": "Week picture",
+       "description": "A small drawn calendar for an empty side.",
+       "words": "illustration calendar art"
+      },
+      {
+       "name": "trellis-plans",
+       "slug": "plans",
+       "title": "Plans",
+       "description": "Three plans, by month or by year.",
+       "words": "pricing table billing upgrade"
+      }
+     ]
+    },
+    {
+     "id": "basics",
+     "title": "Small parts",
+     "text": "Buttons, fields and rows in the look of the app.",
+     "kind": "component",
+     "parts": [
+      {
+       "name": "trellis-avatar",
+       "slug": "avatar",
+       "title": "Avatar",
+       "description": "A picture, or the first letters in a colour.",
+       "words": "user person initials image"
+      },
+      {
+       "name": "trellis-bars",
+       "slug": "bars",
+       "title": "Bars",
+       "description": "One bar for each day, with its value.",
+       "words": "chart graph statistics"
+      },
+      {
+       "name": "trellis-button",
+       "slug": "button",
+       "title": "Button",
+       "description": "Round, in five kinds and three sizes.",
+       "words": "action submit icon loading"
+      },
+      {
+       "name": "trellis-chips",
+       "slug": "chips",
+       "title": "Chips",
+       "description": "Pick one or a few from short words.",
+       "words": "toggle group filter tag choice"
+      },
+      {
+       "name": "trellis-code-input",
+       "slug": "code-input",
+       "title": "Code input",
+       "description": "Six places for the code from an email.",
+       "words": "otp verification pin one time"
+      },
+      {
+       "name": "trellis-dialog",
+       "slug": "dialog",
+       "title": "Dialog",
+       "description": "A dialog, and one that asks first.",
+       "words": "modal popup confirm alert"
+      },
+      {
+       "name": "trellis-empty",
+       "slug": "empty",
+       "title": "Empty state",
+       "description": "What goes here, and how to start.",
+       "words": "blank zero no results"
+      },
+      {
+       "name": "trellis-field",
+       "slug": "field",
+       "title": "Field",
+       "description": "Text, long text or a list, with its error.",
+       "words": "input label form textarea select"
+      },
+      {
+       "name": "trellis-form",
+       "slug": "form",
+       "title": "Form",
+       "description": "Sections, pairs of fields, and the sending.",
+       "words": "validation submit layout"
+      },
+      {
+       "name": "trellis-form-dialog",
+       "slug": "form-dialog",
+       "title": "Form dialog",
+       "description": "A short form that closes when it is saved.",
+       "words": "modal edit create"
+      },
+      {
+       "name": "trellis-mark",
+       "slug": "mark",
+       "title": "Mark",
+       "description": "The logo, with or without the name.",
+       "words": "brand logo"
+      },
+      {
+       "name": "trellis-menu",
+       "slug": "menu",
+       "title": "Menu",
+       "description": "Actions and choices behind a button.",
+       "words": "dropdown context submenu"
+      },
+      {
+       "name": "trellis-meter",
+       "slug": "meter",
+       "title": "Meter",
+       "description": "How much of a limit is used.",
+       "words": "progress usage quota"
+      },
+      {
+       "name": "trellis-more-menu",
+       "slug": "more-menu",
+       "title": "More menu",
+       "description": "Three dots with what can be done.",
+       "words": "kebab actions dropdown row"
+      },
+      {
+       "name": "trellis-notice",
+       "slug": "notice",
+       "title": "Notice",
+       "description": "A line that tells, warns or stops.",
+       "words": "alert banner message callout"
+      },
+      {
+       "name": "trellis-picture",
+       "slug": "picture",
+       "title": "Place picture",
+       "description": "A drawn room for each kind of place.",
+       "words": "image illustration cover photo placeholder"
+      },
+      {
+       "name": "trellis-row",
+       "slug": "row",
+       "title": "Row",
+       "description": "A line with a name, a hint and an end.",
+       "words": "list item link"
+      },
+      {
+       "name": "trellis-search-field",
+       "slug": "search-field",
+       "title": "Search field",
+       "description": "Finds while you type, and says how many.",
+       "words": "filter query input"
+      },
+      {
+       "name": "trellis-select",
+       "slug": "select",
+       "title": "Select",
+       "description": "One from a list, by mouse or by keys.",
+       "words": "dropdown combobox option"
+      },
+      {
+       "name": "trellis-stat",
+       "slug": "stat",
+       "title": "Stat",
+       "description": "One number with what it means.",
+       "words": "metric kpi number card"
+      },
+      {
+       "name": "trellis-table",
+       "slug": "table",
+       "title": "Table",
+       "description": "Sorts by a column, and stacks on a phone.",
+       "words": "data grid list sort columns"
+      },
+      {
+       "name": "trellis-tabs",
+       "slug": "tabs",
+       "title": "Tabs",
+       "description": "Parts of one page under each other.",
+       "words": "navigation sections"
+      },
+      {
+       "name": "trellis-tag",
+       "slug": "tag",
+       "title": "Tag",
+       "description": "A short word in one of five tones.",
+       "words": "badge label pill status"
+      },
+      {
+       "name": "trellis-link",
+       "slug": "link",
+       "title": "Link",
+       "description": "Goes somewhere without loading the page again.",
+       "words": "anchor navigation href"
+      },
+      {
+       "name": "trellis-money-list",
+       "slug": "money-list",
+       "title": "Money list",
+       "description": "Lines with amounts, and a total.",
+       "words": "receipt price summary invoice"
+      },
+      {
+       "name": "trellis-product-art",
+       "slug": "product-art",
+       "title": "Product picture",
+       "description": "A drawn bottle, tin or candle.",
+       "words": "image illustration placeholder shop"
+      },
+      {
+       "name": "trellis-radio-list",
+       "slug": "radio-list",
+       "title": "Radio list",
+       "description": "One of a few, with a hint and a price.",
+       "words": "options choice cards select"
+      },
+      {
+       "name": "trellis-stars",
+       "slug": "stars",
+       "title": "Stars",
+       "description": "A rating to read, or to give.",
+       "words": "review score input"
+      },
+      {
+       "name": "trellis-stepper",
+       "slug": "stepper",
+       "title": "Stepper",
+       "description": "One more or one less of something.",
+       "words": "quantity number counter"
+      },
+      {
+       "name": "trellis-toggle",
+       "slug": "toggle",
+       "title": "Toggle",
+       "description": "On or off, or a few to tick.",
+       "words": "switch checkbox setting"
+      },
+      {
+       "name": "trellis-sheet",
+       "slug": "sheet",
+       "title": "Side panel",
+       "description": "Slides in beside the page, and fills a phone.",
+       "words": "drawer panel modal aside"
+      },
+      {
+       "name": "trellis-day-picker",
+       "slug": "day-picker",
+       "title": "Day picker",
+       "description": "A small month behind the name of a day.",
+       "words": "date calendar popover"
+      },
+      {
+       "name": "trellis-color-field",
+       "slug": "color-field",
+       "title": "Colour field",
+       "description": "Five colours, one is picked.",
+       "words": "color picker swatch radio"
+      }
+     ]
+    }
+   ]
   }
  ],
  "sets": [

@@ -1,4 +1,5 @@
 import type { AppWindowIcon } from "@/components/icons/app-window";
+import { CalendarCheckIcon } from "@/components/icons/calendar-check";
 import { ClipboardIcon } from "@/components/icons/clipboard";
 import { CloudIcon } from "@/components/icons/cloud";
 import { GitPullRequestIcon } from "@/components/icons/git-pull-request";
@@ -66,6 +67,7 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", added: "2026-12-24T17:16Z", kinds: ["ai", "developers"], cover: "overview", signIn: "lattice-auth-screen", video: true },
   "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", added: "2026-12-24T17:30Z", kinds: ["ai", "business"], cover: "check", signIn: "dialog-auth-screen", video: true },
   "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", added: "2026-12-24T19:03Z", kinds: ["money"], cover: "take", signIn: "wave-auth-screen", video: true },
+  "booking-app": { icon: CalendarCheckIcon, line: "Bookings, clients, checkout and pay for a salon.", added: "2026-12-26T09:24Z", kinds: ["business"], cover: "calendar", video: true },
 };
 
 /** The product that starts from this screen. */
@@ -77,6 +79,7 @@ export const productOf = (screen: Screen["name"]) => PRO_PRODUCTS.find((product)
  */
 const ORDER: [product: ProProduct["slug"], flow: ProFlow["id"]][] = [
   ["ai-assistant-app", "pictures"],
+  ["booking-app", "calendar"],
   ["inspiration-gallery", "look-around"],
   ["business-account-app", "cards"],
   ["forms-and-surveys-app", "look"],
