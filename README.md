@@ -198,7 +198,7 @@ Hold ⌘C over an element to copy its component and file for a coding agent.
 
 The site starts in dark mode. The mode and density you pick are saved
 in localStorage under `plain-look`, so they hold across pages, reloads and
-restarts. Press D to switch light and dark, and ⌘K (Ctrl K) to search.
+restarts. System in the theme menu follows the device. Press D to switch light and dark, and ⌘K (Ctrl K) to search.
 
 To test an install against your local registry, set
 `NEXT_PUBLIC_SITE_URL=http://localhost:3000` and point the test project's

@@ -14,10 +14,10 @@ import { NavAccount } from "./account/nav-account";
 import { useBarAway } from "./bar-away";
 import { GUTTER } from "./frame";
 import { Logo } from "./logo";
-import { ModePair } from "./look";
 import { BAR, MainNav, type LibraryPage } from "./main-nav";
 import { useCallOff, useOnDemand } from "./on-demand";
 import { Search } from "./search";
+import { ThemeButton } from "./theme-button";
 
 type Page = { href: string; label: string; /** Another section that counts as this page. */ also?: string };
 
@@ -78,8 +78,8 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
           )}
         >
           <Search />
-          {/* "Join free" needs the room on a small phone. The menu has the switch then. */}
-          <ModePair className={cn(BAR, "gap-0 p-1", ACCOUNTS_ON && "max-[400px]:hidden")} />
+          {/* "Join free" needs the room on a small phone. The menu has the themes then. */}
+          <ThemeButton className={cn(ACCOUNTS_ON && "max-[359px]:hidden")} />
           <NavAccount className="max-sm:hidden lg:max-xl:hidden">
             <Button asChild className="hidden sm:inline-flex lg:hidden xl:inline-flex">
               <Link href="/docs/installation">Get started</Link>

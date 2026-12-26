@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 
@@ -14,11 +14,11 @@ import { drawingOf, drawingsOf } from "@/components/docs/icon-outlines";
 import { iconSvg } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLES, type IconCategory } from "@/lib/icons";
 import { PreviewCard } from "@/components/docs/preview-card";
-import { ModeHotkey, ModePair } from "@/components/site/look";
+import { ModeHotkey, ModePair, useFrameMode } from "@/components/site/look";
 import { Search } from "@/components/site/search";
 import { SkipLink } from "@/components/site/skip-link";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { getLook, setLook } from "@/lib/look";
+import { getLook, LOOK_KEY, parseLook, setLook } from "@/lib/look";
 import { CONTENT_ID } from "@/lib/site";
 
 /* Next changes the address with pushState, which fires no hashchange. */
@@ -62,6 +62,51 @@ test("D is left alone in a field, with a modifier, and once something else has u
   fireEvent.keyDown(document.body, { key: "d", metaKey: true });
   fireEvent.keyDown(screen.getByText("Mine"), { key: "d" });
   expect(getLook().mode).toBe("dark");
+});
+
+test("System is saved as a choice, shows what the device has, and a choice saved before still counts", () => {
+  act(() => setLook({ mode: "system" }));
+  /* The device of these tests is light. */
+  expect(getLook()).toMatchObject({ mode: "light", choice: "system" });
+  act(() => setLook({ density: "compact" }));
+  expect(JSON.parse(localStorage.getItem(LOOK_KEY)!)).toEqual({ mode: "system", density: "compact" });
+  act(() => setLook({ density: "comfortable" }));
+  expect(parseLook('{"mode":"light","density":"compact"}')).toEqual({ mode: "light", choice: "light", density: "compact" });
+  expect(parseLook('{"mode":"nope"}')).toMatchObject({ mode: "dark", choice: "dark" });
+});
+
+test("an app that runs keeps its mode when the device changes, and follows a new choice", () => {
+  const real = window.matchMedia;
+  let dark = false;
+  const heard = new Set<() => void>();
+  window.matchMedia = (() => ({
+    get matches() {
+      return dark;
+    },
+    addEventListener: (_: string, listener: () => void) => heard.add(listener),
+    removeEventListener: (_: string, listener: () => void) => heard.delete(listener),
+  })) as unknown as typeof window.matchMedia;
+  try {
+    act(() => setLook({ mode: "system" }));
+    const app = renderHook(({ running }) => useFrameMode(running), { initialProps: { running: true } });
+    act(() => {
+      dark = true;
+      heard.forEach((listener) => listener());
+    });
+    expect(getLook().mode).toBe("dark");
+    expect(app.result.current).toBe("light");
+    act(() => setLook({ mode: "dark" }));
+    expect(app.result.current).toBe("dark");
+    act(() => setLook({ mode: "system" }));
+    app.rerender({ running: false });
+    act(() => {
+      dark = false;
+      heard.forEach((listener) => listener());
+    });
+    expect(app.result.current).toBe("light");
+  } finally {
+    window.matchMedia = real;
+  }
 });
 
 test("the sun and moon pair is one Tab stop and takes the arrow keys", async () => {

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ON_SALE } from "@/lib/pricing";
 import { PRO_URL } from "@/lib/site";
 
-import { ModeHotkey, ModePair, useLook } from "./look";
+import { ModeHotkey, ModePair, useFrameMode } from "./look";
 import { SizeSwitch } from "./product-preview";
 
 /**
@@ -19,7 +19,6 @@ import { SizeSwitch } from "./product-preview";
  */
 export function ProductWindow({ home, live, ...stage }: { /** The address of the product. */ home: string; /** Where the app starts in Plain Pro. */ live: string } & React.ComponentProps<typeof ProStage>) {
   const open = useProOpen();
-  const { mode } = useLook();
   const [size, setSize] = useState<Size>();
   /* Next keeps a page you left, hidden. The app goes with it, or it would run there. */
   const [here, setHere] = useState(false);
@@ -27,6 +26,7 @@ export function ProductWindow({ home, live, ...stage }: { /** The address of the
     queueMicrotask(() => setHere(true));
     return () => setHere(false);
   }, []);
+  const mode = useFrameMode(open && here);
   const src = `${PRO_URL}${live}&mode=${mode}`;
 
   return (

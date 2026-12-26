@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { MoonIcon } from "@/components/icons/moon";
 import { SunIcon } from "@/components/icons/sun";
-import { DEFAULT_LOOK, getLook, setLook, subscribeLook, type Density, type Mode } from "@/lib/look";
+import { DEFAULT_LOOK, getLook, setLook, subscribeLook, type Density, type Mode, type ModeChoice } from "@/lib/look";
 import { cn } from "@/lib/utils";
 
 import { useOnDemand } from "./on-demand";
@@ -19,9 +19,21 @@ export function useLook() {
   const look = useSyncExternalStore(subscribeLook, getLook, () => DEFAULT_LOOK);
   return {
     ...look,
-    setMode: (mode: Mode) => setLook({ mode }),
+    setMode: (mode: ModeChoice) => setLook({ mode }),
     setDensity: (density: Density) => setLook({ density }),
   };
+}
+
+/**
+ * The mode for an app that runs in a frame and starts again when its mode changes. With System the
+ * device can change by itself, and that must not throw away what someone is doing. So while the
+ * app is `running` only a new choice changes it.
+ */
+export function useFrameMode(running: boolean): Mode {
+  const { mode, choice } = useLook();
+  const [held, setHeld] = useState({ mode, choice });
+  if (choice !== held.choice || (!running && mode !== held.mode)) setHeld({ mode, choice });
+  return held.mode;
 }
 
 export function Seg<T extends string>({
@@ -112,6 +124,12 @@ export function ModePair({ className, value, onChange }: { className?: string; v
 export function ModeSeg() {
   const { mode, setMode } = useLook();
   return <Seg label="Mode" value={mode} onChange={setMode} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]} />;
+}
+
+/** The three choices of the header's theme menu, for where that button has no room. */
+export function ThemeSeg() {
+  const { choice, setMode } = useLook();
+  return <Seg label="Theme" value={choice} onChange={setMode} options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }]} />;
 }
 
 export function DensitySeg() {
