@@ -14,8 +14,8 @@ export const BAR = "border border-line bg-surface shadow-[inset_0_1px_0_color-mi
 
 const LINK = "relative z-10 flex h-9 items-center rounded-pill px-3.5 text-[14px] text-ink-2 transition-colors duration-(--motion-base) hover:text-ink focus-ring";
 const LIBRARY = "library";
-/** What is in the open bar beside its five tiles: 4px between two, and 10px and a line at each end. */
-const REST = 38;
+/** What is in the open bar beside its tiles: 4px between two, and 10px and a line at each end. */
+const rest = (tiles: number) => (tiles - 1) * 4 + 22;
 
 type Spot = { left: number; width: number; shown: boolean; /** Another number when it appears again, so it fades in there and does not slide in from its old place. */ time: number };
 
@@ -96,7 +96,7 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
   useEffect(() => {
     if (!open) return;
     const box = nav.current!.getBoundingClientRect();
-    const wide = list.current!.children[list.current!.children.length - 1].clientWidth * 5 + REST;
+    const wide = list.current!.children[list.current!.children.length - 1].clientWidth * library.length + rest(library.length);
     onCover(box.left + (box.width + wide) / 2);
     const close = () => setOpen(false);
     const onPress = (e: PointerEvent) => !nav.current?.contains(e.target as Node) && close();
@@ -117,13 +117,14 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
       window.removeEventListener("blur", close);
       window.removeEventListener("resize", close);
     };
-  }, [open, onCover]);
+  }, [open, onCover, library.length]);
 
   return (
     <nav
       ref={nav}
       aria-label="Main"
-      className="relative isolate hidden h-11 items-center gap-0.5 px-1 [--side:calc(50%-2.5*var(--tile)-19px)] [--tile:128px] lg:flex xl:[--tile:144px]"
+      className="relative isolate hidden h-11 items-center gap-0.5 px-1 [--side:calc(50%-(var(--tiles)*var(--tile)+var(--rest))/2)] [--tile:128px] lg:flex xl:[--tile:144px]"
+      style={{ "--tiles": library.length, "--rest": `${rest(library.length)}px` } as React.CSSProperties}
       onPointerOver={(e) => {
         if (e.pointerType !== "mouse") return;
         const target = e.target as HTMLElement;
@@ -210,7 +211,7 @@ export function MainNav({ path, library, pages, onCover }: { path: string; libra
               key={p.href}
               data-tile={n}
               className={cn("w-(--tile) transition-opacity ease-plain", open ? "duration-(--motion-base)" : "opacity-0 duration-(--motion-fast)")}
-              style={open ? { transitionDelay: `${30 + Math.abs(n - 2) * 20}ms` } : undefined}
+              style={open ? { transitionDelay: `${30 + Math.abs(n - (library.length - 1) / 2) * 20}ms` } : undefined}
             >
               <Link
                 href={p.href}

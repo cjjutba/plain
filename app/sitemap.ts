@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/blocks",
     "/screens",
     "/icons",
+    "/skills",
     ...DOC_PAGES.map((p) => p.href),
     ...DESIGN_PAGES.map((p) => p.href),
     ...COMPONENTS.map((c) => `/components/${c.name}`),

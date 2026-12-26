@@ -15,6 +15,7 @@ import { terminalClients } from "@/lib/mcp-clients";
 import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_COUNT, PRO_PRODUCTS, PRO_SETS, picturesOf } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";
+import { SKILLS } from "@/lib/skills";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -39,7 +40,7 @@ const ROWS = [
   { need: "Animated icons", free: ICONS.length, pro: ICONS.length },
   { need: "MCP server", free: true, pro: true },
   { need: "Whole products", free: false, pro: PRO_PRODUCTS.length },
-  { need: "Skills for your agent", free: false, pro: 4 },
+  { need: "Skills for your agent", free: false, pro: SKILLS.length },
 ];
 
 const FAQ: QA[] = [
