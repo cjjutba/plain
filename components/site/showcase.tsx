@@ -22,9 +22,12 @@ export function Showcase({ products, eager = false, className }: { products: Sho
           <Link href={href} prefetch={WHOLE_PAGES ? false : undefined} className="block rounded-[14px] focus-ring sm:rounded-card">
             <PagePicture pictures={pictures} sizes={SIZES} eager={eager && n === 0} />
             <span className="mt-2.5 flex items-center gap-2 text-[13.5px] leading-5 font-medium sm:mt-3 sm:text-[15px]">
-              <LogoTile logo={logo} className="size-5 sm:size-6" />
-              <span className="truncate">{title}</span>
-              <ProBadge small />
+              <LogoTile logo={logo} className="size-8 sm:size-6" />
+              {/* On a phone the badge goes under the name, which needs the width. */}
+              <span className="flex min-w-0 flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+                <span className="max-w-full truncate">{title}</span>
+                <ProBadge small />
+              </span>
             </span>
             {note && <span className="mt-0.5 block text-[13.5px] leading-5 text-ink-2">{note}</span>}
           </Link>
