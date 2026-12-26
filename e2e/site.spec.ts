@@ -110,11 +110,12 @@ test.describe("desktop", () => {
     const bar = page.getByRole("banner");
     const nav = page.getByRole("navigation", { name: "Main" });
     const top = () => bar.evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    /* Where the bar is one moment after a scroll, before it settles. */
+    /* Where the bar is right after a scroll, before it settles. */
     const after = (by: number) =>
       bar.evaluate(async (el, by) => {
+        const told = by && new Promise((done) => addEventListener("scroll", done, { once: true }));
         scrollBy({ top: by, behavior: "instant" });
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await told;
         return Math.round(el.getBoundingClientRect().top);
       }, by);
     await page.mouse.move(700, 400);
@@ -152,8 +153,9 @@ test.describe("desktop", () => {
     await open(page, "/screens");
     const at = (by: number) =>
       page.evaluate(async (by) => {
+        const told = by && new Promise((done) => addEventListener("scroll", done, { once: true }));
         scrollBy({ top: by, behavior: "instant" });
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await told;
         const bar = document.querySelector("[data-site-bar]")!.getBoundingClientRect().bottom;
         return Math.round(document.querySelector("[data-row-stays]")!.getBoundingClientRect().top - bar);
       }, by);
