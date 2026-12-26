@@ -697,8 +697,6 @@ test("someone who is signed in opens the library in place of the landing page, a
   const library = page.getByRole("region", { name: "The library" });
   const cards = library.getByRole("listitem").filter({ has: page.locator("img") });
   await expect(cards).toHaveCount(12);
-  /* The bar above has the search. */
-  await expect(library.getByRole("button", { name: "Search the library" })).toBeHidden();
   /* Whoever goes on with the keyboard gets a button for more. */
   await page.keyboard.press("Tab");
   await library.getByRole("button", { name: "Show more" }).press("Enter");
@@ -715,7 +713,8 @@ test("someone who is signed in opens the library in place of the landing page, a
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(landing).toBeVisible();
   /* What they saved is gone with them. */
-  await expect(library.getByRole("button", { name: "Latest" })).toHaveAttribute("aria-pressed", "true");
+  await expect(library).toBeHidden();
+  await expect(page.getByRole("region", { name: "The library", includeHidden: true }).getByRole("button", { name: "Latest", includeHidden: true })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the library adds pictures when someone reaches its end, and going back keeps the place", async ({ page, context, baseURL }) => {

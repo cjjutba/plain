@@ -165,7 +165,7 @@ export function headers(files: string[], everywhere: Header[]) {
   return [
     lines("/*", everywhere),
     lines("/_next/static/*", [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]),
-    ...["pro", "shots", "people", "skills", "thumbs"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
+    ...["pro", "home", "shots", "people", "skills", "thumbs"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
     ...["components", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
     lines("/api/library", type("application/json")),
     lines("/api/cards/*", type("application/json")),

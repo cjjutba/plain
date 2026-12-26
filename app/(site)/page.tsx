@@ -20,6 +20,7 @@ import { UserIcon } from "@/components/icons/user";
 import { WalletIcon } from "@/components/icons/wallet";
 import { AgentLine, AgentTalk } from "@/components/site/home-agent";
 import { COLUMN, GUTTER } from "@/components/site/frame";
+import { HomeFilm } from "@/components/site/home-film";
 import { HomeFan } from "@/components/site/home-fan";
 import { HomeKind } from "@/components/site/home-kinds";
 import { HomeParts } from "@/components/site/home-parts";
@@ -84,7 +85,7 @@ const BIG = "text-[clamp(28px,3.4vw,42px)] leading-[1.12] font-medium tracking-[
 
 function Hero() {
   return (
-    <section className="relative isolate px-5 pt-16 pb-14 text-center sm:px-8 sm:pt-28 sm:pb-20">
+    <section className="relative isolate px-5 pt-14 pb-10 text-center sm:px-8 sm:pt-24 sm:pb-16">
       <HeroDots className="absolute top-0 left-0 -z-10 h-full w-full" />
       <div data-words>
         <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
@@ -188,19 +189,20 @@ function Closing() {
 }
 
 /*
- * Two pages at one address. A visitor gets the landing page, with the library in a window
- * under the headline. Someone who is signed in gets only the library, as the whole page.
+ * Two pages at one address. A visitor gets the landing page. Someone who is signed in gets only
+ * the library, as the whole page.
  * Both are in the HTML, and `member:` and `visitor:` in globals.css show the right one from
  * the first paint, so the page stays a file with no server behind it.
  */
 export default function Home() {
   return (
     <>
-      <div className="member:hidden">
-        <Hero />
-      </div>
       <LibraryHome />
       <div className="member:hidden">
+        <Hero />
+        <div className={`${COLUMN} px-4 sm:px-8 xl:px-0`}>
+          <HomeFilm />
+        </div>
         <Section id="search" className={`${GAP} px-0 sm:px-0 lg:px-0`}>
           <h2 className={`${BIG} ${GUTTER} pb-12 sm:pb-16`}>
             Every app needs a sign in page. <br />
