@@ -248,6 +248,17 @@
   --spacing-nav: var(--nav);
 }
 
+/* An open menu or dialog locks the scroll, and the package that does it writes
+   the width of the scrollbar on the body in this variable. Nothing in the kit
+   reads it further down, so it stays there: handed down, every element on the
+   page gets its styles worked out again, on open and on close. If your own CSS
+   reads it below the body, write this rule again under the import, with
+   inherits: true. */
+@property --removed-body-scroll-bar-size {
+  syntax: "*";
+  inherits: false;
+}
+
 /* One focus mark for everything: a solid 2px outline. An outline follows the
    corners, is never covered by a border or a shadow, and stays in Windows
    high contrast. focus-ring sets it for the keyboard. focus-ring-inset is for

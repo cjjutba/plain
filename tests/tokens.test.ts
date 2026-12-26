@@ -107,3 +107,8 @@ test("in forced colours only the highlighted row of a menu has an outline", asyn
   expect(row).toContain("focus:outline-hidden");
   expect(await build(["focus:outline-hidden"])).toMatch(/:focus {[^}]*forced-colors: active[^}]*outline: 2px solid transparent/);
 });
+
+test("what a menu writes on the body to lock the scroll is not handed down to the whole page", async () => {
+  const lock = readFileSync("node_modules/.pnpm/node_modules/react-remove-scroll-bar/dist/es2015/constants.js", "utf8").match(/removedBarSizeVariable = '([^']+)'/)![1];
+  expect(await build([])).toMatch(new RegExp(`@property ${lock} {[^}]*inherits: false`));
+});

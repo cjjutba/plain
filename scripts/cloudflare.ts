@@ -31,6 +31,7 @@ import { highlighted } from "../lib/highlight";
 import { library } from "../lib/library";
 import { SCREENS } from "../lib/screens";
 import { IS_PREVIEW, SITE_URL } from "../lib/site";
+import { wholeScreen } from "../lib/whole-screen";
 
 /* On several cores at once, because the icons are over a gigabyte. */
 const gzip = promisify(gzipWithCallback);
@@ -241,6 +242,7 @@ async function main() {
   for (const [name, file] of cardFiles(library())) write(`api/cards/${name}`, JSON.stringify(file));
   for (const { id } of ICON_CATEGORIES) write(`api/icons/${id}`, JSON.stringify(drawingsOf(id)));
   for (const { name } of SCREENS) write(`api/source/${name}`, await highlighted(readFileSync(`components/screens/${name}.tsx`, "utf8")));
+  for (const { name } of SCREENS) write(`r/${name}.json`, JSON.stringify(wholeScreen(name)));
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const everywhere = await everyHeader();
