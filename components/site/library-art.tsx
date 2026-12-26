@@ -3,7 +3,7 @@ import { swing } from "@/components/icons/icon-motion";
 /*
  * Small drawings for the library: the same app from far to near. A product is a
  * set of pages, a screen is one of them, a block is a part of it, a component is
- * a piece of that, and an icon is the smallest. Lines in grey, one thing in the
+ * a piece of that, and an icon is the smallest. A skill is a sheet your agent reads. Lines in grey, one thing in the
  * accent. Drawn on the server. The `art-` classes are the moves, in app/site.css:
  * each starts and ends where the drawing rests, so it can go round without a jump.
  * A round takes as long as the bell of the icons swings, so the two keep one pace.
@@ -85,5 +85,18 @@ export const IconsArt = () => (
       <path d="M41 49.5a5 5 0 0 0 10 0" fill="none" strokeWidth="1.2" strokeLinecap="round" className="art-clapper stroke-ink-3" />
       <circle cx="57" cy="17" r="5.5" className="art-dot fill-brand" />
     </g>
+  </Art>
+);
+
+export const SkillsArt = () => (
+  <Art>
+    <path d="M30.5 5.5h22l12 12v36a6 6 0 0 1-6 6h-28a6 6 0 0 1-6-6v-42a6 6 0 0 1 6-6Z" className={PAPER} />
+    <path d="M52.5 5.5v8a4 4 0 0 0 4 4h8" fill="none" className="stroke-ink-3/45" />
+    {[24, 36, 48].map((y, n) => (
+      <g key={y}>
+        <path d={`m31 ${y} 2.4 2.4 4.6-5`} pathLength="1" strokeDasharray="1" fill="none" strokeWidth={n === 2 ? 1.5 : 1.1} strokeLinecap="round" strokeLinejoin="round" className={["art-tick-a stroke-ink-3", "art-tick-b stroke-ink-3", "art-check stroke-brand"][n]} />
+        <rect x="43" y={y - 1.75} width={[15, 11, 14][n]} height="3.5" rx="1.75" className={TEXT} />
+      </g>
+    ))}
   </Art>
 );
