@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { ApricotTableScreen, type ApricotTableScreenProps } from "@/components/screens/apricot-table-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -47,6 +48,7 @@ export default function ApricotTableScreenPreview() {
     <>
       <ApricotTableScreen
         key={picked}
+        logo={<PlainMark className="size-6" />}
         tables={TABLES}
         people={PEOPLE}
         me="jo"

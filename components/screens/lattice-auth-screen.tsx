@@ -7,6 +7,7 @@ import * as React from "react"
 
 import { checkEmail, problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
 import { CircleAlertIcon } from "@/components/icons/circle-alert"
@@ -380,7 +381,7 @@ function LatticeAuthScreen({
                   split ? "mb-1 h-8 text-[32px] sm:h-16 sm:text-[48px]" : "mb-16 h-12 text-[48px]"
                 )}
               >
-                {logo ?? <span aria-hidden className="block size-[1em] rounded-[0.2em] bg-brand" />}
+                {logo ?? <PlainMark small={false} className="text-ink" />}
               </a>
               {steps[step]()}
             </div>

@@ -1,13 +1,14 @@
 /*
  * Checks the hand-kept lists that have to agree with each other: registry.json,
  * the files it ships, public/r, the catalog, screens, icons, demos,
- * details, examples, the design tokens, the version and the change notes. AGENTS.md says what goes where.
+ * details, examples, the logo, the design tokens, the version and the change notes. AGENTS.md says what goes where.
  *
  * pnpm check:consistency
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { MARK } from "@/components/blocks/plain-mark";
 import { componentDetails } from "@/lib/details";
 import { COMPONENTS, DESIGN_PAGES, DOC_PAGES } from "@/lib/catalog";
 import { COLOUR_GROUPS, DENSITY, DURATIONS, EASINGS, SHADOWS } from "@/lib/design-tokens";
@@ -17,6 +18,7 @@ import { PRO_PRODUCTS, PRO_SCREENS, piecesOf } from "@/lib/pro";
 import { SCREENS } from "@/lib/screens";
 import { UNRELEASED, readNotes, readReleases } from "@/lib/releases";
 import { KIT_VERSION } from "@/lib/site";
+import { tabIcon } from "@/lib/tab-icon";
 
 type RegistryItem = {
   name: string;
@@ -175,6 +177,21 @@ for (const name of screenNames) if (!name.endsWith("-screen")) fail("screens", `
 same("screens", "lib/screens.ts", screenNames, "components/screens/", filesIn("components/screens"));
 same("screens", "lib/screens.ts", screenNames, "registry.json", blockItems.filter((n) => n.endsWith("-screen")));
 same("screens", "lib/screens.ts", screenNames, "components/docs/screen-demos/index.tsx", objectKeys("components/docs/screen-demos/index.tsx", "const DEMOS"));
+
+/*
+ * The logo: drawn once, in components/blocks/plain-mark.tsx. Every screen that takes a logo is shown with it,
+ * except where the place belongs to the workspace of a customer.
+ */
+const OF_A_CUSTOMER = ["paper-docs-screen", "plum-chat-screen"];
+for (const name of screenNames) {
+  const screen = read(`components/screens/${name}.tsx`);
+  const demo = read(`components/docs/screen-demos/${name}.tsx`);
+  const given = [...demo.matchAll(/\blogo(?:=\{|: )\s*(<\w*|\w+)/g)].map((m) => m[1]);
+  for (const one of given) if (!/^<Plain(Mark|Tile)$/.test(one)) fail("logo", `the demo of ${name} has a logo of its own, use PlainMark from components/blocks/plain-mark.tsx`);
+  if (/^ {2}logo\?: /m.test(screen) && !given.length && !OF_A_CUSTOMER.includes(name)) fail("logo", `the demo of ${name} gives no logo, use PlainMark from components/blocks/plain-mark.tsx`);
+  if ([MARK.body, MARK.small.body].some((path) => screen.includes(path) || demo.includes(path))) fail("logo", `${name} has a copy of the logo, use PlainMark from components/blocks/plain-mark.tsx`);
+}
+if (read("app/icon.svg") !== tabIcon()) fail("logo", "app/icon.svg is not the mark of today, run pnpm logo");
 
 /* Icons: the four places AGENTS.md names. */
 const iconNames = ICONS.map((i) => i.name as string);

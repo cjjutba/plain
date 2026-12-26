@@ -1,7 +1,7 @@
 "use client";
 
 import { LilacAuthScreen, type LilacAuthStep } from "@/components/screens/lilac-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { checkCode, later, useSteps } from "./shared";
 

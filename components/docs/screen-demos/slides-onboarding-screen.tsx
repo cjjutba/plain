@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { SlidesOnboardingScreen, type SlidesOnboardingStep } from "@/components/screens/slides-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -14,14 +15,6 @@ const STEPS: { value: SlidesOnboardingStep; label: string }[] = [
   { value: "ready", label: "Ready" },
 ];
 
-/** A mark that is nobody's: two sheets, one on the other. */
-const mark = (
-  <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden>
-    <path d="M3 3h13v4H7v9H3z" opacity={0.45} />
-    <path d="M9 9h12v12H9z" />
-  </svg>
-);
-
 export default function SlidesOnboardingScreenPreview() {
   const { from, picked, setAt, finish, picker } = useSteps(STEPS, false, "Acme is ready", "left-auto right-4");
 
@@ -30,7 +23,7 @@ export default function SlidesOnboardingScreenPreview() {
       {/* "Plain" is taken as a workspace name. Everything else works. */}
       <SlidesOnboardingScreen
         key={picked}
-        logo={mark}
+        logo={<PlainMark className="size-6" />}
         defaultStep={from}
         defaultAnswers={from === "workspace" ? undefined : { workspace: "Acme" }}
         onStepChange={setAt}

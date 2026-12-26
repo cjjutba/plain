@@ -6,6 +6,7 @@ import "@fontsource-variable/wix-madefor-display"
 import { useDrawn, useFlow, useHandOver, useLatest, useOnce, useVisit } from "@/lib/block-hooks"
 import { attempt, initials, newId, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { AppWindowIcon } from "@/components/icons/app-window"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
@@ -620,7 +621,7 @@ function RailOnboardingScreen({
 
   const mark = (
     <a href={homeHref} aria-label={appName} className="grid size-10 shrink-0 place-items-center rounded-[8px] text-[32px] leading-none focus-ring">
-      {logo ?? <span className="size-[0.8em] rounded-full border-[0.16em] border-current" />}
+      {logo ?? <PlainMark small={false} />}
     </a>
   )
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { board, boards, cards, covers, events, labels, lists, me, now, people, planned } from "@/components/docs/samples/wallpaper-board-screen";
 import { WallpaperBoardScreen, type WallpaperBoardScreenProps } from "@/components/screens/wallpaper-board-screen";
 import { toast } from "@/components/ui/toast";
@@ -40,14 +41,6 @@ const START: Record<string, Partial<WallpaperBoardScreenProps>> = {
   loading: { loading: true },
 };
 
-/* A plain shape for a mark. */
-const mark = (
-  <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-    <circle cx="12" cy="12" r="11" className="fill-brand" />
-    <path d="M6.5 14.5a5.5 5.5 0 0 0 11 0z" className="fill-brand-ink" />
-  </svg>
-);
-
 export default function WallpaperBoardScreenPreview() {
   /* On a phone the bar at the bottom is full. */
   const wide = useWide();
@@ -71,7 +64,7 @@ export default function WallpaperBoardScreenPreview() {
         events={events}
         covers={covers}
         now={now}
-        logo={mark}
+        logo={<PlainMark className="size-6" />}
         homeHref="/boards"
         helpHref="/help"
         accountHref="/account"

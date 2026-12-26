@@ -1,7 +1,7 @@
 "use client";
 
 import { PanelAuthScreen, type PanelAuthStep } from "@/components/screens/panel-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { later, useSteps } from "./shared";
 

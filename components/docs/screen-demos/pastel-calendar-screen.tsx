@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { CALENDARS, EVENTS, LISTS, ME, NOW, PEOPLE, TODOS, ZONES } from "@/components/docs/samples/pastel-calendar-screen";
 import { CalendarIcon } from "@/components/icons/calendar";
 import { FileTextIcon } from "@/components/icons/file-text";
@@ -39,23 +40,14 @@ const STARTS: Record<string, PastelCalendarScreenProps> = {
   error: { error: "The server did not answer. Your events are safe, nothing was lost.", events: [], todos: [] },
 };
 
-function Mark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6 text-ink" aria-hidden>
-      <rect width="24" height="24" rx="7" fill="currentColor" />
-      <path d="M6 15a6 6 0 0 1 12 0z" className="fill-page" />
-    </svg>
-  );
-}
-
 export default function PastelCalendarScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom-right");
   return (
     <>
       <PastelCalendarScreen
         key={`${view}-${picked}`}
-        appName="Acme"
-        logo={<Mark />}
+        appName="Plain"
+        logo={<PlainMark className="size-6" />}
         me={ME}
         people={PEOPLE}
         events={EVENTS}

@@ -36,22 +36,6 @@ export async function checkCode(code: string) {
   if (code !== "123456") return "That code is wrong. In this demo it is 123456.";
 }
 
-/** The mark of a demo: a plain half circle over a line. */
-export const HalfCircleMark = () => (
-  <svg viewBox="0 0 16 16" className="size-5" fill="currentColor" aria-hidden="true">
-    <path d="M2 8.5a6 6 0 0 1 12 0Z" />
-    <rect x="2" y="10.5" width="12" height="2.5" rx="1.25" />
-  </svg>
-);
-
-/** The mark of a demo: a plain ring with a dot in it. */
-export const RingMark = ({ className = "size-5" }: { className?: string }) => (
-  <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-    <circle cx="8" cy="8" r="5.5" />
-    <circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" />
-  </svg>
-);
-
 /** A flow reads ?step= from the address, which a page can only do inside a Suspense. */
 export function Asked({ children }: { children: React.ReactNode }) {
   return <Suspense>{children}</Suspense>;
