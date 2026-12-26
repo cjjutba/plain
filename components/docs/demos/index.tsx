@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 
 /*
  * One module per demo, loaded by name. A page that shows one component gets the
@@ -83,8 +83,12 @@ const DEMOS: Record<string, ComponentType> = {
   resizable: dynamic(() => import("./resizable")),
 };
 
-/** The live preview for one component, by registry name. */
+/** The live preview for one component, by registry name. The page opens without waiting for its code. */
 export function Demo({ name }: { name: string }) {
   const Preview = DEMOS[name];
-  return Preview ? <Preview /> : null;
+  return Preview ? (
+    <Suspense>
+      <Preview />
+    </Suspense>
+  ) : null;
 }

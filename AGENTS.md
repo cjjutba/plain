@@ -65,6 +65,9 @@ when a task leaves you a choice.
 - `lib/icon-svg.ts`: an icon as an SVG file, taken from its component.
 - `lib/icon-packs.ts`: on Cloudflare the files of eight icons are one, and the Worker takes the one asked for out of it.
   Link to an icon with `components/docs/icon-link.tsx`, so a list doesn't ask for every page ahead.
+- `components/site/near.tsx`: loads a page when someone rests on a link to it, for every link of the
+  site, so a link does nothing for that itself. A new part of the site with pages goes in its `PAGES`. The links
+  of a long list also take `WHOLE_PAGES` from `lib/ahead.ts`.
 - `components/docs/icon-outlines.ts`: the drawing of an icon as data. `/icons` sends
   every outline this way. The code of the icons loads when someone reaches for
   another style.

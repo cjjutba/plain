@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SearchField } from "@/components/ui/search-field";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import type { NavIndex } from "@/lib/catalog";
 import { dropFoldStyle, getFolds, getServerFolds, setFolded, subscribeFolds } from "@/lib/folds";
 import type { IconNav } from "@/lib/icon-nav";
@@ -277,6 +278,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                       <Link
                         id={`${id}-${g.id}`}
                         href={g.href ?? section.all?.href ?? path}
+                        prefetch={WHOLE_PAGES ? false : undefined}
                         aria-current={g.href === path ? "page" : undefined}
                         className="flex h-(--nav) min-w-0 flex-1 items-center gap-2 rounded-lg ps-3 pe-8.5 transition-colors duration-(--motion-fast) hover:bg-hover focus-ring-inset aria-[current=page]:bg-raised aria-[current=page]:shadow-raised"
                       >
@@ -300,7 +302,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                     {g.items.map((i) => (
                       <SidebarMenuItem key={i.href}>
                         <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
-                          <Link href={i.href} aria-label={i.label === i.title ? undefined : i.pro ? `${i.title} Pro` : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
+                          <Link href={i.href} prefetch={WHOLE_PAGES ? false : undefined} aria-label={i.label === i.title ? undefined : i.pro ? `${i.title} Pro` : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
                             <span className="min-w-0 flex-1 truncate">{i.label}</span>
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
                             {i.pro && <ProBadge small />}

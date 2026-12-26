@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import { cn } from "@/lib/utils";
 
 import { CardStage, NearDemo } from "./near";
@@ -35,6 +36,7 @@ export function PreviewCard({
       </CardStage>
       <Link
         href={`/components/${name}`}
+        prefetch={WHOLE_PAGES ? false : undefined}
         className="flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline-inset"
       >
         <span className="min-w-0 flex-1">
