@@ -233,3 +233,21 @@ test("the required example says what is missing when you save with no date", asy
   expect(screen.getByText("Pick a due date before you save.")).toBeTruthy();
   expect(field().getAttribute("aria-invalid")).toBe("true");
 });
+
+test("a page of fields makes one date format for each language", () => {
+  const made = vi.spyOn(Intl, "DateTimeFormat");
+  const day = new Date(2026, 6, 4);
+  const page = (
+    <>
+      {[1, 2, 3].map((n) => (
+        <DatePicker key={n} value={day} locale={de} calendar={{ timeZone: "Europe/Vienna" }} />
+      ))}
+      <DatePicker value={day} />
+    </>
+  );
+  const { rerender } = render(page);
+  rerender(page);
+  expect(made.mock.calls.filter(([language]) => language === "de")).toHaveLength(1);
+  expect([...document.querySelectorAll("[data-slot=date-picker]")].map((el) => el.textContent)).toEqual([...Array(3).fill("04.07.2026"), "Jul 4, 2026"]);
+  made.mockRestore();
+});

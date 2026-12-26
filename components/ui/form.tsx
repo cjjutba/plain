@@ -10,8 +10,29 @@ import { cn } from "@/lib/utils"
  * pattern, minLength. A FormMessage shows when its rule fails, and the
  * first invalid field takes focus on submit. No form library needed.
  */
-function Form({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Root>) {
-  return <FormPrimitive.Root data-slot="form" className={cn("flex flex-col gap-5", className)} {...props} />
+function Form({ className, ref, ...props }: React.ComponentProps<typeof FormPrimitive.Root>) {
+  const own = React.useRef<HTMLFormElement>(null)
+  React.useImperativeHandle(ref, () => own.current!, [])
+
+  /*
+   * After a press the browser tells the wrong fields one by one, and React draws the whole
+   * form after each. Asked for by a script the same check tells them all in one go, so they
+   * are drawn once. On the window, because every other handler of the press comes first.
+   */
+  React.useEffect(() => {
+    const press = (event: MouseEvent) => {
+      const button = event.target instanceof Element && event.target.closest<HTMLButtonElement | HTMLInputElement>("button, input")
+      const form = own.current
+      if (event.defaultPrevented || !form || !button || button.form !== form || button.type !== "submit") return
+      if (button.disabled || button.formNoValidate || form.noValidate || !form.matches(":invalid")) return
+      event.preventDefault()
+      form.requestSubmit(button)
+    }
+    window.addEventListener("click", press)
+    return () => window.removeEventListener("click", press)
+  }, [])
+
+  return <FormPrimitive.Root data-slot="form" ref={own} className={cn("flex flex-col gap-5", className)} {...props} />
 }
 
 function FormField({ className, ...props }: React.ComponentProps<typeof FormPrimitive.Field>) {
