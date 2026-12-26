@@ -9,7 +9,7 @@ import { ExpandIcon } from "@/components/icons/expand";
 import { MonitorIcon } from "@/components/icons/monitor";
 import { PlayIcon } from "@/components/icons/play";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
-import { ModePair, useLook } from "@/components/site/look";
+import { ModePair, useFrameMode } from "@/components/site/look";
 import { PartPicture, phonePictures, ProPicture } from "@/components/site/pro-picture";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -117,7 +117,6 @@ export function ProStage({
   size?: Size;
 }) {
   const open = useProOpen() && !product;
-  const look = useLook();
   const onPhone = useOnPhone();
   const links = useLinks(product);
   const [picked, setPicked] = useState<Mode | undefined>(own);
@@ -131,10 +130,11 @@ export function ProStage({
   const stage = useRef<HTMLDivElement>(null);
   const names = useMemo(() => new Map(views.flatMap((one) => (one.name ? [[one.name, one] as const] : []))), [views]);
 
-  const mode = picked ?? look.mode;
   const view = views.find((one) => one.id === (given ?? walked)) ?? views[0];
   const pictures = view.pictures ?? {};
   const running = open && tried === view.id;
+  const siteMode = useFrameMode(running);
+  const mode = picked ?? siteMode;
   /* Until someone picks a size, a phone gets the picture of the page on a phone. CSS does that, so it is right before this has loaded. */
   const follows = !device && Boolean(pictures.phone) && !part;
   const phone = (device ? device === "phone" : onPhone && !part) && (running || Boolean(pictures.phone));

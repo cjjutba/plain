@@ -512,15 +512,49 @@ test.describe("desktop", () => {
   test("the mode someone picks is still there after a reload", async ({ page }) => {
     await open(page, "/docs");
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await page.getByRole("radio", { name: "Light mode" }).first().click();
+    await page.getByRole("button", { name: "Theme", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Light" }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await page.reload();
     await ready(page);
     await expect(page.locator("html")).not.toHaveClass(/dark/);
   });
+
+  test("the theme menu works with the keyboard, and System follows the device", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await open(page, "/docs");
+    const html = page.locator("html");
+    const button = page.getByRole("button", { name: "Theme", exact: true });
+    const row = (name: string) => page.getByRole("menuitemradio", { name });
+    await expect(html).toHaveClass(/dark/);
+    await button.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(row("Dark")).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(row("Dark")).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(row("System")).toBeVisible();
+    await page.keyboard.press("End");
+    await expect(row("System")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(html).not.toHaveClass(/dark/);
+    await expect(button).toBeFocused();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(html).toHaveClass(/dark/);
+    await page.reload();
+    await ready(page);
+    await expect(html).toHaveClass(/dark/);
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(html).not.toHaveClass(/dark/);
+    await button.click();
+    await expect(row("System")).toBeChecked();
+    await row("Dark").click();
+    await expect(html).toHaveClass(/dark/);
+  });
 });
 
-for (const path of ["/", "/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
+for (const path of ["/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
   test(`the corners of the light and dark switch follow its track, ${path}`, async ({ page }) => {
     await open(page, path);
     const switches = page.getByRole("radiogroup", { name: "Colour mode" }).filter({ visible: true });

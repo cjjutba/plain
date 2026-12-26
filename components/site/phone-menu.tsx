@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { useCloseOnLeave } from "./leave";
 import { PlainMark } from "./logo";
-import { ModePair } from "./look";
+import { ThemeSeg } from "./look";
 import { BAR, type LibraryPage, type NavPage } from "./main-nav";
 
 type Props = {
@@ -98,9 +98,9 @@ export function PhoneMenu({ open, onOpenChange, from, button, library, pages, ch
             </ul>
             {children && <div className="border-t border-line">{children}</div>}
             {ACCOUNTS_ON && (
-              <div className="flex items-center justify-between border-t border-line px-5 py-4 text-[15px] text-ink-2 min-[401px]:hidden">
-                Look
-                <ModePair />
+              <div className="flex items-center justify-between border-t border-line px-5 py-4 text-[15px] text-ink-2 min-[360px]:hidden">
+                Theme
+                <ThemeSeg />
               </div>
             )}
             <div className="p-2 pt-0 sm:hidden">

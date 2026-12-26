@@ -194,7 +194,7 @@ when a task leaves you a choice.
 - `lib/highlight.ts`: syntax highlighting for code blocks, coloured by tokens.
 - `app/api/source/[name]/`: the file of a free screen, highlighted. The Code tab and Copy on
   the page of a screen get it from there (`components/docs/source.ts`), so the page never carries it.
-- `lib/look.ts`: the saved mode and density. `LOOK_SCRIPT` in it runs
+- `lib/look.ts`: the saved mode and density. System is saved as a choice, and `mode` is what shows. `LOOK_SCRIPT` in it runs
   in `<head>` before first paint; keep it in step with `parseLook`.
 - `lib/site.ts`: the site URL, used for the registry URL, the MCP URL and
   metadata. On staging it is the short staging address, and on any other Vercel
