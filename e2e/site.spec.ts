@@ -1131,17 +1131,49 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test("the search on the home page types itself, and the row shows what it finds", async ({ page }) => {
+test("the search on the home page changes its words, the row shows what it finds, and a reload goes on from there", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
   const search = page.locator("#search");
+  const button = search.getByRole("button", { name: /^Search for / });
+  const words = async () => (await button.getAttribute("aria-label"))!.replace("Search for ", "");
   await search.getByRole("region").scrollIntoViewIfNeeded();
-  await expect(search.getByRole("button", { name: "Search for Sign in" })).toBeVisible();
-  await expect(search.getByRole("button", { name: "Search for Checkout" })).toBeVisible({ timeout: 15_000 });
-  await expect(search.getByRole("link").first()).toHaveAccessibleName(/checkout/i);
+  await expect(button).toHaveAccessibleName("Search for Sign in");
+  await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
+  await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  const found = await words();
+  /* What someone sees is the words and the pictures of this search, whole. */
+  const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
+  await expect.poll(async () => (await drawn()).length).toBe(1);
+  const [shown] = await drawn();
+  await expect(search.locator(`span[data-find="${shown}"]`)).toHaveText(found);
+  const link = (await search.getByRole("link").first().getAttribute("href"))!;
+  await standsStill(page);
+  const left = await rowAt(page);
+
+  /* The HTML starts with the first search, and nobody may see that one. */
+  await page.addInitScript(() => {
+    const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
+    const look = () => {
+      const now = [...document.querySelectorAll<HTMLElement>("#search span[data-find]")].find((one) => getComputedStyle(one).display !== "none" && getComputedStyle(one).opacity !== "0")?.dataset.find;
+      if (now && seen.length < 20) seen.push(now);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen.length)).toBe(20);
+  expect(new Set(await page.evaluate(() => (window as unknown as { seen: string[] }).seen))).toEqual(new Set([shown]));
+  await expect(button).toHaveAccessibleName(`Search for ${found}`);
+  await expect(search.getByRole("link").first()).toHaveAttribute("href", link);
+  /* It moves on from there, 45 pixels a second. */
+  expect(Math.abs((await rowAt(page)) - left)).toBeLessThan(400);
+
   /* The words are a button that opens the search with them. */
-  await search.getByRole("button", { name: "Search for Checkout" }).press("Enter");
-  await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue("Checkout");
+  await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  const last = await words();
+  await button.press("Enter");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue(last);
 });
 
 test("the screens on the home page stay still for less motion, and the keyboard and the mouse still get to them", async ({ page }) => {

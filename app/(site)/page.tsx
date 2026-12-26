@@ -32,6 +32,7 @@ import { ProductIcon } from "@/components/site/product-icon";
 import { Section } from "@/components/site/section";
 import { Thumb } from "@/components/site/thumb";
 import { Button } from "@/components/ui/button";
+import { findsScript } from "@/lib/finds-script";
 import { terminalClients } from "@/lib/mcp-clients";
 import { PRO_PRODUCTS, findProScreen, picturesOf } from "@/lib/pro";
 import { findScreen } from "@/lib/screens";
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
 
-/* What the search at the top types, and what it finds. A wide page and a phone take turns, so every search has them in the same places. */
+/* What the search says in turn, and what it finds. A wide page and a phone take turns, so every search has them in the same places. */
 const SEARCHES: { words: string; finds: string[] }[] = [
   { words: "Sign in", finds: ["grid-auth", "sky-auth", "panel-auth", "wave-auth", "lilac-auth", "dialog-auth"] },
   { words: "Checkout", finds: ["glacier-checkout", "till-checkout", "claret-checkout", "brick-checkout", "stitch-checkout", "cinema-cancel"] },
@@ -63,7 +64,7 @@ const QUERIES = SEARCHES.map(
       /* The small copy is enough for one that is never over 700 pixels wide. */
       const small = (picture: { src: string; width: number; height: number; srcSet?: string }) => ({ src: picture.srcSet?.split(" ")[0] ?? picture.src, width: picture.width, height: picture.height });
       const pictures = pro ? picturesOf(id) : undefined;
-      return { id, title: (pro ?? findScreen(id))!.title, pro: !!pro, picture: small(pictures ? (size === "phone" ? pictures.phone! : pictures[pro!.mode]!) : shotOf(id)[size]) };
+      return { id, title: (pro ?? findScreen(id))!.title, picture: small(pictures ? (size === "phone" ? pictures.phone! : pictures[pro!.mode]!) : shotOf(id)[size]) };
     }),
   }),
 );
@@ -208,6 +209,8 @@ export default function Home() {
             Every app needs a sign in page. <br />
             <span className="text-ink-2">Yours is already built.</span>
           </h2>
+          {/* A browser runs it only in a page that just came. After a click inside the site the row does it by itself. */}
+          <script type={typeof window === "undefined" ? undefined : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: findsScript(QUERIES.length) }} />
           <HomeSearch queries={QUERIES} />
         </Section>
         <Kinds />

@@ -426,8 +426,8 @@ the same rules, plus a few of its own:
   240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. Under the headline a visitor sees a film instead: four
   products of Pro in use, 15 seconds, no sound, going round. A phone has the same one, in a smaller file. The first picture of the film is part of the page, and the film starts from it once the page has loaded. Nothing is written on it, so it has no Pro badge.
 - Motion does six jobs. On the landing page the film under the headline plays while it is in the window, and a row of screens moves from left to right all the
-  time, about 45px a second. A search over it types itself, and the row turns into what it
-  finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
+  time, about 45px a second. A search over it changes its words every 4 seconds in a random order, and in one
+  fade of 0.7 seconds the row turns into what it finds. A reload goes on where it was. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
   button stops all of it, because everything that moves for more than five seconds needs one. It
   waits while the mouse or the keyboard is on the row, and where nobody sees it. The talk with an agent plays once. A section fades up 16px the first time it scrolls
   into view, and the fan at the end of the home page opens the same way, once. The highlight glides between the nav links, and the bar grows into its panel.
