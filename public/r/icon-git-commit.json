@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/git-commit.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.25 8H5M11 8h3.75\", low: true },\n  { part: \"commit\", as: \"body\", d: \"M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n]\n\n/* The commit draws back, slides along the line and springs home. */\nconst motion: IconMotion = {\n  commit: nudge(1.5, 0),\n  line: settle(0.1),\n}\n\nfunction GitCommitIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitCommitIcon }\n",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"before\", as: \"line\", d: \"M1.25 8h3.5\", low: true },\n  { part: \"after\", as: \"line\", d: \"M11 8h3.75\", low: true },\n  { part: \"commit\", as: \"body\", d: \"M11 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", joined: true, stone: true },\n]\n\n/* The commit draws back, slides along the line and springs home. */\nconst motion: IconMotion = {\n  before: stretch(1.43, \"1.25px 8px\"),\n  commit: nudge(1.5, 0),\n  after: stretch(0.6, \"14.75px 8px\"),\n}\n\nfunction GitCommitIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GitCommitIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/git-commit.tsx"
     }

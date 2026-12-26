@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* What goes in comes out below. */
 const motion: IconMotion = {
-  funnel: settle(0.6),
-  level: nudge(0, 1.2),
+  funnel: settle(0.4),
+  level: nudge(0, 0.7),
 }
 
 function FunnelIcon(props: IconProps) {

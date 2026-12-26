@@ -1,20 +1,17 @@
-import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "legs", as: "line", d: "M8 6.75L5 14.5M8 6.75l3 7.75M3.5 14.5h9" },
-  { part: "wheel", as: "line", d: "M12.75 6.75a4.75 4.75 0 1 1 -9.5 0a4.75 4.75 0 1 1 9.5 0Z", over: true },
-  { part: "spokes", as: "line", d: "M8 2.25v9M3.5 6.75h9" },
-  { part: "cabins", as: "dot", d: "M9.4 2a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z", stone: true },
-  { part: "cabins", as: "dot", d: "M14.15 6.75a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z", stone: true },
-  { part: "cabins", as: "dot", d: "M9.4 11.5a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z", stone: true },
-  { part: "cabins", as: "dot", d: "M4.65 6.75a1.4 1.4 0 1 1 -2.8 0a1.4 1.4 0 1 1 2.8 0Z", stone: true },
+  { part: "wheel", as: "line", d: "M10.39 10.86A4.75 4.75 0 0 1 5.61 10.86M3.89 9.14A4.75 4.75 0 0 1 3.89 4.36M5.61 2.64A4.75 4.75 0 0 1 10.39 2.64M12.11 4.36A4.75 4.75 0 0 1 12.11 9.14" },
+  { part: "cabins", as: "body", d: "M12.46 3.39a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z", joined: true, stone: true },
+  { part: "cabins", as: "body", d: "M5.74 3.39a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z", joined: true, stone: true },
+  { part: "cabins", as: "body", d: "M5.74 10.11a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z", joined: true, stone: true },
+  { part: "cabins", as: "body", d: "M12.46 10.11a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0Z", joined: true, stone: true },
 ]
 
 /* The wheel turns. */
 const motion: IconMotion = {
-  legs: settle(0.1),
   wheel: turn(90, "8px 6.75px"),
-  spokes: turn(90, "8px 6.75px"),
   cabins: turn(90, "8px 6.75px"),
 }
 

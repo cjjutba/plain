@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/domino.tsx",
-      "content": "import { Icon, tip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tile\", as: \"body\", d: \"M5.75 1.5h4.5c1.24 0 2 .76 2 2v9c0 1.24-.76 2-2 2h-4.5c-1.24 0-2-.76-2-2v-9c0-1.24 .76-2 2-2Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M4 8h8\", cut: true },\n  { part: \"dots\", as: \"line\", d: \"M6.4 3.9h.1M9.6 5.6h.1M6.4 10.4h.1M9.6 12.1h.1M8 11.25h.1\", cut: true, stone: true },\n]\n\n/* It tips over. */\nconst motion: IconMotion = {\n  tile: tip(10, \"12px 14.5px\"),\n  line: tip(10, \"12px 14.5px\"),\n  dots: tip(10, \"12px 14.5px\"),\n}\n\nfunction DominoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DominoIcon }\n",
+      "content": "import { Icon, tip, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tile\", as: \"body\", d: \"M5.75 1.5h4.5c1.24 0 2 .76 2 2v9c0 1.24-.76 2-2 2h-4.5c-1.24 0-2-.76-2-2v-9c0-1.24 .76-2 2-2Z\", low: true, joined: true },\n  { part: \"line\", as: \"line\", d: \"M4 8h8\", cut: true },\n  { part: \"dots\", as: \"line\", d: \"M6.4 3.9h.1M9.6 5.6h.1M6.4 10.4h.1M9.6 12.1h.1M8 11.25h.1\", cut: true, stone: true },\n]\n\n/* It tips over. */\nconst motion: IconMotion = {\n  tile: tip(10, \"12px 14.5px\"),\n  line: tip(10, \"12px 14.5px\"),\n  dots: tip(10, \"12px 14.5px\"),\n}\n\nfunction DominoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DominoIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/domino.tsx"
     }

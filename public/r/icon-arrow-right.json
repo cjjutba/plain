@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/arrow-right.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shaft\", as: \"line\", d: \"M2 8h11.75\" },\n  { part: \"head\", as: \"line\", d: \"M10 4L13.55 7.55Q14.16 8 13.55 8.45L10 12\", stone: true },\n]\n\n/* It draws back, darts the way it points and springs home. */\nconst motion: IconMotion = {\n  shaft: nudge(1.6, 0),\n  head: nudge(2, 0),\n}\n\nfunction ArrowRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowRightIcon }\n",
+      "content": "import { Icon, nudge, stretch, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"shaft\", as: \"line\", d: \"M2 8h11.75\" },\n  { part: \"head\", as: \"line\", d: \"M10 4L13.55 7.55Q14.16 8 13.55 8.45L10 12\", joined: true, stone: true },\n]\n\n/* It draws back, darts the way it points and springs home. */\nconst darting = nudge(1.6, 0)\nconst motion: IconMotion = {\n  shaft: [darting, stretch(0.88, \"13.8px 8px\")],\n  head: [darting, stretchY(0.92, \"13.8px 8px\", { delay: 50 })],\n}\n\nfunction ArrowRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowRightIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/arrow-right.tsx"
     }

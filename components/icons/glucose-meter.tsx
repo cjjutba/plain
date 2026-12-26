@@ -1,4 +1,4 @@
-import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "meter", as: "body", d: "M6.5 1.5h3c1.55 0 2.5 .95 2.5 2.5v5c0 1.55-.95 2.5-2.5 2.5h-3c-1.55 0-2.5-.95-2.5-2.5v-5c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -10,9 +10,9 @@ const drawing: IconDrawing = [
 /* A drop, and a number. */
 const motion: IconMotion = {
   meter: settle(0.2),
-  screen: blink("8px 5px"),
+  screen: stretchY(0.6, "8px 5.1px", { delay: 120 }),
   button: settle(0.2),
-  drop: nudge(0, -0.7),
+  drop: nudge(0, -0.5),
 }
 
 function GlucoseMeterIcon(props: IconProps) {

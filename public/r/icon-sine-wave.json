@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/sine-wave.tsx",
-      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 8h.1M4.75 8h.1M11.15 8h.1M14.4 8h.1M8 8h.1\", low: true },\n  { part: \"wave\", as: \"line\", d: \"M1.5 8c1.1-4.3 2.15-5.5 3.25-5.5C7 2.5 9 13.5 11.25 13.5c1.1 0 2.15-1.2 3.25-5.5\", stone: true },\n]\n\n/* The wave moves on. */\nconst motion: IconMotion = {\n  axis: settle(0.1),\n  wave: draw(),\n}\n\nfunction SineWaveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SineWaveIcon }\n",
+      "content": "import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"axis\", as: \"line\", d: \"M1.5 8h.1M4.75 8h.1M11.15 8h.1M14.4 8h.1M8 8h.1\", low: true, joined: true },\n  { part: \"wave\", as: \"line\", d: \"M1.5 8c1.1-4.3 2.15-5.5 3.25-5.5C7 2.5 9 13.5 11.25 13.5c1.1 0 2.15-1.2 3.25-5.5\", stone: true },\n]\n\n/* The wave moves on. */\nconst motion: IconMotion = {\n  axis: settle(0.1),\n  wave: draw(),\n}\n\nfunction SineWaveIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SineWaveIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/sine-wave.tsx"
     }

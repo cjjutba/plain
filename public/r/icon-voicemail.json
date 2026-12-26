@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/voicemail.tsx",
-      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tape\", as: \"line\", d: \"M4.5 11h7\" },\n  { part: \"left\", as: \"line\", d: \"M7.5 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\" },\n  { part: \"right\", as: \"line\", d: \"M14.5 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n]\n\n/* The two reels shrink and spring back, one after the other. */\nconst motion: IconMotion = {\n  tape: settle(0.4),\n  left: pop(0.86, \"4.5px 8px\"),\n  right: pop(0.86, \"11.5px 8px\", { delay: 70 }),\n}\n\nfunction VoicemailIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VoicemailIcon }\n",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tape\", as: \"line\", d: \"M4.5 11h7\" },\n  { part: \"left\", as: \"line\", d: \"M7.5 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", joined: true },\n  { part: \"right\", as: \"line\", d: \"M14.5 8a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", joined: true, stone: true },\n]\n\n/* The two reels shrink and spring back, one after the other. */\nconst motion: IconMotion = {\n  left: pop(0.86, \"4.5px 11px\"),\n  right: pop(0.86, \"11.5px 11px\", { delay: 100 }),\n}\n\nfunction VoicemailIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VoicemailIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/voicemail.tsx"
     }

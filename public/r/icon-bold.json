@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/bold.tsx",
-      "content": "import { Icon, beat, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M4.5 2.5h4a2.75 2.75 0 0 1 0 5.5h-4M4.5 2.5v11\" },\n  { part: \"letter\", as: \"line\", d: \"M4.5 8h4.75a2.75 2.75 0 0 1 0 5.5H4.5\", stone: true },\n]\n\n/* The letter swells and gets heavier, then slims back. */\nconst motion: IconMotion = {\n  letter: beat(),\n}\n\nfunction BoldIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BoldIcon }\n",
+      "content": "import { Icon, beat, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M4.5 2.5h4a2.75 2.75 0 0 1 0 5.5h-4M4.5 2.5v11\" },\n  { part: \"letter\", as: \"line\", d: \"M4.5 8h4.75a2.75 2.75 0 0 1 0 5.5H4.5\", joined: true, stone: true },\n]\n\n/* The letter swells and gets heavier, then slims back. */\nconst motion: IconMotion = {\n  letter: beat(),\n}\n\nfunction BoldIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { BoldIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/bold.tsx"
     }

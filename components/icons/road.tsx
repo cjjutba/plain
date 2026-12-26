@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The lines run towards you. */
 const motion: IconMotion = {
   road: settle(0.3),
-  lines: nudge(0, 0.9),
+  lines: nudge(0, 0.55),
 }
 
 function RoadIcon(props: IconProps) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/prison.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M4 1.5h8c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"bars\", as: \"line\", d: \"M5 1.75v12.5M8 1.75v12.5M11 1.75v12.5\", cut: true },\n  { part: \"bar\", as: \"line\", d: \"M1.75 8h12.5\", cut: true, stone: true },\n]\n\n/* The bars slide shut. */\nconst motion: IconMotion = {\n  cell: settle(0.2),\n  bars: nudge(0.8, 0),\n  bar: settle(0.2),\n}\n\nfunction PrisonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PrisonIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cell\", as: \"body\", d: \"M4 1.5h8c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true, joined: true },\n  { part: \"bars\", as: \"line\", d: \"M5 1.75v12.5M8 1.75v12.5M11 1.75v12.5\", cut: true },\n  { part: \"bar\", as: \"line\", d: \"M1.75 8h12.5\", cut: true, joined: true, stone: true },\n]\n\n/* The bars slide shut. */\nconst motion: IconMotion = {\n  cell: settle(0.2),\n  bars: nudge(0.8, 0),\n  bar: settle(0.2),\n}\n\nfunction PrisonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PrisonIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/prison.tsx"
     }

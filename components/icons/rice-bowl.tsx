@@ -1,4 +1,4 @@
-import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "rice", as: "body", d: "M3.25 7a4.75 4.75 0 0 1 9.5 0Z", stone: true },
@@ -8,10 +8,11 @@ const drawing: IconDrawing = [
 ]
 
 /* Freshly cooked. */
+const resting = settle(0.3)
 const motion: IconMotion = {
-  rice: nudge(0, -0.6),
-  grains: nudge(0, -0.6),
-  bowl: settle(0.3),
+  rice: [resting, stretchY(1.1, "8px 7px")],
+  grains: [resting, nudge(0, -0.3)],
+  bowl: resting,
   foot: settle(0.1),
 }
 

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/trackpad.tsx",
-      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pad\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M1.75 9.75h12.5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 10v3.25\", cut: true, stone: true },\n]\n\n/* It clicks. */\nconst motion: IconMotion = {\n  pad: settle(0.5),\n  line: settle(0.5),\n  mark: settle(0.5),\n}\n\nfunction TrackpadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TrackpadIcon }\n",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pad\", as: \"body\", d: \"M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z\", low: true, joined: true },\n  { part: \"line\", as: \"line\", d: \"M1.75 9.75h12.5\", cut: true, joined: true },\n  { part: \"mark\", as: \"line\", d: \"M8 10v3.25\", cut: true, stone: true },\n]\n\n/* It clicks. */\nconst motion: IconMotion = {\n  pad: settle(0.5),\n  line: settle(0.5),\n  mark: settle(0.5),\n}\n\nfunction TrackpadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TrackpadIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/trackpad.tsx"
     }

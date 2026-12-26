@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The phone leans in. */
 const motion: IconMotion = {
   tablet: settle(0.3),
-  phone: nudge(-0.7, 0),
-  bar: nudge(-0.7, 0),
+  phone: nudge(-0.35, -0.6),
+  bar: nudge(-0.35, -0.6),
 }
 
 function TabletSmartphoneIcon(props: IconProps) {

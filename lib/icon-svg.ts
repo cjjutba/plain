@@ -34,7 +34,9 @@ function shapes(node: ReactNode, indent: string): string {
 }
 
 /* The name of the icon keeps its masks apart from those of another one on the same page. */
-const painted = (name: IconName, style: IconVariant) => paintIcon(drawingOf(name).drawing, style, 1, `${name}-${style}`);
+const painted = (name: IconName, style: IconVariant) =>
+  /* Nothing moves in a file, so all its shapes are one part. Then lines that are joined are one path and need no mask. */
+  paintIcon(drawingOf(name).drawing.map((shape) => ({ ...shape, part: name })), style, 1, `${name}-${style}`);
 
 /* A drawing program can't read a variable, so the accent is a real colour in a file. */
 const VARIABLE = /var\((?:[^()]|\([^()]*\))*\)/g;

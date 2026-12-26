@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/windmill.tsx",
-      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tower\", as: \"body\", d: \"M8 9L9.1 9L10.75 14.5L8 14.5L5.25 14.5L6.9 9L8 9Z\", low: true },\n  { part: \"door\", as: \"line\", d: \"M8 12.25v2\", cut: true },\n  { part: \"sails\", as: \"line\", d: \"M8 6.5L3.25 1.75M8 6.5l4.75-4.75M8 6.5l-4.75 4.75M8 6.5l4.75 4.75\", stone: true },\n]\n\n/* The sails turn. */\nconst motion: IconMotion = {\n  tower: settle(0.1),\n  door: settle(0.1),\n  sails: turn(90, \"8px 6.5px\"),\n}\n\nfunction WindmillIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WindmillIcon }\n",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tower\", as: \"body\", d: \"M8 9L9.1 9L10.75 14.5L8 14.5L5.25 14.5L6.9 9L8 9Z\", low: true, joined: true },\n  { part: \"door\", as: \"line\", d: \"M8 12.25v2\", cut: true },\n  { part: \"sails\", as: \"line\", d: \"M8 6.5L3.25 1.75M8 6.5l4.75-4.75M8 6.5l-4.75 4.75M8 6.5l4.75 4.75\", stone: true },\n]\n\n/* The sails turn. */\nconst motion: IconMotion = {\n  tower: settle(0.1),\n  door: settle(0.1),\n  sails: turn(90, \"8px 6.5px\"),\n}\n\nfunction WindmillIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WindmillIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/windmill.tsx"
     }

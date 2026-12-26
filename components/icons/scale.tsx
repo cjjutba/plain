@@ -2,9 +2,9 @@ import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps 
 
 const drawing: IconDrawing = [
   { part: "stand", as: "line", d: "M8 1.5v13M5 14.5h6" },
-  { part: "beam", as: "line", d: "M3 4.25c1.9 0 3.1-.9 5-.9s3.1.9 5 .9" },
-  { part: "pans", as: "body", d: "M3.5 5L1.4 9.75a2.35 2.35 0 0 0 4.2 0Z", stone: true },
-  { part: "pans", as: "body", d: "M12.5 5l-2.1 4.75a2.35 2.35 0 0 0 4.2 0Z", stone: true },
+  { part: "beam", as: "line", d: "M3 4.25c1.9 0 3.1-.9 5-.9s3.1.9 5 .9", joined: true },
+  { part: "pans", as: "body", d: "M3.5 5L1.4 9.75a2.35 2.35 0 0 0 4.2 0Z", joined: true, stone: true },
+  { part: "pans", as: "body", d: "M12.5 5l-2.1 4.75a2.35 2.35 0 0 0 4.2 0Z", joined: true, stone: true },
 ]
 
 /* The scales tip and find their balance. */

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/power-bank.tsx",
-      "content": "import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M6 1.5h4c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8.6 4.75L6 8.4h4L7.4 12\", cut: true, stone: true },\n]\n\n/* It is full of power. */\nconst motion: IconMotion = {\n  case: jiggle(6),\n  mark: blink(\"8px 8px\"),\n}\n\nfunction PowerBankIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PowerBankIcon }\n",
+      "content": "import { Icon, beat, jiggle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M6 1.5h4c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M8.6 4.75L6 8.4h4L7.4 12\", cut: true, stone: true },\n]\n\n/* It is full of power. */\nconst humming = jiggle(4)\nconst motion: IconMotion = {\n  case: humming,\n  mark: [humming, beat(\"8px 8.4px\")],\n}\n\nfunction PowerBankIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PowerBankIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/power-bank.tsx"
     }

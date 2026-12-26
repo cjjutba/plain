@@ -2,7 +2,7 @@ import { Icon, swing, type IconDrawing, type IconMotion, type IconProps } from "
 
 const drawing: IconDrawing = [
   { part: "chain", as: "line", d: "M8 1.5v2.25M6 3.75L8 2l2 1.75" },
-  { part: "bag", as: "body", d: "M6.5 3.75h3c1.4 0 2.25 .86 2.25 2.25v6.25c0 1.4-.85 2.25-2.25 2.25h-3c-1.39 0-2.25-.85-2.25-2.25v-6.25c0-1.39 .86-2.25 2.25-2.25Z", low: true },
+  { part: "bag", as: "body", d: "M6.5 3.75h3c1.4 0 2.25 .86 2.25 2.25v6.25c0 1.4-.85 2.25-2.25 2.25h-3c-1.39 0-2.25-.85-2.25-2.25v-6.25c0-1.39 .86-2.25 2.25-2.25Z", low: true, joined: true },
   { part: "lines", as: "line", d: "M4.5 6.5h7M4.5 11.75h7", cut: true, stone: true },
 ]
 

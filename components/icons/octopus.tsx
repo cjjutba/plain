@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* Its arms curl. */
 const motion: IconMotion = {
   octopus: stretchY(0.94, "8px 2px"),
-  eyes: blink("8px 7px"),
+  eyes: [stretchY(0.94, "8px 2px"), blink("8px 7px")],
   mouth: settle(0.3),
 }
 

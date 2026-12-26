@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/merge.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M8 7.75V2\" },\n  { part: \"arrow\", as: \"line\", d: \"M5 4.5L7.55 1.95Q8 1.34 8.45 1.95L11 4.5\" },\n  { part: \"left\", as: \"line\", d: \"M2.75 14l4.3-4.25c.65-.65.95-1.2.95-2\" },\n  { part: \"right\", as: \"line\", d: \"M13.25 14L10 10.75\", stone: true },\n]\n\n/* Two ways become one. */\nconst motion: IconMotion = {\n  arrow: nudge(0, -1.3, { delay: 60 }),\n  left: nudge(0.7, -0.7),\n  right: nudge(-0.9, -0.9),\n}\n\nfunction MergeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MergeIcon }\n",
+      "content": "import { Icon, nudge, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"arrow\", as: \"line\", d: \"M8 7.75V2\" },\n  { part: \"arrow\", as: \"line\", d: \"M5 4.5L7.55 1.95Q8 1.34 8.45 1.95L11 4.5\" },\n  { part: \"left\", as: \"line\", d: \"M2.75 14l4.3-4.25c.65-.65.95-1.2.95-2\", joined: true },\n  { part: \"right\", as: \"line\", d: \"M13.25 14L10 10.75\", stone: true },\n]\n\n/* Two ways become one. */\nconst pushing = nudge(0, -1.1)\nconst motion: IconMotion = {\n  arrow: pushing,\n  left: [pushing, twist(5, \"8px 7.75px\")],\n  right: [pushing, nudge(-0.5, -0.5)],\n}\n\nfunction MergeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MergeIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/merge.tsx"
     }

@@ -23,6 +23,9 @@ const LINED: ReadonlySet<IconVariant> = new Set(["outline", "duotone", "accent"]
 /* What a part in front keeps clear around it in the filled styles. */
 const GAP = 0.9
 
+/* Where two colours meet, the one behind is trimmed at the line in front. A little under its full width, so no light shows between them. */
+const TRIM = 0.9
+
 /* How far the lit side of a body reaches over it. The rest is its shaded side. */
 const LIGHT = "translate(-1.75 -1.75)"
 
@@ -38,7 +41,8 @@ type Paint = { shape: IconShape; colour?: string; width?: number; filled?: boole
 function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: string): React.ReactNode {
   const lines = LINED.has(variant)
   const drawing = shapes.filter((shape) => !(lines ? shape.filled : shape.lined))
-  const overlaps = drawing.some((shape) => shape.over)
+  /* Shapes of one part are one path, so nothing is painted twice. Parts that are joined and move apart need a mask. */
+  const overlaps = drawing.some((shape) => shape.over || (shape.joined && drawing.some((other) => other.part !== shape.part)))
   const hasBody = drawing.some((shape) => shape.as === "body")
   let keys = 0
 
@@ -50,7 +54,7 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
       <path
         key={keys++}
         data-part={shape.part}
-        d={shape.d}
+        d={(filled && !lines && shape.fill) || shape.d}
         fill={dot || filled ? colour : undefined}
         stroke={stroke > 0 ? (colour === "currentColor" ? undefined : colour) : "none"}
         strokeWidth={stroke > 0 && stroke !== line ? stroke : undefined}
@@ -58,16 +62,28 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     )
   }
 
+  /*
+   * In the line styles a joined shape also trims a line that comes after it, because a detail on a body runs into its edge
+   * as well. So between two shapes that are over the rest, the joined ones go last.
+   */
+  const layers = !lines ? drawing : drawing.reduce<IconShape[][]>((all, shape) => (shape.over ? [...all, [shape], []] : [...all.slice(0, -1), [...all.at(-1)!, shape]]), [[]])
+    .flatMap((group) => [...group.filter((shape) => !shape.joined), ...group.filter((shape) => shape.joined)])
+
   /* In the line styles a body in front hides what is behind it. Anything else in front keeps a gap. */
   const clear = (shape: IconShape) => {
+    if (shape.joined && !shape.over) return path({ shape, colour: "black", filled: !lines && shape.as === "body", width: line * TRIM })
     if (!shape.over) return null
     const filled = shape.as === "body"
     return path({ shape, colour: "black", filled, width: lines && filled ? line * 0.8 : line + 2 * GAP })
   }
 
-  const mask = (name: string, show: (shape: IconShape) => React.ReactNode, last?: React.ReactNode) => (
+  const mask = (name: string, show: (shape: IconShape) => React.ReactNode) => (
     <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
-      <g stroke="white">{drawing.map((shape) => [clear(shape), show(shape)])}{last}</g>
+      <g stroke="white">{layers.map((shape) => {
+        const shown = show(shape)
+        /* A joined shape in the same colour as what it joins becomes one with it, with no seam. */
+        return [(shape.over || !shown) && clear(shape), shown]
+      })}</g>
     </mask>
   )
 
@@ -84,12 +100,22 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
     colour(name, props),
   ]
 
-  const inside = (shape: IconShape, colour: string) => path({ shape, colour, filled: true, width: 0 })
+  const inside = (shape: IconShape, colour: string) => path({ shape: shape.fill ? { ...shape, d: shape.fill } : shape, colour, filled: true, width: 0 })
   const full = (shape: IconShape, colour = "white") =>
     path({ shape, colour, filled: shape.as === "body" })
 
-  const outline = () =>
-    overlaps ? sheet("line", (shape) => path({ shape, colour: "white" })) : drawing.map((shape) => path({ shape }))
+  /* Shapes that move together, as one path. */
+  const merged = (list: IconShape[], colour?: string) => {
+    const lines = new Map<string | undefined, IconShape>()
+    for (const shape of list) {
+      const key = shape.as === "dot" ? `dot-${shape.part}` : shape.part
+      const before = lines.get(key)
+      lines.set(key, before ? { ...before, d: before.d + shape.d } : shape)
+    }
+    return [...lines.values()].map((shape) => path({ shape, colour }))
+  }
+
+  const outline = () => (overlaps ? sheet("line", (shape) => path({ shape, colour: "white" })) : merged(drawing))
 
   /* The side of a body that is turned away from the light. A closed detail on a body is all shade. */
   const shade = (shape: IconShape) =>
@@ -101,6 +127,25 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
         </g>
       ),
     ]
+
+  /*
+   * The tint of duotone, from back to front. It stops at every line, so a see-through colour is as strong on both sides of it.
+   * What is in front paints over the lines behind it, because the outline doesn't show those.
+   */
+  const tint = (name: string, show: (shape: IconShape) => React.ReactNode, opacity: number) => {
+    const groups = drawing.reduce<IconShape[][]>((all, shape) => (shape.over ? [...all, [shape]] : [...all.slice(0, -1), [...all.at(-1)!, shape]]), [[]])
+    return [
+      <mask key={`${name}-mask`} id={`${id}-${name}`} maskUnits="userSpaceOnUse" {...AREA}>
+        <g stroke="white">
+          {groups.map((group) => [
+            group.map((shape) => [shape.over && clear(shape), show(shape)]),
+            group.map((shape) => path({ shape, colour: "black", width: line * TRIM })),
+          ])}
+        </g>
+      </mask>,
+      colour(name, { opacity }),
+    ]
+  }
 
   /* The body a detail lies on. */
   const under = (shape: IconShape) =>
@@ -118,6 +163,11 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
 
     case "duotone":
       /* The outline over a tint with a shaded side. An icon of lines keeps its stone dark and the rest steps back. */
+      if (!hasBody && (overlaps || drawing.some((shape) => shape.joined)))
+        return [
+          sheet("back", (shape) => !shape.stone && path({ shape, colour: "white" }), { opacity: BACK_LINE }),
+          sheet("stone", (shape) => shape.stone && path({ shape, colour: "white" })),
+        ]
       if (!hasBody)
         return [
           <g key="back" opacity={BACK_LINE}>
@@ -126,8 +176,8 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
           drawing.filter((shape) => shape.stone).map((shape) => path({ shape })),
         ]
       return [
-        sheet("tint", (shape) => shape.as === "body" && !shape.cut && inside(shape, "white"), { opacity: 0.13 }),
-        sheet("shade", shade, { opacity: 0.2 }),
+        tint("tint", (shape) => shape.as === "body" && !shape.cut && inside(shape, "white"), 0.13),
+        tint("shade", shade, 0.2),
         outline(),
       ]
 
@@ -232,12 +282,15 @@ function paintIcon(shapes: IconDrawing, variant: IconVariant, line: number, id: 
 
     case "accent":
       /* The outline, with its stone in the one colour. */
-      if (overlaps)
-        return [
-          sheet("line", (shape) => !shape.stone && path({ shape, colour: "white" })),
+      if (overlaps || drawing.some((shape) => shape.joined)) {
+        const sheets = [
           sheet("stone", (shape) => shape.stone && path({ shape, colour: "white" }), { stroke: ACCENT }),
+          sheet("line", (shape) => !shape.stone && path({ shape, colour: "white" })),
         ]
-      return drawing.map((shape) => path({ shape, colour: shape.stone ? ACCENT : undefined }))
+        /* The colour that is joined on top is painted last, so its line is whole. */
+        return drawing.some((shape) => shape.stone && (shape.joined || shape.over)) ? sheets.reverse() : sheets
+      }
+      return [merged(drawing.filter((shape) => !shape.stone)), merged(drawing.filter((shape) => shape.stone), ACCENT)]
 
     default:
       return outline()

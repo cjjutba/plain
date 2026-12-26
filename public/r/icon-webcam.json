@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/webcam.tsx",
-      "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ball\", as: \"body\", d: \"M13 6.5a5 5 0 1 1 -10 0a5 5 0 1 1 10 0Z\", low: true },\n  { part: \"lens\", as: \"body\", d: \"M9.9 6.5a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true, stone: true },\n  { part: \"foot\", as: \"line\", d: \"M4 14.5h8M8 11.5v3\" },\n]\n\n/* It looks around. */\nconst motion: IconMotion = {\n  ball: drift(0.6),\n  lens: drift(1.3),\n  foot: settle(0.25),\n}\n\nfunction WebcamIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WebcamIcon }\n",
+      "content": "import { Icon, drift, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ball\", as: \"body\", d: \"M13 6.5a5 5 0 1 1 -10 0a5 5 0 1 1 10 0Z\", low: true, joined: true },\n  { part: \"lens\", as: \"body\", d: \"M9.9 6.5a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true, stone: true },\n  { part: \"foot\", as: \"line\", d: \"M4 14.5h8M8 11.5v3\" },\n]\n\n/* It looks around. */\nconst motion: IconMotion = {\n  ball: drift(0.6),\n  lens: drift(1.3),\n  foot: settle(0.25),\n}\n\nfunction WebcamIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WebcamIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/webcam.tsx"
     }

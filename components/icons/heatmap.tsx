@@ -1,21 +1,22 @@
-import { Icon, blink, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "cells", as: "body", d: "M2.5 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "cells", as: "body", d: "M7.25 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "cells", as: "body", d: "M12 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "cells", as: "body", d: "M2.5 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "cells", as: "body", d: "M7.25 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "cells", as: "body", d: "M12 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", low: true },
-  { part: "mark", as: "body", d: "M7.25 1.5h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", stone: true },
-  { part: "mark", as: "body", d: "M2.5 6.25h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", stone: true },
-  { part: "mark", as: "body", d: "M12 11h1.5c.62 0 1 .38 1 1v1.5c0 .62-.38 1-1 1h-1.5c-.62 0-1-.38-1-1v-1.5c0-.62 .38-1 1-1Z", stone: true },
+  { part: "cells", as: "body", d: "M2.55 1.62h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "cells", as: "body", d: "M7.3 6.37h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "cells", as: "body", d: "M12.05 1.62h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "cells", as: "body", d: "M2.55 11.12h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "cells", as: "body", d: "M7.3 11.12h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "cells", as: "body", d: "M12.05 6.37h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", low: true },
+  { part: "one", as: "body", d: "M7.3 1.62h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", stone: true },
+  { part: "two", as: "body", d: "M2.55 6.37h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", stone: true },
+  { part: "three", as: "body", d: "M12.05 11.12h1.4c.58 0 .93 .35 .93 .93v1.4c0 .58 -.35 .93 -.93 .93h-1.4c-.58 0 -.93 -.35 -.93 -.93v-1.4c0 -.58 .35 -.93 .93 -.93Z", stone: true },
 ]
 
-/* The cells light up. */
+/* The cells light up, one after the other. */
 const motion: IconMotion = {
-  cells: settle(0.4),
-  mark: blink("8px 8px"),
+  one: pop(0.6, "8px 3.25px"),
+  two: pop(0.6, "3.25px 8px", { delay: 100 }),
+  three: pop(0.6, "12.75px 12.75px", { delay: 200 }),
 }
 
 function HeatmapIcon(props: IconProps) {

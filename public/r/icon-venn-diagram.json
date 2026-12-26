@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/venn-diagram.tsx",
-      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M10 8a4.25 4.25 0 1 1 -8.5 0a4.25 4.25 0 1 1 8.5 0Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M14.5 8a4.25 4.25 0 1 1 -8.5 0a4.25 4.25 0 1 1 8.5 0Z\", low: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.4a4.25 4.25 0 0 1 0 7.2a4.25 4.25 0 0 1 0-7.2Z\", over: true, stone: true },\n]\n\n/* The circles meet. */\nconst motion: IconMotion = {\n  left: nudge(-0.8, 0),\n  right: nudge(0.8, 0),\n  mark: pop(0.85),\n}\n\nfunction VennDiagramIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VennDiagramIcon }\n",
+      "content": "import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"left\", as: \"body\", d: \"M10 8a4.25 4.25 0 1 1 -8.5 0a4.25 4.25 0 1 1 8.5 0Z\", low: true },\n  { part: \"right\", as: \"body\", d: \"M14.5 8a4.25 4.25 0 1 1 -8.5 0a4.25 4.25 0 1 1 8.5 0Z\", low: true, joined: true },\n  { part: \"mark\", as: \"body\", d: \"M8 4.4a4.25 4.25 0 0 1 0 7.2a4.25 4.25 0 0 1 0-7.2Z\", over: true, stone: true },\n]\n\n/* The circles meet. */\nconst motion: IconMotion = {\n  left: nudge(-0.8, 0),\n  right: nudge(0.8, 0),\n  mark: pop(0.85),\n}\n\nfunction VennDiagramIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { VennDiagramIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/venn-diagram.tsx"
     }

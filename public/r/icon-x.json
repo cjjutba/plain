@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/x.tsx",
-      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cross\", as: \"line\", d: \"M4 4l8 8\" },\n  { part: \"cross\", as: \"line\", d: \"M12 4l-8 8\", stone: true },\n]\n\n/* Half a turn that runs a little past and rocks back, which leaves a cross where it was. */\nconst motion: IconMotion = {\n  cross: turn(180),\n}\n\nfunction XIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { XIcon }\n",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"cross\", as: \"line\", d: \"M4 4l8 8\" },\n  { part: \"cross\", as: \"line\", d: \"M12 4l-8 8\", joined: true, stone: true },\n]\n\n/* Half a turn that runs a little past and rocks back, which leaves a cross where it was. */\nconst motion: IconMotion = {\n  cross: turn(180),\n}\n\nfunction XIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { XIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/x.tsx"
     }

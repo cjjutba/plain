@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/nail.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M1.67 4.43l2.76-2.76c.35-.35 .78-.35 1.13 0l.21 .21c.35 .35 .35 .78 0 1.13l-2.76 2.76c-.35 .35-.78 .35-1.13 0l-.21-.21c-.35-.35-.35-.78 0-1.13Z\", stone: true },\n  { part: \"shaft\", as: \"line\", d: \"M4.39 4.39l8.38 8.38\" },\n]\n\n/* It is hit once. */\nconst motion: IconMotion = {\n  head: nudge(-0.9, 0.9),\n  shaft: nudge(-0.9, 0.9),\n}\n\nfunction NailIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NailIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M1.67 4.43l2.76-2.76c.35-.35 .78-.35 1.13 0l.21 .21c.35 .35 .35 .78 0 1.13l-2.76 2.76c-.35 .35-.78 .35-1.13 0l-.21-.21c-.35-.35-.35-.78 0-1.13Z\", joined: true, stone: true },\n  { part: \"shaft\", as: \"line\", d: \"M4.39 4.39l8.38 8.38\" },\n]\n\n/* It is hit once. */\nconst motion: IconMotion = {\n  head: nudge(-0.9, 0.9),\n  shaft: nudge(-0.9, 0.9),\n}\n\nfunction NailIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { NailIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/nail.tsx"
     }

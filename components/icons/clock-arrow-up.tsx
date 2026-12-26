@@ -1,4 +1,4 @@
-import { Icon, nudge, settle, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, twist, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "ring", as: "line", d: "M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45" },
@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* It takes longer. */
 const motion: IconMotion = {
   ring: settle(0.4),
-  hands: turn(360),
-  mark: nudge(0, -0.8),
+  hands: twist(-55),
+  mark: nudge(0, -0.8, { delay: 60 }),
 }
 
 function ClockArrowUpIcon(props: IconProps) {

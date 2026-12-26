@@ -1,4 +1,4 @@
-import { Icon, draw, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "ring", as: "line", d: "M10.6 2.05A6.5 6.5 0 1 0 14.4 6.9" },
@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The last part is done. */
 const motion: IconMotion = {
-  ring: turn(360),
+  ring: settle(0.3),
   mark: draw({ delay: 100 }),
 }
 

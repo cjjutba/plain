@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/dome-camera.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"base\", as: \"line\", d: \"M1.5 4h13\" },\n  { part: \"dome\", as: \"body\", d: \"M3 4h10v3.5c0 2.9-2.1 5-5 5s-5-2.1-5-5Z\", low: true },\n  { part: \"lens\", as: \"body\", d: \"M9.9 8.25a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true, stone: true },\n]\n\n/* It looks around. */\nconst motion: IconMotion = {\n  base: settle(0.1),\n  dome: settle(0.2),\n  lens: nudge(1.1, 0),\n}\n\nfunction DomeCameraIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DomeCameraIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dome\", as: \"body\", d: \"M3 4h10v3.5c0 2.9-2.1 5-5 5s-5-2.1-5-5Z\", low: true, joined: true },\n  { part: \"base\", as: \"line\", d: \"M1.5 4h13\" },\n  { part: \"lens\", as: \"body\", d: \"M9.9 8.25a1.9 1.9 0 1 1 -3.8 0a1.9 1.9 0 1 1 3.8 0Z\", cut: true, stone: true },\n]\n\n/* It looks around. */\nconst motion: IconMotion = {\n  base: settle(0.1),\n  dome: settle(0.2),\n  lens: nudge(1.1, 0),\n}\n\nfunction DomeCameraIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DomeCameraIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/dome-camera.tsx"
     }

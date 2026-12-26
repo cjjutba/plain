@@ -2,7 +2,7 @@ import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from "@
 
 const drawing: IconDrawing = [
   { part: "plus", as: "line", d: "M3 8h10" },
-  { part: "plus", as: "line", d: "M8 3v10", stone: true },
+  { part: "plus", as: "line", d: "M8 3v10", joined: true, stone: true },
 ]
 
 /* Half a turn that runs a little past and rocks back, which leaves a plus where it was. */

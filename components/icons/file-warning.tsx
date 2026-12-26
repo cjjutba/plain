@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 /* It asks for attention. */
 const motion: IconMotion = {
   page: settle(0.4),
-  mark: jiggle(8, "8px 9.25px"),
+  mark: [settle(0.4), jiggle(5, "8px 11.75px")],
 }
 
 function FileWarningIcon(props: IconProps) {

@@ -1,7 +1,7 @@
 import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "cookie", as: "body", d: "M8.6 1.5a6.5 6.5 0 1 0 5.85 6.2c-1.4.45-2.75-.3-3-1.7-1.6.35-3-.75-2.7-2.3-.6-.55-.65-1.55-.15-2.2Z", low: true },
+  { part: "cookie", as: "body", d: "M8.6 1.5a6.5 6.5 0 1 0 5.85 6.2c-1.4.45-2.75-.3-3-1.7-1.6.35-3-.75-2.7-2.3-.6-.55-.65-1.55-.15-2.2Z", low: true, joined: true },
   { part: "mark", as: "line", d: "M5 8.6l1.9 1.9 3.2-3.6", cut: true, stone: true },
 ]
 

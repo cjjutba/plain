@@ -1,4 +1,4 @@
-import { Icon, beat, blink, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "case", as: "body", d: "M7 1.5h2c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-2c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* A button is pressed. */
 const motion: IconMotion = {
   case: settle(0.3),
-  power: beat("8px 4.6px"),
-  keys: blink("8px 10px"),
+  power: pop(0.7, "8px 4.6px"),
+  keys: settle(0.3),
 }
 
 function RemoteControlIcon(props: IconProps) {

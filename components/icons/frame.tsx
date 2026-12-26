@@ -2,7 +2,7 @@ import { Icon, stretch, stretchY, type IconDrawing, type IconMotion, type IconPr
 
 const drawing: IconDrawing = [
   { part: "down", as: "line", d: "M4 1.5v13M12 1.5v13" },
-  { part: "over", as: "line", d: "M1.5 4h13M1.5 12h13", stone: true },
+  { part: "over", as: "line", d: "M1.5 4h13M1.5 12h13", joined: true, stone: true },
 ]
 
 /* The lines close in. */

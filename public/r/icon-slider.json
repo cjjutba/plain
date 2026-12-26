@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/slider.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"track\", as: \"line\", d: \"M1.5 8h4.25M10.25 8h4.25\" },\n  { part: \"knob\", as: \"body\", d: \"M10.75 8a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\", stone: true },\n]\n\n/* It is dragged along. */\nconst motion: IconMotion = {\n  track: settle(0.1),\n  knob: nudge(1.2, 0),\n}\n\nfunction SliderIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SliderIcon }\n",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"before\", as: \"line\", d: \"M1.5 8h3.65\" },\n  { part: \"after\", as: \"line\", d: \"M10.85 8h3.65\" },\n  { part: \"knob\", as: \"body\", d: \"M10.75 8a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z\", joined: true, stone: true },\n]\n\n/* It is dragged along, and the line goes with it. */\nconst motion: IconMotion = {\n  before: stretch(1.33, \"1.5px 8px\"),\n  knob: nudge(1.2, 0),\n  after: stretch(0.67, \"14.5px 8px\"),\n}\n\nfunction SliderIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SliderIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/slider.tsx"
     }

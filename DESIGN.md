@@ -150,17 +150,23 @@ uses another one. Provider logos are the only exception.
   the clapper of the bell, the head of an arrow. Every icon marks one with `stone`.
 - Things stand straight. A plane and a rocket may climb. A dot is there only where the
   thing has one, such as a keyhole. Never add a loose dot as decoration.
-- Nothing overlaps. Parts that join meet on the line, and parts that don't leave at least
-  0.5 clear in every style.
+- Nothing overlaps. Parts that join are one clean line: where one runs into another it ends
+  there and never sticks out on the far side. Parts that don't join leave at least 0.5 clear in
+  every style. Both stay true while the icon moves, and `tests/icon-joints.test.ts` checks it.
 - Two icons that say yes and no are one drawing: the bell and the eye that are off are the
   same bell and eye under a line.
 - An icon is drawn once, as a list of shapes from back to front, and `icon-styles.tsx`
   paints that list in every style. Never draw a style by hand. A shape is a `body` (closed,
   can be filled), a `line` or a `dot`, and says how it lies:
   - `cut`: a detail on a body. It is a hole in a body at full strength, and stands dark on
-    one that steps back. `through` makes it a hole in every filled style.
+    one that steps back. `through` makes it a hole in every filled style. It comes right
+    after its body in the list.
   - `over`: in front. It hides what is behind it in the line styles, and keeps a gap of
     0.9 in the filled ones.
+  - `joined`: other lines run into it. They stop at its edge where their colour differs, so
+    no colour shows on the wrong side. It comes after them in the list. A line that lies
+    along a body that is `low` comes after that body, or tonal cuts it to half its thickness.
+  - `fill`: the closed shape of a body whose line is open, such as a house under its roof.
   - `low`: it steps back in tonal, and stands behind the pane in glass.
   - `lined` and `filled`: only in the styles with lines, or only in the filled ones. The
     flap of an envelope is a line in one and a body of its own in the other.
@@ -197,6 +203,8 @@ uses another one. Provider logos are the only exception.
 - A part can have a list of moves. The first carries the ones after it, the way an arm carries
   a hand. So a part that is joined to another gets the moves of that one, and then its own.
 - A part that grows evenly keeps its line as thin as it was. A squash stays under a tenth.
+- A joint stays where it is. What stands on something turns or grows from the point where it
+  stands, and a line that holds two things together is never wiped away.
 - A tick is drawn with `draw`, and does nothing else.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
 - A part that turns ends where it looks the same as at the start, with its stone in the

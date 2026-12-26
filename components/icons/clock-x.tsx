@@ -1,4 +1,4 @@
-import { Icon, jiggle, settle, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, jiggle, settle, twist, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "ring", as: "line", d: "M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45" },
@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The time is up. */
 const motion: IconMotion = {
   ring: settle(0.4),
-  hands: turn(360),
+  hands: twist(-55),
   mark: jiggle(10, "12.5px 12.5px"),
 }
 

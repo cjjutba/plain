@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/heading.tsx",
-      "content": "import { Icon, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M4 2.5v11M12 2.5v11\" },\n  { part: \"bar\", as: \"line\", d: \"M4 8h8\", stone: true },\n]\n\n/* The letter grows. */\nconst motion: IconMotion = {\n  letter: pop(1.1),\n  bar: stretch(0.6),\n}\n\nfunction HeadingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeadingIcon }\n",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"letter\", as: \"line\", d: \"M4 2.5v11M12 2.5v11\", joined: true },\n  { part: \"bar\", as: \"line\", d: \"M4 8h8\", stone: true },\n]\n\n/* The letter stretches up and settles. */\nconst motion: IconMotion = {\n  letter: stretchY(1.13),\n}\n\nfunction HeadingIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HeadingIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/heading.tsx"
     }

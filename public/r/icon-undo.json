@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/undo.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.25 5.5h8a4 4 0 0 1 0 8H6.5\" },\n  { part: \"head\", as: \"line\", d: \"M5.5 9L2.45 5.95Q1.84 5.5 2.45 5.05L5.5 2\", stone: true },\n]\n\n/* It winds forward and takes a step back round the bend. */\nconst motion: IconMotion = {\n  line: nudge(-1.1, 0),\n  head: nudge(-1.5, 0),\n}\n\nfunction UndoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UndoIcon }\n",
+      "content": "import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.25 5.5h8a4 4 0 0 1 0 8H6.5\" },\n  { part: \"head\", as: \"line\", d: \"M5.5 9L2.45 5.95Q1.84 5.5 2.45 5.05L5.5 2\", joined: true, stone: true },\n]\n\n/* It winds forward and takes a step back round the bend. */\nconst darting = nudge(-1.2, 0)\nconst motion: IconMotion = {\n  line: darting,\n  head: [darting, stretch(0.9, \"1.84px 5.5px\", { delay: 50 })],\n}\n\nfunction UndoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UndoIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/undo.tsx"
     }

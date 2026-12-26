@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/hash.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"posts\", as: \"line\", d: \"M6.25 1.5l-1.5 13M11.25 1.5l-1.5 13\" },\n  { part: \"top\", as: \"line\", d: \"M2.25 5.5h12\", stone: true },\n  { part: \"bottom\", as: \"line\", d: \"M1.75 10.5h12\", stone: true },\n]\n\n/* The two bars are pulled apart and spring back, one just after the other. */\nconst motion: IconMotion = {\n  top: nudge(1.3, 0),\n  bottom: nudge(-1.3, 0, { delay: 50 }),\n  posts: settle(0.4, { delay: 90 }),\n}\n\nfunction HashIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HashIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"posts\", as: \"line\", d: \"M6.25 1.5l-1.5 13M11.25 1.5l-1.5 13\" },\n  { part: \"top\", as: \"line\", d: \"M2.25 5.5h12\", joined: true, stone: true },\n  { part: \"bottom\", as: \"line\", d: \"M1.75 10.5h12\", joined: true, stone: true },\n]\n\n/* The two bars are pulled apart and spring back, one just after the other. */\nconst motion: IconMotion = {\n  top: nudge(1.3, 0),\n  bottom: nudge(-1.3, 0, { delay: 50 }),\n  posts: settle(0.4, { delay: 90 }),\n}\n\nfunction HashIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { HashIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/hash.tsx"
     }

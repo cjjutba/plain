@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/move-horizontal.tsx",
-      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2 8h12\" },\n  { part: \"heads\", as: \"line\", d: \"M4.5 11L1.95 8.45Q1.34 8 1.95 7.55L4.5 5M11.5 5L14.05 7.55Q14.66 8 14.05 8.45L11.5 11\", stone: true },\n]\n\n/* It pulls both ways. */\nconst motion: IconMotion = {\n  line: stretch(1.1),\n  heads: stretch(1.1),\n}\n\nfunction MoveHorizontalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoveHorizontalIcon }\n",
+      "content": "import { Icon, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2 8h12\" },\n  { part: \"heads\", as: \"line\", d: \"M4.5 11L1.95 8.45Q1.34 8 1.95 7.55L4.5 5M11.5 5L14.05 7.55Q14.66 8 14.05 8.45L11.5 11\", joined: true, stone: true },\n]\n\n/* It pulls both ways. */\nconst motion: IconMotion = {\n  line: stretch(1.1),\n  heads: stretch(1.1),\n}\n\nfunction MoveHorizontalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoveHorizontalIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/move-horizontal.tsx"
     }
