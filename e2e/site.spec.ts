@@ -789,6 +789,8 @@ test("the screens page shows only what is free, only Pro or only what is new, an
   await expect(menu.getByRole("menuitem", { name: "Auth" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: /^Booking/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
+  /* The menu gives the focus back a moment later, and would take it from the next link. */
+  await expect(groups).toBeFocused();
   const freeCount = await count();
   expect(freeCount).toBeLessThan(all);
   await price.getByRole("link", { name: "Pro" }).press("Enter");
@@ -1338,9 +1340,13 @@ test("someone can leave the home page just as its film starts", async ({ page })
     await page.waitForTimeout(wait);
     await page.goto("/pricing", { timeout: 10_000 });
   }
-  /* The film plays again for someone who goes back. */
+  /* The film plays again for someone who goes back. Not every browser of the tests can play it. */
+  const can = await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"'));
   await page.goBack();
-  if (await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"'))) await expect(page.locator("main video")).toBeVisible();
+  await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
+  if (!can) return;
+  /* Safari's engine can still be on its way back here, so it asks again. */
+  await expect(async () => expect(await page.locator("main video").evaluate((el: HTMLVideoElement) => el.currentTime, undefined, { timeout: 1000 })).toBeGreaterThan(0)).toPass({ timeout: 15_000 });
 });
 
 test("the landing page leads on, by keyboard", async ({ page }) => {
