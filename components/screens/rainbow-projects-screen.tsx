@@ -2773,7 +2773,7 @@ function SortMark({ sort, column }: { sort: RainbowSort[]; column: string }) {
   )
 }
 
-/** The edge of a head that sets the width. It writes one custom property, so no row draws again until you let go. */
+/** The edge of a head that sets the width. It writes to the cells of that column alone, so no row draws again until you let go. */
 function Resizer({ col }: { col: Col }) {
   const { act } = useDesk()
   return (
@@ -2795,9 +2795,16 @@ function Resizer({ col }: { col: Col }) {
         let now = was
         const quit = new AbortController()
         const { signal } = quit
+        const cells = () => table.querySelectorAll<HTMLElement>(`[style*="var(${name},"]`)
+        /* The first sum is a pixel wider, so each cell keeps its own way to count. */
+        const show = () => cells().forEach((cell) => (cell.style.minWidth = cell.style.maxWidth = cell.style.width.replace(/var\(.*?\)/, `${now}px`)))
+        /* Rows that come in meanwhile. If the head itself goes, nothing tells that the pointer let go. */
+        const added = new MutationObserver(() => (el.isConnected ? show() : end(false)))
+        added.observe(table, { childList: true, subtree: true })
         const end = (keep: boolean) => {
           quit.abort()
-          table.style.removeProperty(name)
+          added.disconnect()
+          cells().forEach((cell) => (cell.style.minWidth = cell.style.maxWidth = ""))
           if (keep && now !== was) act.changeColumn(col.id, { width: now }, "Column width")
         }
         el.setPointerCapture(event.pointerId)
@@ -2805,7 +2812,7 @@ function Resizer({ col }: { col: Col }) {
           "pointermove",
           (move: PointerEvent) => {
             now = Math.round(Math.min(480, Math.max(64, was + (move.clientX - from) * flip)))
-            table.style.setProperty(name, `${now}px`)
+            show()
           },
           { signal }
         )

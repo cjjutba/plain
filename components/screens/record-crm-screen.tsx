@@ -2101,20 +2101,35 @@ function Grid({
     onChange({ columns: view.columns.map((column, n) => (n === col - 1 ? { ...column, width: next } : column)) })
   }
 
-  /* A drag changes the width of the track by hand, so no row is drawn again until it ends. */
+  /* A drag sets the columns on each row by hand, so no row is drawn again until it ends. On the
+     table they would style every cell again for each move. */
   function onResize(event: React.PointerEvent, col: number) {
     if (event.button) return
     event.preventDefault()
     event.stopPropagation()
     const handle = event.currentTarget as HTMLElement
     const from = event.clientX
+    const area = box.current as HTMLDivElement
     let width = every[col].width
+    let now = track
+    const show = (cols: string) => area.querySelectorAll<HTMLElement>("[role=row]").forEach((row) => (row.style.gridTemplateColumns = cols))
+    /* Rows that scroll in meanwhile. If the column itself goes, nothing tells that the pointer let go. */
+    const added = new MutationObserver(() => {
+      if (handle.isConnected) return show(now)
+      added.disconnect()
+      show("")
+    })
+    added.observe(area, { childList: true, subtree: true })
     handle.setPointerCapture(event.pointerId)
     const go = (next: PointerEvent) => {
       width = Math.max(90, Math.min(640, every[col].width + next.clientX - from))
-      box.current?.style.setProperty("--cols", every.map((column, n) => `${n === col ? width : column.width}px`).join(" ") + ` minmax(${LAST}px,1fr)`)
+      now = every.map((column, n) => `${n === col ? width : column.width}px`).join(" ") + ` minmax(${LAST}px,1fr)`
+      show(now)
     }
     const end = () => {
+      added.disconnect()
+      area.style.setProperty("--cols", now)
+      show("")
       handle.removeEventListener("pointermove", go)
       if (width !== every[col].width) widen(col, width)
     }
