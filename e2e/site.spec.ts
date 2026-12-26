@@ -554,6 +554,34 @@ test.describe("desktop", () => {
   });
 });
 
+for (const press of ["mouse", "touch"] as const)
+  test.describe(`a second press on the button of a menu, ${press}`, () => {
+    test.use({ hasTouch: press === "touch", viewport: press === "touch" ? SIZES.phone : SIZES.desktop });
+
+    /* The theme menu has a button of its own, and the other is the shared menu of the kit. */
+    for (const [path, name] of [["/docs", "Theme"], ["/components/button", "More ways to copy and open"]])
+      test(`closes it, and a third opens it, ${name}`, async ({ page }) => {
+        await open(page, path);
+        const button = page.getByRole("button", { name, exact: true });
+        await button.scrollIntoViewIfNeeded();
+        const box = (await button.boundingBox())!;
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        const menu = page.getByRole("menu");
+        /* By place, because an open menu takes the presses of the whole page. */
+        for (const shown of [1, 0, 1, 0]) {
+          if (press === "touch") await page.touchscreen.tap(x, y);
+          else await page.mouse.click(x, y, { delay: 80 });
+          await expect(menu).toHaveCount(shown);
+          /* It would open again right after it closed. */
+          await settled(page);
+          await expect(menu).toHaveCount(shown);
+        }
+        /* A screen reader clicks without a press. */
+        await button.evaluate((el: HTMLElement) => el.click());
+        if (name === "Theme") await expect(menu).toHaveCount(1);
+      });
+  });
+
 for (const path of ["/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
   test(`the corners of the light and dark switch follow its track, ${path}`, async ({ page }) => {
     await open(page, path);
@@ -1410,11 +1438,11 @@ for (const by of ["mouse", "keyboard"])
     await open(page, "/screens");
     const href = "/screens/feed-images-screen";
     const link = page.getByRole("main").locator(`a[href="${href}"]`).first();
-    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && answer.url().includes("_rsc="));
+    /* The first answer only says what the page is made of. The page itself is asked for after that. */
+    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && !!answer.request().headers()["next-router-segment-prefetch"]?.endsWith("__PAGE__"));
     if (by === "mouse") await link.hover();
     else await link.focus();
-    await loaded;
-    await page.waitForLoadState("networkidle");
+    await (await loaded).finished();
     /* From here the server says nothing more about it. */
     await page.route((url) => url.pathname.startsWith(href) && url.searchParams.has("_rsc"), () => {});
     if (by === "mouse") await link.click();
