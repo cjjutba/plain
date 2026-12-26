@@ -104,6 +104,9 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
+- `lib/skills.ts`: the agent skills of Plain Pro, for `/skills`, the menu, the search and the counts, and what
+  our test of them measured. The skills are paid, so only their names and our own words about them are here.
+  `components/site/skill-art.tsx` has a picture for each one, and `compare.tsx` the slider over two pictures.
 - `components/site/frame.tsx`: how wide the site is. `WIDTH` is where it stops growing, `GUTTER` the same with the room at the sides,
   `COLUMN` the column in the middle for prices and text, and `PICTURES` the grid of whole pages. Use
   these and never a width of your own on a page.
@@ -122,7 +125,8 @@ when a task leaves you a choice.
   things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
   `stays` the row stays under the bar while the list scrolls. On a phone the row is one line, and
   `filter-button.tsx` has what is at its right end, behind one button. `product-list.tsx` puts them to work on the products
-  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
+  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed,
+  and `NEW_SINCE` which are new.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The

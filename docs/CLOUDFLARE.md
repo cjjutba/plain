@@ -4,7 +4,7 @@ The site can run on Cloudflare Workers next to Vercel. Vercel is still the live
 one until CJ switches the domain.
 
 Every page is a file, made once in the build. Cloudflare sends files for free with
-no daily limit. Only `/mcp`, the pages of the icons and those of the parts of a product run code, in `cloudflare-worker.ts`. That Worker also passes the
+no daily limit. Only `/mcp`, the videos, the pages of the icons and those of the parts of a product run code, in `cloudflare-worker.ts`. That Worker also passes the
 addresses of accounts and buying on to the Worker `plain-pro`, which has to be deployed
 first (`docs/ACCOUNTS.md`).
 
@@ -46,6 +46,8 @@ server, so `scripts/cloudflare.ts` does those parts:
   puts the list of the pages in packs, and the drawings of the icons, in it finished
   (`FINISHED`). A large list or a package that `/mcp` starts to use makes every
   first answer slower, so look at the size of `.cloudflare/worker.js` after such a change.
+- Cloudflare sends a file whole, and Safari plays a video only from a server that sends parts. So the
+  Worker answers for the videos (`lib/ranges.ts`). A new folder with videos needs a line in `wrangler.jsonc`.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
 - Cache Components and Partial Prefetching are off, because an export doesn't
   support them. So a link that comes into view would load its whole page. The links of long lists
@@ -94,5 +96,5 @@ Read on 24 December 2026. Check them again before relying on one.
 | --- | --- | --- |
 | [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 14,800: 13,400 in `public/`, mostly pictures, and the rest are pages, their data and the scripts. `pnpm check:size` fails above 18,000 |
 | [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | None. GitHub builds the site, which is free for a public repository |
-| Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files, the pages of the parts of a product, and what a click inside the site loads of a whole product. A page loads ahead only when someone rests on its link, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
+| Requests that run code | 100,000 a day | `/mcp`, the videos, the pages of single icons and their registry files, the pages of the parts of a product, and what a click inside the site loads of a whole product. A page loads ahead only when someone rests on its link, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |
