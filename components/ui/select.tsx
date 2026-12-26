@@ -12,29 +12,37 @@ import { fieldClasses } from "@/components/ui/input"
 import { menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
 
 /*
- * Radix keeps every option of a closed list mounted, out of sight, and a page with many long lists is slow to
- * show for it. The trigger only needs the picked one. So a closed list starts with that one ("picked"), and has
- * all of them ("all") from the moment someone reaches for it, and then for good. Until a SelectTrigger outside a
- * form asks for less, there is no mode and every option is there.
+ * Radix keeps a closed list and every option of it mounted, out of sight, and a page with many lists is slow to
+ * show for it. The trigger only needs the words of the picked one. So a closed list starts with only those
+ * ("words"), which SelectContent hands to SelectValue, and has every option ("all") from the moment someone
+ * reaches for it, and then for good. In between, or with a value part that is not ours, the list is there with the
+ * picked option alone ("picked"). Until a SelectTrigger outside a form asks for less, there is no mode and every
+ * option is there.
  */
-type ListMode = "picked" | "all"
+type ListMode = "words" | "picked" | "all"
 
 const ListContext = React.createContext<{
   mode?: ListMode
   value?: string
   setMode: React.Dispatch<React.SetStateAction<ListMode | undefined>>
-}>({ setMode: () => {} })
+  words?: React.ReactNode
+  setWords: (words: React.ReactNode) => void
+  /** If a SelectValue is there to show the words. */
+  showsWordsRef?: React.RefObject<boolean>
+}>({ setMode: () => {}, setWords: () => {} })
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   const { value: valueProp, defaultValue, open, defaultOpen, form } = props
   const [mode, setMode] = React.useState<ListMode>()
-  /* Nobody can pick before every option is there, so in "picked" the first value is still the value. */
+  const [words, setWords] = React.useState<React.ReactNode>()
+  const showsWordsRef = React.useRef(false)
+  /* Nobody can pick before every option is there, so until "all" the first value is still the value. */
   const [firstValue] = React.useState(defaultValue)
   const value = valueProp === undefined ? firstValue : valueProp
 
   if (mode !== "all" && (open || defaultOpen || form !== undefined)) setMode("all")
 
-  const list = React.useMemo(() => ({ mode, value, setMode }), [mode, value])
+  const list = React.useMemo(() => ({ mode, value, setMode, words, setWords, showsWordsRef }), [mode, value, words])
   return (
     <ListContext value={list}>
       <SelectPrimitive.Root data-slot="select" {...props} />
@@ -44,7 +52,7 @@ function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
 
 /** The option with this value, or null. Undefined when a part we can't see into is there, because it may hold options too. */
 function pickedOption(children: React.ReactNode, value: string | undefined) {
-  let picked: React.ReactNode = null
+  let picked = null as React.ReactElement<{ children?: React.ReactNode }> | null
   let clear = true
   function look(nodes: React.ReactNode) {
     React.Children.forEach(nodes, (node) => {
@@ -56,17 +64,23 @@ function pickedOption(children: React.ReactNode, value: string | undefined) {
     })
   }
   look(children)
-  if (!clear) return undefined
-  /* The key keeps React from turning this option into another one, which would keep the words it is found by. */
-  return picked && <React.Fragment key={`picked:${value}`}>{picked}</React.Fragment>
+  return clear ? picked : undefined
 }
 
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
-function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />
+function SelectValue({ children, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
+  const { mode, words, showsWordsRef } = React.useContext(ListContext)
+  React.useLayoutEffect(() => {
+    if (showsWordsRef) showsWordsRef.current = true
+  }, [showsWordsRef])
+  return (
+    <SelectPrimitive.Value data-slot="select-value" {...props}>
+      {children === undefined && mode === "words" ? words : children}
+    </SelectPrimitive.Value>
+  )
 }
 
 function SelectTrigger({
@@ -82,20 +96,21 @@ function SelectTrigger({
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default"
 }) {
-  const { mode, setMode } = React.useContext(ListContext)
+  const { mode, setMode, showsWordsRef } = React.useContext(ListContext)
   const trigger = React.useRef<HTMLButtonElement>(null)
   React.useImperativeHandle(ref, () => trigger.current!, [])
 
   /* In a form the browser fills in, checks and sends a hidden select, which needs every option. Focus can come before React does. */
   React.useLayoutEffect(() => {
     const all = trigger.current?.closest("form") || trigger.current === document.activeElement
-    setMode((mode) => mode ?? (all ? "all" : "picked"))
-  }, [setMode])
+    setMode((mode) => mode ?? (all ? "all" : showsWordsRef?.current ? "words" : "picked"))
+  }, [setMode, showsWordsRef])
 
   /*
-   * Focus only gets the options ready, in steps, so Tab moves on at once past a long list. A press, a click or a
-   * key needs them now, but Tab only passes. A key needs them before Radix hears it, because typing picks an option
-   * of a closed list.
+   * Focus only gets the options ready, in steps, so Tab moves on at once past a long list. The list itself comes
+   * first, with the picked option alone, because Radix fills a new list in one go. A press, a click or a key needs
+   * them now, but Tab only passes. A key needs them before Radix hears it, because typing picks an option of a
+   * closed list.
    */
   const showAll = () => setMode("all")
 
@@ -113,6 +128,7 @@ function SelectTrigger({
       ref={trigger}
       onFocus={(event) => {
         onFocus?.(event)
+        setMode((mode) => (mode === "words" ? "picked" : mode))
         React.startTransition(showAll)
       }}
       onPointerDown={(event) => {
@@ -145,8 +161,21 @@ function SelectContent({
   sideOffset = 6,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
-  const { mode, value } = React.useContext(ListContext)
-  const picked = mode === "picked" ? pickedOption(children, value) : undefined
+  const { mode, value, setWords } = React.useContext(ListContext)
+  const picked = mode === "all" ? undefined : pickedOption(children, value)
+  const clear = picked !== undefined
+  const label = picked?.props.children
+  /* The key keeps React from turning one option into another, which would keep what the first one's words remember. */
+  const key = `picked:${value}`
+  const words = React.useMemo(() => (clear ? <React.Fragment key={key}>{label}</React.Fragment> : undefined), [clear, key, label])
+
+  /* Before the browser paints, so nobody sees the words come later than the value. */
+  React.useLayoutEffect(() => {
+    if (mode !== "all") setWords(words)
+  }, [mode, words, setWords])
+  React.useLayoutEffect(() => () => setWords(undefined), [setWords])
+
+  if (mode === "words" && clear) return null
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -163,7 +192,9 @@ function SelectContent({
         {...props}
       >
         <SelectScrollUpButton />
-        <SelectPrimitive.Viewport className="p-1">{picked === undefined ? children : picked}</SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport className="p-1">
+          {mode === "picked" && clear ? <React.Fragment key={key}>{picked}</React.Fragment> : children}
+        </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
