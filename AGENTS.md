@@ -225,6 +225,8 @@ when a task leaves you a choice.
   not here. Read `docs/ACCOUNTS.md` before a change. Signing in uses the sign in buttons of the screens.
 - `lib/install.ts`: the install steps, and the file names Plain shares with
   shadcn. `lib/registry.ts`: what each registry item writes and brings.
+  `lib/whole-screen.ts`: the site gives a screen with all its parts in one file, so an
+  install doesn't ask for them one by one. `public/r/` keeps them apart.
   `lib/kit-search.ts`: the search behind the MCP server, with its aliases.
   `lib/og.tsx`: the picture a shared link shows.
 - `components/docs/example.tsx`: loads the examples of one component. Add a line

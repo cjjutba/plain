@@ -548,6 +548,15 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Booking screens", exact: true })).toBeInViewport();
   });
 
+  test("a screen in the registry has all its parts in one file, and a component only its own", async ({ request }) => {
+    const get = async (name: string) => (await request.get(`/r/${name}.json`)).json();
+    const screen = await get("pill-auth-screen");
+    expect(screen.registryDependencies.sort()).toEqual(["@plain/tokens", "utils"]);
+    expect(screen.files.length).toBeGreaterThan(10);
+    expect((await get("dialog")).registryDependencies).toContain("@plain/icon-x");
+    expect((await request.get("/r/nope-screen.json")).status()).toBe(404);
+  });
+
   test("a wrong product address is a real 404", async ({ request }) => {
     for (const path of ["/products/nope", "/products/ai-assistant-app/nope", "/screens/nope"]) expect((await request.get(path)).status()).toBe(404);
   });

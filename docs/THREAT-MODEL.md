@@ -17,7 +17,8 @@ nor hardens a public page as if it held secrets. To report a problem, see
 ## What matters most
 
 1. **The code people install.** A bad file in `public/r/` runs in other people's
-   apps. This is the worst thing that can happen here.
+   apps. This is the worst thing that can happen here. The site puts a screen and its
+   parts into one file (`lib/whole-screen.ts`), made only from those files.
 2. **The way to `production`.** Workflows, branch rules, the release script and
    npm packages all lead there.
 3. **What agents read.** MCP answers, `/llms.txt` and the `.md` pages end up in a
