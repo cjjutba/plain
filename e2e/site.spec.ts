@@ -49,6 +49,8 @@ test.describe("desktop", () => {
       /* The copy also asks the live demos if they are open, which is another site and no part of this. */
       await page.route("**/open.json", (route) => route.fulfill({ json: {}, headers: { "Access-Control-Allow-Origin": "*" } }));
       await open(page, list);
+      const title = page.getByRole("heading", { level: 1 }).filter({ visible: true });
+      const name = (await title.textContent())!;
       for (const nth of [1, 2]) {
         const card = page.getByRole("main").locator(`a[href^="${pages}"]`).filter({ visible: true }).nth(nth);
         const href = (await card.getAttribute("href"))!;
@@ -63,9 +65,10 @@ test.describe("desktop", () => {
           .toBe(true);
         await card.click();
         await page.waitForURL(`**${href}`);
-        await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveCount(1);
+        await expect(title).not.toHaveText(name);
         await page.goBack();
-        await page.waitForURL(`**${list}`);
+        /* The address changes before the list is back, and the page that was open has links like these too. */
+        await expect(title).toHaveText(name);
       }
     });
   }
