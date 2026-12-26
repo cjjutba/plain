@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 
 /*
  * The live examples, one download per component, so a component page gets its
@@ -93,5 +93,9 @@ const EXAMPLES: Record<string, ComponentType<{ id: string }>> = {
 /** One live example of a component, by the component's registry name and the name of the exported function. */
 export function Example({ component, id }: { component: string; id: string }) {
   const Examples = EXAMPLES[component];
-  return Examples ? <Examples id={id} /> : null;
+  return Examples ? (
+    <Suspense>
+      <Examples id={id} />
+    </Suspense>
+  ) : null;
 }

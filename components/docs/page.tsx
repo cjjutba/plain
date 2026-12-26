@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import type { Prop } from "@/lib/catalog";
 import { ProBadge } from "@/components/site/pro-badge";
 import { cn } from "@/lib/utils";
@@ -162,7 +163,7 @@ export function Sub({ id, title, children }: { id?: string; title: string; child
 export function A({ href, children }: { href: string; children: React.ReactNode }) {
   const className = "rounded-sm text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-ring";
   return href.startsWith("/") ? (
-    <Link href={href} className={className}>
+    <Link href={href} prefetch={WHOLE_PAGES ? false : undefined} className={className}>
       {children}
     </Link>
   ) : (

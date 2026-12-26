@@ -7,7 +7,9 @@ import { Jump } from "@/components/docs/jump";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
+import { LoadOutline } from "@/components/site/near";
 import { ICON_PROPS } from "@/lib/agent";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import { ICONS, ICON_CATEGORIES, iconStyles, type IconName } from "@/lib/icons";
 
 export const metadata: Metadata = {
@@ -36,6 +38,7 @@ export default function IconsPage() {
         <Jump items={ICON_CATEGORIES.map((c) => ({ href: `#icons-${c.id}`, label: c.label, count: ICONS.filter((i) => i.category === c.id).length }))} />
       </div>
       <IconLibrary icons={ICONS} outlines={FIRST} />
+      {!WHOLE_PAGES && <LoadOutline href={`/icons/${ICONS[0].name}`} />}
 
       <section aria-labelledby="using" className="mt-16 grid gap-x-10 gap-y-5 lg:grid-cols-2">
         <div className="grid min-w-0 content-start gap-4 text-[14.5px] leading-relaxed text-ink-2">

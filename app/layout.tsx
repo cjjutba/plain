@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Grab } from "@/components/site/grab";
+import { LoadNear } from "@/components/site/near";
 import { FOLD_SCRIPT } from "@/lib/folds";
 import { LOOK_SCRIPT } from "@/lib/look";
 import { MEMBER_SCRIPT } from "@/lib/member-script";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         {children}
+        <LoadNear />
         {process.env.NODE_ENV === "development" && <Grab />}
       </body>
     </html>

@@ -43,7 +43,8 @@ server, so `scripts/cloudflare.ts` does those parts:
   eighth of a file, so thousands more fit. The headers are in the pack with each file.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.
 - Cache Components and Partial Prefetching are off, because an export doesn't
-  support them.
+  support them. So a link that comes into view would load its whole page. The links of long lists
+  don't (`WHOLE_PAGES` in `lib/ahead.ts`): a page loads when someone rests on its link.
 
 ## How the test copy is published
 
@@ -84,5 +85,5 @@ Read on 24 December 2026. Check them again before relying on one.
 | --- | --- | --- |
 | [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 12,900: 6,500 in `public/`, mostly pictures, and 4 for each page that is not an icon. `pnpm check:size` fails above 18,000 |
 | [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | None. GitHub builds the site, which is free for a public repository |
-| Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files. `IconLink` loads a page ahead only when someone points at it, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
+| Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files. A page loads ahead only when someone rests on its link, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |
