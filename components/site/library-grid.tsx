@@ -36,6 +36,8 @@ type Price = (typeof PRICES)[number]["id"];
 
 /** How many more come at a time. */
 const STEP = 12;
+/** With fewer than this left to show, the next file is asked for. On a slow connection it waits behind the pictures, so it needs a start. */
+const LEFT = 3 * STEP;
 
 const GRID = cn(PICTURES, "mt-6");
 
@@ -83,6 +85,8 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
   const came = tab === "saved" ? mine : list.files > 0 ? list.cards : home ? first : undefined;
   const all = tab === "saved" ? (mine?.length ?? 0) : list.files > 0 ? list.total : total;
   const cards = came?.slice(0, count);
+  /* A whole step, or the rest of the list. */
+  const ready = !!cards && came!.length >= Math.min(cards.length + STEP, all);
   const lost = tab === "saved" ? library.failed || saved === null : list.failed;
 
   function pick(next: { tab?: Tab; price?: Price }) {
@@ -136,10 +140,10 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
           key={`${tab} ${price}`}
           shown={cards.length}
           total={all}
-          /* A whole step, or the rest of the list. */
-          ready={came!.length >= Math.min(cards.length + STEP, all)}
-          failed={lost}
-          onWant={want}
+          ready={ready}
+          /* A file that is lost ahead of time matters only at the end of what came. */
+          failed={lost && !ready}
+          onWant={() => came!.length < cards.length + LEFT && want()}
           onMore={() => show({ tab, price, count: cards.length + STEP })}
           grid={GRID}
           /* As many as the widest row has. */

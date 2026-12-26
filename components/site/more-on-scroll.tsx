@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
-/** How long the skeletons stay at least, so it is clear that more is on its way. */
+/** How long the skeletons stay at least where nobody has scrolled yet, so it is clear that more is on its way. */
 const SHOWN_FOR = 500;
 /** After this many by themselves it waits for a press. A list of thousands stays light, and the footer can be reached. */
 const PAUSE = 240;
@@ -16,7 +16,8 @@ const ONE_ROW = "auto-rows-[0px] grid-rows-[auto] gap-y-0! overflow-hidden *:ove
 
 /**
  * The end of a list that grows while someone scrolls: a row of skeletons, and under it a line that
- * says what happens. When that line is in the window it waits a moment and calls `onMore`. Tab and End go
+ * says what happens. It calls `onMore` a little ahead of the window, so someone who scrolls only sees
+ * the skeletons when the next ones are not here yet. Tab and End go
  * past the list to the footer, so after those it adds nothing until someone scrolls again, and
  * the button is there for more. Put it right under the list with `key` set to what the list
  * shows, so another list starts afresh.
@@ -39,7 +40,7 @@ export function MoreOnScroll({
   /** The next ones are here and can be shown at once. */
   ready: boolean;
   failed?: boolean;
-  /** Ask for the next ones. It is called often, so it does nothing while it already asks. */
+  /** Ask for the next ones. It is called often, also while some are still here, so it does nothing while it already asks or has enough. */
   onWant: () => void;
   /** Show them. */
   onMore: () => void;
@@ -54,6 +55,8 @@ export function MoreOnScroll({
   /* Someone pressed the button for the ones that come next. */
   const pressed = useRef(false);
   const [passed, setPassed] = useState(false);
+  /* Nothing is added ahead before the first scroll, so a page starts with no more than it had. */
+  const [moved, setMoved] = useState(false);
   /* The keyboard is on the button, so it stays. */
   const [held, setHeld] = useState(false);
   /* How many there were when it last began to add by itself. */
@@ -78,7 +81,11 @@ export function MoreOnScroll({
     const hand = () => {
       past = false;
     };
-    const scroll = () => !past && setPassed(false);
+    const scroll = () => {
+      if (past) return;
+      setPassed(false);
+      setMoved(true);
+    };
     const hands = ["wheel", "touchmove", "pointerdown"];
     window.addEventListener("keydown", key);
     window.addEventListener("scroll", scroll, { passive: true });
@@ -93,9 +100,15 @@ export function MoreOnScroll({
   useEffect(() => {
     if (!byItself) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    /* The next ones are asked for a little ahead, so the wait at the end is short. */
-    const near = new IntersectionObserver(([{ isIntersecting }]) => isIntersecting && !ready && onWant(), { rootMargin: "0px 0px 1200px" });
-    /* Above the window counts too: someone can jump past it. */
+    /* The next ones are asked for a little ahead, and shown there too once they are here. Above the window counts too: someone can jump past it. */
+    const near = new IntersectionObserver(
+      ([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        if (!ready || moved) onWant();
+        if (ready && moved) setReached(shown);
+      },
+      { rootMargin: "1000000px 0px 1200px" },
+    );
     const here = new IntersectionObserver(([{ isIntersecting }]) => isIntersecting && (timer ??= setTimeout(() => setReached(shown), SHOWN_FOR)), { rootMargin: "1000000px 0px 0px" });
     near.observe(row.current!);
     here.observe(end.current!);
@@ -105,7 +118,7 @@ export function MoreOnScroll({
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `onWant` is new each time, and a new observer is only needed when the end has moved
-  }, [byItself, shown]);
+  }, [byItself, shown, ready, moved]);
 
   useEffect(() => {
     if (asked && ready) onMore();

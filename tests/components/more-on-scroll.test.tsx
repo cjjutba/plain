@@ -31,12 +31,42 @@ function setup(props: Partial<React.ComponentProps<typeof MoreOnScroll>> = {}) {
 }
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-test("it shows that more is loading before it adds, also when the next ones are here", () => {
+test("before the first scroll it shows that more is loading, also when the next ones are here", () => {
   const { onMore } = setup();
   expect(screen.getByRole("status").textContent).toBe("Loading more");
   wait(400);
   expect(onMore).not.toHaveBeenCalled();
   wait(200);
+  expect(onMore).toHaveBeenCalledTimes(1);
+});
+
+test("once someone scrolls, the next ones are added ahead with no wait", () => {
+  const { onMore, change } = setup();
+  expect(onMore).not.toHaveBeenCalled();
+  fireEvent.scroll(window);
+  expect(onMore).toHaveBeenCalledTimes(1);
+  change({ shown: 24 });
+  expect(onMore).toHaveBeenCalledTimes(2);
+});
+
+test("it says that more is loading while the next ones are on their way, and adds them when they come", () => {
+  const { onWant, onMore, change } = setup({ ready: false });
+  fireEvent.scroll(window);
+  expect(onWant).toHaveBeenCalled();
+  expect(screen.getByRole("status").textContent).toBe("Loading more");
+  expect(onMore).not.toHaveBeenCalled();
+  change({ ready: true });
+  expect(onMore).toHaveBeenCalledTimes(1);
+});
+
+test("Tab goes past the list, and the next scroll by hand adds again", () => {
+  const { onMore } = setup();
+  fireEvent.keyDown(document.body, { key: "Tab" });
+  fireEvent.scroll(window);
+  wait(2000);
+  expect(onMore).not.toHaveBeenCalled();
+  fireEvent.wheel(window);
+  fireEvent.scroll(window);
   expect(onMore).toHaveBeenCalledTimes(1);
 });
 

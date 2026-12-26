@@ -422,7 +422,7 @@ the same rules, plus a few of its own:
   or `dark` class on a wrapper sets the mode for everything inside it.
 - Someone who is signed in opens the library in place of the landing page: five
   columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. At the
-  end a row of skeletons and "Loading more" stand for half a second, and then twelve more are there. After
+  end twelve more are added before someone gets there, and a row of skeletons with "Loading more" stands in for them while they are on their way. After
   240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. Under the headline a visitor sees a film instead: four
   products of Pro in use, 15 seconds, no sound, going round. A phone has the same one, in a smaller file. The first picture of the film is part of the page, and the film starts from it once the page has loaded. Nothing is written on it, so it has no Pro badge.
 - Motion does six jobs. On the landing page the film under the headline plays while it is in the window, and a row of screens moves from left to right all the
