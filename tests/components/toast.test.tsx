@@ -176,6 +176,17 @@ it.each<[string, () => unknown]>([
   expect(names.slice(0, names.indexOf("Kept")).some((name) => name?.startsWith("Before"))).toBe(false);
 });
 
+it("never loses an error under toasts that say it went well", async () => {
+  render(<Toaster />);
+  act(() => {
+    many(5, "Before").forEach((name) => toast.success(name));
+    toast.error("Not sent");
+    many(40).forEach((name) => toast.success(name));
+  });
+  await gone();
+  expect(shown()).toEqual([...many(40).slice(-12).reverse(), "Not sent"]);
+});
+
 it("leaves out nothing that the Toaster shows", async () => {
   const { unmount } = render(<Toaster visibleToasts={30} />);
   act(() => many(35).forEach((name) => toast(name)));

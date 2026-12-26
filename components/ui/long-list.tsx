@@ -13,6 +13,8 @@ import * as React from "react"
 const LONG = 100
 /** How many options are added at a time. */
 const PART = 50
+/** How many are drawn at first. All of them where nothing can tell that the end is near, as in a test. */
+const first = () => (typeof IntersectionObserver === "undefined" ? Infinity : PART)
 
 type Rows = {
   /** Draws the list down to this option. */
@@ -96,7 +98,7 @@ type Draw = (item: never, index: number) => React.ReactNode
 
 /** The options of a long list, as many as were needed so far. */
 function LongRows({ items, children }: { items: readonly unknown[]; children: Draw }) {
-  const [drawn, setDrawn] = React.useState(PART)
+  const [drawn, setDrawn] = React.useState(first)
   const end = React.useRef<HTMLDivElement>(null)
   const more = drawn < items.length
 
@@ -105,7 +107,7 @@ function LongRows({ items, children }: { items: readonly unknown[]; children: Dr
     () => ({
       reach: (index) => setDrawn((now) => (index < now ? now : (Math.floor(index / PART) + 2) * PART)),
       restart() {
-        setDrawn(PART)
+        setDrawn(first)
         /* Base UI leaves the scrolling of a virtualized list to us. The popup scrolls, or a part of it. */
         const popup = end.current?.closest("[data-slot=combobox-content], [data-slot=autocomplete-content]")
         for (let el = popup && end.current; el; el = el === popup ? null : (el.parentElement as HTMLDivElement)) el.scrollTop = 0
