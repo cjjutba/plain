@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { CircleAlertIcon } from "@/components/icons/circle-alert";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { installOf } from "@/lib/accounts";
 
@@ -196,17 +197,7 @@ function Plan({ purchase, products, onKey }: { purchase: Purchase; products: Pro
               <BoxTitle className="flex min-h-7 items-center">Receipts</BoxTitle>
               <ul className="mt-2 grid gap-1">
                 {receipts.map((one) => (
-                  <li key={one.id} className="flex flex-wrap items-center gap-x-3 text-[14.5px] tabular-nums">
-                    {dateOf(one.date)}
-                    <span className="text-ink-2">{moneyOf(one.amount, one.currency)}</span>
-                    {one.refunded && <Badge>Refunded</Badge>}
-                    <Button asChild variant="ghost" size="sm" className="-mr-2 ml-auto">
-                      <a href={`/api/account/receipt/${one.id}`} target="_blank" rel="noopener" aria-label={`Open the receipt of ${dateOf(one.date)}`}>
-                        Open
-                        <ArrowUpRightIcon />
-                      </a>
-                    </Button>
-                  </li>
+                  <Receipt key={one.id} receipt={one} />
                 ))}
               </ul>
             </Box>
@@ -227,5 +218,54 @@ function Plan({ purchase, products, onKey }: { purchase: Purchase; products: Pro
         </>
       )}
     </div>
+  );
+}
+
+/** Polar makes the PDF when someone first asks for it, so the first time can take some seconds. */
+const WAITS = [1000, 1500, 2000, 3000, 4000, 5000];
+
+function Receipt({ receipt }: { receipt: Purchase["receipts"][number] }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+
+  /* It opens in this tab, because a phone blocks a new one that comes after a wait. */
+  async function openReceipt() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    let answer = await call<{ url?: string }>(`account/receipt/${receipt.id}`);
+    for (const wait of WAITS) {
+      if (!answer.ok || answer.data.url || gone.current) break;
+      await new Promise((over) => setTimeout(over, wait));
+      if (gone.current) return;
+      answer = await call<{ url?: string }>(`account/receipt/${receipt.id}`);
+    }
+    if (gone.current) return;
+    setBusy(false);
+    if (!answer.ok) setError(answer.error);
+    else if (answer.data.url) window.location.assign(answer.data.url);
+    else setError("The receipt is still being made. Try again in a minute.");
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 text-[14.5px] tabular-nums">
+      {dateOf(receipt.date)}
+      <span className="text-ink-2">{moneyOf(receipt.amount, receipt.currency)}</span>
+      {receipt.refunded && <Badge>Refunded</Badge>}
+      <Button variant="ghost" size="sm" className="-mr-2 ml-auto" aria-label={`${error ? "Try again to open" : "Open"} the receipt of ${dateOf(receipt.date)}`} aria-disabled={busy || undefined} onClick={openReceipt}>
+        {error ? "Try again" : "Open"}
+        {busy ? <Spinner /> : <ArrowUpRightIcon />}
+      </Button>
+      <p role="alert" className="w-full text-[13.5px] text-ink-2 empty:hidden">
+        {error}
+      </p>
+    </li>
   );
 }

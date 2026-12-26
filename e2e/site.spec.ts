@@ -861,6 +861,22 @@ test("the categories of the icons are a row on a phone", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Files", exact: true })).toBeInViewport();
 });
 
+test("a tab has an outline for the keyboard, and none after a press", async ({ page }) => {
+  await open(page, "/screens/pill-auth-screen");
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  const outline = (name: string) => tab(name).evaluate((node) => getComputedStyle(node).outlineStyle);
+  for (const name of ["Code", "Preview"]) {
+    await tab(name).click();
+    await expect(tab(name)).toBeFocused();
+    expect(await outline(name), name).toBe("none");
+  }
+  await page.keyboard.press("ArrowRight");
+  await expect(tab("Code")).toBeFocused();
+  expect(await outline("Code")).toBe("solid");
+  await tab("Code").click();
+  expect(await outline("Code")).toBe("none");
+});
+
 test("the code of a screen comes when its tab opens, and a dropped connection can be tried again", async ({ page, problems }) => {
   await page.setViewportSize(SIZES.desktop);
   const file = "**/api/source/pill-auth-screen";

@@ -163,8 +163,15 @@ const triggerSizes = {
 
 const TabsVariantContext = React.createContext<keyof typeof triggerSizes>("pill")
 
+/*
+ * A press focuses the tab from code, and Safari then draws the keyboard's
+ * outline. data-pressed hides it until a key is used or the focus moves on.
+ */
 function TabsTrigger({
   className,
+  onMouseDown,
+  onKeyDown,
+  onBlur,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   const variant = React.useContext(TabsVariantContext)
@@ -173,7 +180,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex items-center justify-center gap-1.5 text-[length:var(--fs-ui)] font-medium whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-(--motion-base) ease-plain hover:text-ink focus-ring data-pressed:focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         /* pill */
         "group-data-[variant=pill]/tabs-list:before:absolute group-data-[variant=pill]/tabs-list:before:inset-0 group-data-[variant=pill]/tabs-list:before:-z-2 group-data-[variant=pill]/tabs-list:before:rounded-full group-data-[variant=pill]/tabs-list:before:bg-fill group-data-[variant=pill]/tabs-list:aria-selected:bg-ink group-data-[variant=pill]/tabs-list:aria-selected:text-page",
         /* segmented */
@@ -185,6 +192,19 @@ function TabsTrigger({
         triggerSizes[variant],
         className
       )}
+      onMouseDown={(event) => {
+        onMouseDown?.(event)
+        if (!event.defaultPrevented) event.currentTarget.dataset.pressed = ""
+      }}
+      onKeyDown={(event) => {
+        delete event.currentTarget.dataset.pressed
+        onKeyDown?.(event)
+      }}
+      onBlur={(event) => {
+        onBlur?.(event)
+        /* Another window took the focus, and this tab gets it back. */
+        if (document.activeElement !== event.currentTarget) delete event.currentTarget.dataset.pressed
+      }}
       {...props}
     />
   )
