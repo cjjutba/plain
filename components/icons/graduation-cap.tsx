@@ -7,10 +7,11 @@ const drawing: IconDrawing = [
 ]
 
 /* The cap is thrown up and lands, and the tassel swings on after it. */
+const thrown = hop(1.3, "8px 13px")
 const motion: IconMotion = {
-  cap: hop(1.4, "8px 9px"),
-  head: hop(1.1, "8px 13px"),
-  tassel: swing(16, "14.3px 6px", { delay: 60 }),
+  cap: thrown,
+  head: thrown,
+  tassel: [...thrown, swing(16, "14.5px 6px", { delay: 60 })],
 }
 
 function GraduationCapIcon(props: IconProps) {

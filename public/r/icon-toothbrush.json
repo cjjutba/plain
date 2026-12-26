@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/toothbrush.tsx",
-      "content": "import { Icon, scribble, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"body\", d: \"M13.13 2.17l0 0c.55 .55 .54 1.22 0 1.77l-9.19 9.19c-.55 .55-1.22 .55-1.77 0l0 0c-.54-.54-.55-1.22 0-1.77l9.19-9.19c.54-.54 1.22-.54 1.77 0Z\", low: true },\n  { part: \"bristles\", as: \"line\", d: \"M12.6 4.82l1.24 1.24M11.18 6.23l1.24 1.24M9.77 7.65l1.24 1.24\", stone: true },\n]\n\n/* It brushes back and forth. */\nconst motion: IconMotion = {\n  handle: scribble(),\n  bristles: scribble(),\n}\n\nfunction ToothbrushIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ToothbrushIcon }\n",
+      "content": "import { Icon, scribble, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"body\", d: \"M13.13 2.17l0 0c.55 .55 .54 1.22 0 1.77l-9.19 9.19c-.55 .55-1.22 .55-1.77 0l0 0c-.54-.54-.55-1.22 0-1.77l9.19-9.19c.54-.54 1.22-.54 1.77 0Z\", low: true, joined: true },\n  { part: \"bristles\", as: \"line\", d: \"M12.6 4.82l1.24 1.24M11.18 6.23l1.24 1.24M9.77 7.65l1.24 1.24\", stone: true },\n]\n\n/* It brushes back and forth. */\nconst motion: IconMotion = {\n  handle: scribble(),\n  bristles: scribble(),\n}\n\nfunction ToothbrushIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ToothbrushIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/toothbrush.tsx"
     }

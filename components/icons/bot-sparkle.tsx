@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The agent is awake. */
 const motion: IconMotion = {
   face: nudge(0, 0.8),
-  eyes: blink("6.75px 9.85px"),
+  eyes: [nudge(0, 0.8), blink("6.75px 9.85px")],
   mark: turn(90, "12.25px 3.6px"),
 }
 

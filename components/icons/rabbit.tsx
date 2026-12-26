@@ -12,7 +12,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   ears: stretchY(1.15, "8px 7px"),
   head: settle(0.3),
-  eyes: blink("8px 9.8px"),
+  eyes: [settle(0.3), blink("8px 9.8px")],
   nose: settle(0.3),
 }
 

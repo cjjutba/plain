@@ -1,4 +1,4 @@
-import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, jiggle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "case", as: "body", d: "M4 3.5h8c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-8c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -8,11 +8,12 @@ const drawing: IconDrawing = [
 ]
 
 /* It beeps. */
+const beeping = jiggle(6)
 const motion: IconMotion = {
-  case: jiggle(6),
-  screen: blink("8px 7px"),
-  keys: jiggle(6),
-  mark: jiggle(6),
+  case: beeping,
+  screen: beeping,
+  keys: beeping,
+  mark: beeping,
 }
 
 function PagerIcon(props: IconProps) {

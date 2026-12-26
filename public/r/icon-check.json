@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/check.tsx",
-      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dip\", as: \"line\", d: \"M2.5 8.5l3.75 3.75\" },\n  { part: \"flick\", as: \"line\", d: \"M6.25 12.25L13.5 4\", stone: true },\n]\n\n/* The short stroke goes down and the long one flicks up, the way a hand draws a tick. */\nconst motion: IconMotion = {\n  dip: draw({ duration: 340 }),\n  flick: draw({ duration: 520, delay: 60 }),\n}\n\nfunction CheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CheckIcon }\n",
+      "content": "import { Icon, draw, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"dip\", as: \"line\", d: \"M2.5 8.5l3.75 3.75\" },\n  { part: \"flick\", as: \"line\", d: \"M6.25 12.25L13.5 4\", joined: true, stone: true },\n]\n\n/* The short stroke goes down and the long one flicks up, the way a hand draws a tick. */\nconst motion: IconMotion = {\n  dip: draw({ duration: 340 }),\n  flick: draw({ duration: 520, delay: 60 }),\n}\n\nfunction CheckIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CheckIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/check.tsx"
     }

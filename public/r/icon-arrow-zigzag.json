@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/arrow-zigzag.tsx",
-      "content": "import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M1.5 11.5l3-6c.25-.45.65-.45.9 0l2.5 5c.25.45.65.45.9 0l4.7-7\" },\n  { part: \"head\", as: \"line\", d: \"M10.25 2.75h2.6c.65 0 1 .35 1 1v2.6\", stone: true },\n]\n\n/* It goes this way and that. */\nconst motion: IconMotion = {\n  mark: draw(),\n  head: nudge(0.8, -0.8),\n}\n\nfunction ArrowZigzagIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowZigzagIcon }\n",
+      "content": "import { Icon, act, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mark\", as: \"line\", d: \"M1.5 11.5l3-6c.25-.45.65-.45.9 0l2.5 5c.25.45.65.45.9 0l4.7-7\" },\n  { part: \"head\", as: \"line\", d: \"M10.25 2.75h2.6c.65 0 1 .35 1 1v2.6\", joined: true, stone: true },\n]\n\n/* It draws back, darts off and the line stretches after its head. */\nconst darting = nudge(0.8, -0.8)\nconst motion: IconMotion = {\n  mark: [darting, act({ scaleX: -0.1, scaleY: 0.08 }, \"13.7px 2.9px\")],\n  head: darting,\n}\n\nfunction ArrowZigzagIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ArrowZigzagIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/arrow-zigzag.tsx"
     }

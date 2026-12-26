@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/tv-tower.tsx",
-      "content": "import { Icon, beat, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mast\", as: \"line\", d: \"M8 1v2.75M7.1 7.6L5.25 14.5M8.9 7.6l1.85 6.9M6.35 11h3.3M3.5 14.5h9\" },\n  { part: \"ball\", as: \"body\", d: \"M10 5.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", stone: true },\n]\n\n/* It sends the news. */\nconst motion: IconMotion = {\n  mast: settle(0.1),\n  ball: beat(\"8px 5.75px\"),\n}\n\nfunction TvTowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TvTowerIcon }\n",
+      "content": "import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"mast\", as: \"line\", d: \"M8 1v2.75M7.1 7.6L5.25 14.5M8.9 7.6l1.85 6.9M6.35 11h3.3M3.5 14.5h9\" },\n  { part: \"ball\", as: \"body\", d: \"M10 5.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z\", joined: true, stone: true },\n]\n\n/* It sends the news. */\nconst motion: IconMotion = {\n  mast: settle(0.1),\n  ball: pop(1.09, \"8px 5.75px\"),\n}\n\nfunction TvTowerIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TvTowerIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/tv-tower.tsx"
     }

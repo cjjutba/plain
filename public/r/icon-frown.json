@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/frown.tsx",
-      "content": "import { Icon, blink, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.75 6v.9M10.25 6v.9\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M5.25 11.25c.65-1.15 1.55-1.7 2.75-1.7s2.1.55 2.75 1.7\", cut: true, stone: true },\n]\n\n/* It blinks, and its mouth widens. */\nconst motion: IconMotion = {\n  face: pop(0.96),\n  eyes: blink(\"8px 6.5px\"),\n  mouth: stretch(1.2, \"8px 10.5px\"),\n}\n\nfunction FrownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FrownIcon }\n",
+      "content": "import { Icon, blink, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"face\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"eyes\", as: \"line\", d: \"M5.75 6v.9M10.25 6v.9\", cut: true },\n  { part: \"mouth\", as: \"line\", d: \"M5.25 11.25c.65-1.15 1.55-1.7 2.75-1.7s2.1.55 2.75 1.7\", cut: true, stone: true },\n]\n\n/* It blinks, and its mouth widens. */\nconst motion: IconMotion = {\n  face: pop(0.96),\n  eyes: [pop(0.96), blink(\"8px 6.5px\")],\n  mouth: stretch(1.2, \"8px 10.5px\"),\n}\n\nfunction FrownIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FrownIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/frown.tsx"
     }

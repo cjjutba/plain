@@ -1,4 +1,4 @@
-import { Icon, blink, jiggle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, beat, jiggle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "case", as: "body", d: "M6 1.5h4c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -6,9 +6,10 @@ const drawing: IconDrawing = [
 ]
 
 /* It is full of power. */
+const humming = jiggle(4)
 const motion: IconMotion = {
-  case: jiggle(6),
-  mark: blink("8px 8px"),
+  case: humming,
+  mark: [humming, beat("8px 8.4px")],
 }
 
 function PowerBankIcon(props: IconProps) {

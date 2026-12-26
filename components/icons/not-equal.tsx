@@ -2,7 +2,7 @@ import { Icon, draw, settle, type IconDrawing, type IconMotion, type IconProps }
 
 const drawing: IconDrawing = [
   { part: "lines", as: "line", d: "M3 5.75h10M3 10.25h10" },
-  { part: "mark", as: "line", d: "M10.75 2l-5.5 12", stone: true },
+  { part: "mark", as: "line", d: "M10.75 2l-5.5 12", joined: true, stone: true },
 ]
 
 /* It is crossed out. */

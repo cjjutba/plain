@@ -1,4 +1,4 @@
-import { Icon, blink, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "light", as: "line", d: "M4.25 1.75h2" },
@@ -10,11 +10,12 @@ const drawing: IconDrawing = [
 ]
 
 /* It hurries off with its light on. */
+const driving = nudge(1.2, 0)
 const motion: IconMotion = {
-  light: blink("5.25px 1.75px"),
-  van: nudge(1.2, 0),
-  cross: nudge(1.2, 0),
-  wheels: nudge(1.2, 0, { delay: 40 }),
+  light: [driving, stretch(0.45, "5.25px 1.75px")],
+  van: driving,
+  cross: driving,
+  wheels: driving,
 }
 
 function AmbulanceIcon(props: IconProps) {

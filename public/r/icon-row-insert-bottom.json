@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/row-insert-bottom.tsx",
-      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"body\", d: \"M14.5 7.75l-13 0l0-3c0-1.65 .85-2.5 2.5-2.5l8 0c1.65 0 2.5 .85 2.5 2.5Z\", low: true },\n  { part: \"line\", as: \"line\", d: \"M8 7.5l0-5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 14.5l0-4.25M10.15 12.4l-4.3 0\", stone: true },\n]\n\n/* A row is added. */\nconst motion: IconMotion = {\n  rest: settle(0.3),\n  line: settle(0.3),\n  mark: turn(90, \"8px 12.4px\"),\n}\n\nfunction RowInsertBottomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RowInsertBottomIcon }\n",
+      "content": "import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"rest\", as: \"body\", d: \"M14.5 7.75l-13 0l0-3c0-1.65 .85-2.5 2.5-2.5l8 0c1.65 0 2.5 .85 2.5 2.5Z\", low: true, joined: true },\n  { part: \"line\", as: \"line\", d: \"M8 7.5l0-5\", cut: true },\n  { part: \"mark\", as: \"line\", d: \"M8 14.5l0-4.25M10.15 12.4l-4.3 0\", stone: true },\n]\n\n/* A row is added. */\nconst motion: IconMotion = {\n  rest: settle(0.3),\n  line: settle(0.3),\n  mark: turn(90, \"8px 12.4px\"),\n}\n\nfunction RowInsertBottomIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RowInsertBottomIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/row-insert-bottom.tsx"
     }

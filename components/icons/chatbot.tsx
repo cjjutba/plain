@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* It blinks at you. */
 const motion: IconMotion = {
   bubble: settle(0.5),
-  eyes: blink("8px 6.9px"),
+  eyes: [settle(0.5), blink("8px 6.9px")],
 }
 
 function ChatbotIcon(props: IconProps) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/tomato.tsx",
-      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tomato\", as: \"body\", d: \"M8 3.5c3.9 0 6.5 1.9 6.5 5.4 0 3.4-2.6 5.6-6.5 5.6s-6.5-2.2-6.5-5.6C1.5 5.4 4.1 3.5 8 3.5Z\", low: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 1.5V3\", stone: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 3.75L5 5.25M8 3.75l3 1.5M8 3.75v2.5\", cut: true, stone: true },\n]\n\n/* It drops and gives a little. */\nconst motion: IconMotion = {\n  tomato: settle(0.7),\n  leaves: settle(0.7),\n}\n\nfunction TomatoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TomatoIcon }\n",
+      "content": "import { Icon, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tomato\", as: \"body\", d: \"M8 3.5c3.9 0 6.5 1.9 6.5 5.4 0 3.4-2.6 5.6-6.5 5.6s-6.5-2.2-6.5-5.6C1.5 5.4 4.1 3.5 8 3.5Z\", low: true, joined: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 1.5V3\", stone: true },\n  { part: \"leaves\", as: \"line\", d: \"M8 3.75L5 5.25M8 3.75l3 1.5M8 3.75v2.5\", cut: true, stone: true },\n]\n\n/* It drops and gives a little. */\nconst motion: IconMotion = {\n  tomato: settle(0.7),\n  leaves: settle(0.7),\n}\n\nfunction TomatoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TomatoIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/tomato.tsx"
     }

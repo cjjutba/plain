@@ -1,4 +1,4 @@
-import { Icon, blink, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, pop, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "top", as: "body", d: "M4.9 2.5h6.2c.9 0 1.5.4 1.85 1.25L14.3 8.5h-12.6l1.35-4.75C3.4 2.9 4 2.5 4.9 2.5Z", low: true },
@@ -9,10 +9,10 @@ const drawing: IconDrawing = [
 
 /* The light blinks as it reads. */
 const motion: IconMotion = {
-  top: settle(0.3),
-  drive: settle(0.3),
+  top: settle(0.2),
+  drive: settle(0.2),
   line: stretch(0.6, "4.5px 10.5px"),
-  light: blink("11.5px 10.5px"),
+  light: pop(0.4, "11.5px 10.5px", { delay: 60 }),
 }
 
 function HardDriveIcon(props: IconProps) {

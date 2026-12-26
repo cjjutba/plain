@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/pipe.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pipe\", as: \"body\", d: \"M1.5 5h5.25C9.6 5 11 6.4 11 9.25v2H6.25V10.4c0-.6-.25-.9-.9-.9H1.5Z\", low: true },\n  { part: \"flange\", as: \"body\", d: \"M5.9 11.25h5.45c.56 0 .9 .34 .9 .9v1.2c0 .56-.34 .9-.9 .9h-5.45c-.56 0-.9-.34-.9-.9v-1.2c0-.56 .34-.9 .9-.9Z\", stone: true },\n  { part: \"shine\", as: \"line\", d: \"M4 7.1h2.75\", cut: true },\n]\n\n/* Water runs through it. */\nconst motion: IconMotion = {\n  pipe: settle(0.3),\n  flange: settle(0.5),\n  shine: nudge(1, 0),\n}\n\nfunction PipeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PipeIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pipe\", as: \"body\", d: \"M1.5 5h5.25C9.6 5 11 6.4 11 9.25v2H6.25V10.4c0-.6-.25-.9-.9-.9H1.5Z\", low: true },\n  { part: \"flange\", as: \"body\", d: \"M5.9 11.25h5.45c.56 0 .9 .34 .9 .9v1.2c0 .56-.34 .9-.9 .9h-5.45c-.56 0-.9-.34-.9-.9v-1.2c0-.56 .34-.9 .9-.9Z\", joined: true, stone: true },\n  { part: \"shine\", as: \"line\", d: \"M4 7.1h2.75\", cut: true },\n]\n\n/* Water runs through it. */\nconst motion: IconMotion = {\n  pipe: settle(0.3),\n  flange: settle(0.5),\n  shine: nudge(1, 0),\n}\n\nfunction PipeIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PipeIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/pipe.tsx"
     }

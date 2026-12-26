@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/golf.tsx",
-      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pole\", as: \"line\", d: \"M6.5 11.5v-10\" },\n  { part: \"flag\", as: \"body\", d: \"M6.5 1.75l5.9 2.4c.7.3.7.95 0 1.25L6.5 7.75Z\", stone: true },\n  { part: \"green\", as: \"line\", d: \"M9.5 9.9c2.95.2 5 .95 5 1.95 0 1.25-2.95 2.15-6.5 2.15s-6.5-.9-6.5-2.15c0-.9 1.1-1.55 2.75-1.8\" },\n]\n\n/* The flag flutters over the hole. */\nconst motion: IconMotion = {\n  pole: settle(0.2),\n  flag: stretch(0.8, \"6.5px 4.75px\"),\n  green: settle(0.2),\n}\n\nfunction GolfIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GolfIcon }\n",
+      "content": "import { Icon, settle, sway, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pole\", as: \"line\", d: \"M6.5 11.5v-10\" },\n  { part: \"flag\", as: \"body\", d: \"M6.5 1.75l5.9 2.4c.7.3.7.95 0 1.25L6.5 7.75Z\", joined: true, stone: true },\n  { part: \"green\", as: \"line\", d: \"M9.5 9.9c2.95.2 5 .95 5 1.95 0 1.25-2.95 2.15-6.5 2.15s-6.5-.9-6.5-2.15c0-.9 1.1-1.55 2.75-1.8\" },\n]\n\n/* The flag flutters over the hole. */\nconst standing = settle(0.2)\nconst motion: IconMotion = {\n  pole: standing,\n  flag: [standing, sway({ scaleX: -0.16 }, \"6.5px 4.75px\")],\n  green: standing,\n}\n\nfunction GolfIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { GolfIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/golf.tsx"
     }

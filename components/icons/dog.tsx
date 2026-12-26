@@ -13,7 +13,7 @@ const motion: IconMotion = {
   head: swing(9, "8px 14px"),
   nose: swing(9, "8px 14px"),
   ears: swing(9, "8px 14px", { delay: 40 }),
-  eyes: blink("8px 7.25px"),
+  eyes: [swing(9, "8px 14px"), blink("8px 7.25px")],
 }
 
 function DogIcon(props: IconProps) {

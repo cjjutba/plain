@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/clock-x.tsx",
-      "content": "import { Icon, jiggle, settle, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l1.75 1.15\" },\n  { part: \"mark\", as: \"line\", d: \"M10.75 10.75l3.5 3.5M14.25 10.75l-3.5 3.5\", stone: true },\n]\n\n/* The time is up. */\nconst motion: IconMotion = {\n  ring: settle(0.4),\n  hands: turn(360),\n  mark: jiggle(10, \"12.5px 12.5px\"),\n}\n\nfunction ClockXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockXIcon }\n",
+      "content": "import { Icon, jiggle, settle, twist, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"line\", d: \"M14.45 7.2A6.5 6.5 0 1 0 8.8 14.45\" },\n  { part: \"hands\", as: \"line\", d: \"M8 4.5V8l1.75 1.15\" },\n  { part: \"mark\", as: \"line\", d: \"M10.75 10.75l3.5 3.5M14.25 10.75l-3.5 3.5\", stone: true },\n]\n\n/* The time is up. */\nconst motion: IconMotion = {\n  ring: settle(0.4),\n  hands: twist(-55),\n  mark: jiggle(10, \"12.5px 12.5px\"),\n}\n\nfunction ClockXIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ClockXIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/clock-x.tsx"
     }

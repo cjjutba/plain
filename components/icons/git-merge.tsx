@@ -1,18 +1,15 @@
-import { Icon, draw, pop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, act, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "trunk", as: "line", d: "M4.5 5.75v8.75", low: true },
-  { part: "root", as: "body", d: "M6.5 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z" },
-  { part: "branch", as: "line", d: "M4.5 5.75c.2 3.1 1.9 5.2 5 5.4", low: true },
-  { part: "tip", as: "body", d: "M13.5 11.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", stone: true },
+  { part: "lines", as: "line", d: "M4.5 14.5V6.15A4.6 5.1 0 0 0 9.1 11.25", low: true },
+  { part: "root", as: "body", d: "M6.5 3.75a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", joined: true },
+  { part: "tip", as: "body", d: "M13.5 11.25a2 2 0 1 1 -4 0a2 2 0 1 1 4 0Z", joined: true, stone: true },
 ]
 
-/* The tip pops and the branch runs from it into the trunk again. */
+/* The root takes a breath and swells, and the swell runs down the branch into the tip. Each one grows from the point where its line meets it, so they stay joined. */
 const motion: IconMotion = {
-  tip: pop(0.6, "11.6px 10.9px"),
-  branch: draw(),
-  root: pop(0.85, "4.25px 4.1px", { delay: 210 }),
-  trunk: settle(0.25, { delay: 260 }),
+  root: act({ scaleX: 0.2, scaleY: 0.2 }, "4.5px 5.75px"),
+  tip: act({ scaleX: 0.24, scaleY: 0.24 }, "9.5px 11.25px", { delay: 150 }),
 }
 
 function GitMergeIcon(props: IconProps) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/search.tsx",
-      "content": "import { Icon, look, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"handle\", as: \"line\", d: \"M10.9 10.9l3.6 3.6\", stone: true },\n]\n\n/* The lens looks round in a loop and the handle trails after it. */\nconst motion: IconMotion = {\n  lens: look(1.1),\n  handle: look(0.8, { delay: 40 }),\n}\n\nfunction SearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SearchIcon }\n",
+      "content": "import { Icon, look, trail, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"handle\", as: \"line\", d: \"M11.17 11.17L14.5 14.5\", stone: true },\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true, joined: true },\n]\n\n/* The glass looks round in a loop, and the handle is late on every turn. It turns about the middle of the lens, so it never leaves the edge. */\nconst looking = look(1.1)\nconst motion: IconMotion = {\n  lens: looking,\n  handle: [...looking, trail(looking[0], 7, \"7px 7px\", 80)],\n}\n\nfunction SearchIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { SearchIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/search.tsx"
     }

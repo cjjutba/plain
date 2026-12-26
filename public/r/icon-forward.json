@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/forward.tsx",
-      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.5 13.5v-1c0-3.6 2.2-6 5.75-6H14\" },\n  { part: \"head\", as: \"line\", d: \"M10.25 2.5L13.8 6.05Q14.41 6.5 13.8 6.95L10.25 10.5\", stone: true },\n]\n\n/* It draws back, pushes on to the next person and springs home. */\nconst motion: IconMotion = {\n  line: nudge(1.2, 0),\n  head: nudge(1.6, 0),\n}\n\nfunction ForwardIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ForwardIcon }\n",
+      "content": "import { Icon, nudge, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M1.5 13.5v-1c0-3.6 2.2-6 5.75-6H14\" },\n  { part: \"head\", as: \"line\", d: \"M10.25 2.5L13.8 6.05Q14.41 6.5 13.8 6.95L10.25 10.5\", joined: true, stone: true },\n]\n\n/* It draws back, pushes on to the next person and springs home. */\nconst darting = nudge(1.4, 0)\nconst motion: IconMotion = {\n  line: darting,\n  head: [darting, stretchY(0.9, \"14px 6.5px\", { delay: 50 })],\n}\n\nfunction ForwardIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ForwardIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/forward.tsx"
     }

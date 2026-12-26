@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   mane: turn(36),
   face: settle(0.2),
-  eyes: blink("8px 7.25px"),
+  eyes: [settle(0.2), blink("8px 7.25px")],
   mouth: settle(0.2),
 }
 

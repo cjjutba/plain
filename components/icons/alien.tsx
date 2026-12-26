@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* It blinks at you. */
 const motion: IconMotion = {
   head: settle(0.4),
-  eyes: blink("8px 8.5px"),
+  eyes: [settle(0.4), blink("8px 8.5px")],
   mouth: settle(0.4),
 }
 

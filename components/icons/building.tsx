@@ -6,7 +6,7 @@ const drawing: IconDrawing = [
   { part: "windows", as: "dot", d: "M10.45 5a.7 .7 0 1 1 -1.4 0a.7 .7 0 1 1 1.4 0Z", cut: true },
   { part: "windows", as: "dot", d: "M6.95 8a.7 .7 0 1 1 -1.4 0a.7 .7 0 1 1 1.4 0Z", cut: true },
   { part: "windows", as: "dot", d: "M10.45 8a.7 .7 0 1 1 -1.4 0a.7 .7 0 1 1 1.4 0Z", cut: true },
-  { part: "door", as: "body", d: "M6.5 14.5v-2.25c0-.95.55-1.5 1.5-1.5s1.5.55 1.5 1.5v2.25Z", cut: true, stone: true },
+  { part: "door", as: "body", d: "M6.5 14.5v-2.25c0-.95.55-1.5 1.5-1.5s1.5.55 1.5 1.5v2.25Z", cut: true, joined: true, stone: true },
 ]
 
 /* It sinks into the ground and springs back up to its full height. */

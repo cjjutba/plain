@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* Its ears twitch and it blinks. */
 const motion: IconMotion = {
   head: swing(5, "8px 14px"),
-  eyes: blink("8px 8.5px"),
+  eyes: [swing(5, "8px 14px"), blink("8px 8.5px")],
   nose: swing(5, "8px 14px"),
 }
 

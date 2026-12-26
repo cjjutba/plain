@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/move-diagonal.tsx",
-      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M3.25 12.75l9.5-9.5\" },\n  { part: \"heads\", as: \"line\", d: \"M9 2.75h3.25c.65 0 1 .35 1 1V7M7 13.25H3.75c-.65 0-1-.35-1-1V9\", stone: true },\n]\n\n/* It pulls both ways. */\nconst motion: IconMotion = {\n  line: pop(1.08),\n  heads: pop(1.1),\n}\n\nfunction MoveDiagonalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoveDiagonalIcon }\n",
+      "content": "import { Icon, pop, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M3.25 12.75l9.5-9.5\" },\n  { part: \"heads\", as: \"line\", d: \"M9 2.75h3.25c.65 0 1 .35 1 1V7M7 13.25H3.75c-.65 0-1-.35-1-1V9\", joined: true, stone: true },\n]\n\n/* It pulls both ways. */\nconst motion: IconMotion = {\n  line: pop(1.08),\n  heads: pop(1.1),\n}\n\nfunction MoveDiagonalIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MoveDiagonalIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/move-diagonal.tsx"
     }

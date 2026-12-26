@@ -8,10 +8,11 @@ const drawing: IconDrawing = [
 ]
 
 /* The slice is pulled away. */
+const pulling = nudge(0, 1.2)
 const motion: IconMotion = {
-  slice: nudge(0, 1.2),
-  crust: nudge(0, 1.2),
-  toppings: nudge(0, 1.2, { delay: 40 }),
+  slice: pulling,
+  crust: pulling,
+  toppings: pulling,
 }
 
 function PizzaIcon(props: IconProps) {

@@ -3,7 +3,7 @@ import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps 
 const drawing: IconDrawing = [
   { part: "hat", as: "line", d: "M5.25 3.25h5.5", stone: true },
   { part: "hat", as: "body", d: "M6.85 .75h2.3c.37 0 .6 .23 .6 .6v1.3c0 .37-.23 .6-.6 .6h-2.3c-.37 0-.6-.23-.6-.6v-1.3c0-.37 .23-.6 .6-.6Z", stone: true },
-  { part: "body", as: "body", d: "M11.6 11a3.6 3.6 0 1 1 -7.2 0a3.6 3.6 0 1 1 7.2 0Z", low: true },
+  { part: "body", as: "body", d: "M11.6 11a3.6 3.6 0 1 1 -7.2 0a3.6 3.6 0 1 1 7.2 0Z", low: true, joined: true },
   { part: "head", as: "body", d: "M10.35 5.5a2.35 2.35 0 1 1 -4.7 0a2.35 2.35 0 1 1 4.7 0Z", over: true, low: true },
   { part: "eyes", as: "line", d: "M7.1 5.25h.1M8.8 5.25h.1", cut: true },
   { part: "buttons", as: "line", d: "M8 10h.1M8 12.25h.1", cut: true },

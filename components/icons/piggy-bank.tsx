@@ -7,12 +7,13 @@ const drawing: IconDrawing = [
   { part: "coin", as: "line", d: "M6.25 2.1h2", stone: true },
 ]
 
-/* A coin drops in and the pig hops. */
+/* A coin drops in and the pig hops for joy. */
+const hopping = hop(0.8, "8px 13.5px", { delay: 330 })
 const motion: IconMotion = {
-  pig: hop(0.8, "8px 13.5px", { delay: 80 }),
-  slot: hop(0.8, "8px 13.5px", { delay: 80 }),
-  eye: hop(0.8, "8px 13.5px", { delay: 80 }),
-  coin: nudge(0, 1.2),
+  pig: hopping,
+  slot: hopping,
+  eye: hopping,
+  coin: nudge(0, 0.8),
 }
 
 function PiggyBankIcon(props: IconProps) {

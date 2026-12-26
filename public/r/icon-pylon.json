@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/pylon.tsx",
-      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tower\", as: \"line\", d: \"M6.75 1.5h2.5L12 14.5M6.75 1.5L4 14.5M5.4 7.75l5.9 3.6M10.6 7.75l-5.9 3.6\" },\n  { part: \"arms\", as: \"line\", d: \"M1.75 4.5h12.5M2 4.5v1.75M14 4.5v1.75\", stone: true },\n]\n\n/* The current hums. */\nconst motion: IconMotion = {\n  tower: settle(0.1),\n  arms: jiggle(2, \"8px 4.5px\"),\n}\n\nfunction PylonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PylonIcon }\n",
+      "content": "import { Icon, jiggle, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tower\", as: \"line\", d: \"M6.75 1.5h2.5L12 14.5M6.75 1.5L4 14.5M5.4 7.75l5.9 3.6M10.6 7.75l-5.9 3.6\" },\n  { part: \"arms\", as: \"line\", d: \"M1.75 4.5h12.5M2 4.5v1.75M14 4.5v1.75\", joined: true, stone: true },\n]\n\n/* The current hums. */\nconst motion: IconMotion = {\n  tower: settle(0.1),\n  arms: jiggle(2, \"8px 4.5px\"),\n}\n\nfunction PylonIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PylonIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/pylon.tsx"
     }

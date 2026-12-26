@@ -1,7 +1,7 @@
-import { Icon, hop, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, settle, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
-  { part: "page", as: "body", d: "M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
+  { part: "page", as: "body", d: "M5.25 2.5h5.5c1.71 0 2.75 1.05 2.75 2.75v6.5c0 1.71-1.04 2.75-2.75 2.75h-5.5c-1.7 0-2.75-1.04-2.75-2.75v-6.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true, joined: true },
   { part: "mark", as: "body", d: "M9.1 9a1.1 1.1 0 1 1 -2.2 0a1.1 1.1 0 1 1 2.2 0Z", cut: true, stone: true },
   { part: "mark", as: "line", d: "M6 12.35c.2-.8.9-1.2 2-1.2s1.8.4 2 1.2", cut: true, stone: true },
   { part: "line", as: "line", d: "M2.5 6.5h11", lined: true },
@@ -15,7 +15,7 @@ const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
   page: settle(0.5, { delay: 260 }),
   line: settle(0.2, { delay: 260 }),
-  mark: nudge(0, -0.4),
+  mark: stretchY(0.86, "8px 12.4px"),
 }
 
 function CalendarUserIcon(props: IconProps) {

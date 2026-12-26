@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* It winks at you. */
 const motion: IconMotion = {
   face: pop(0.96),
-  eyes: blink("8px 6.5px"),
+  eyes: [pop(0.96), blink("8px 6.5px")],
   mouth: stretch(1.2, "8px 10.5px"),
 }
 

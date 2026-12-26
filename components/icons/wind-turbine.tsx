@@ -5,7 +5,7 @@ const drawing: IconDrawing = [
   { part: "blades", as: "line", d: "M8 4.75l0-4", stone: true },
   { part: "blades", as: "line", d: "M9.08 6.63l3.46 2", stone: true },
   { part: "blades", as: "line", d: "M6.92 6.63l-3.46 2", stone: true },
-  { part: "hub", as: "body", d: "M9.25 6a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z", stone: true },
+  { part: "hub", as: "body", d: "M9.25 6a1.25 1.25 0 1 1 -2.5 0a1.25 1.25 0 1 1 2.5 0Z", joined: true, stone: true },
 ]
 
 /* The blades turn. */

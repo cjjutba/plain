@@ -12,7 +12,7 @@ const drawing: IconDrawing = [
 /* It turns its head. */
 const motion: IconMotion = {
   body: settle(0.3),
-  eyes: blink("8px 6.4px"),
+  eyes: [settle(0.3), blink("8px 6.4px")],
   beak: settle(0.3),
   belly: settle(0.3),
 }

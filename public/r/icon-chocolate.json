@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/chocolate.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bar\", as: \"body\", d: \"M4.75 1.5h6.5c1.35 0 2 .65 2 2V8h-10.5V3.5c0-1.35.65-2 2-2Z\", low: true },\n  { part: \"pieces\", as: \"line\", d: \"M8 1.75V7.75M3 4.75h10\", cut: true },\n  { part: \"wrapper\", as: \"body\", d: \"M2.75 8h10.5v4.5c0 1.35-.65 2-2 2h-6.5c-1.35 0-2-.65-2-2Z\", stone: true },\n]\n\n/* A piece is snapped off. */\nconst motion: IconMotion = {\n  bar: nudge(0, -0.7),\n  pieces: nudge(0, -0.7),\n  wrapper: settle(0.4),\n}\n\nfunction ChocolateIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChocolateIcon }\n",
+      "content": "import { Icon, stretchY, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"bar\", as: \"body\", d: \"M4.75 1.5h6.5c1.35 0 2 .65 2 2V8h-10.5V3.5c0-1.35.65-2 2-2Z\", low: true, joined: true },\n  { part: \"pieces\", as: \"line\", d: \"M8 1.75V7.75M3 4.75h10\", cut: true },\n  { part: \"wrapper\", as: \"body\", d: \"M2.75 8h10.5v4.5c0 1.35-.65 2-2 2h-6.5c-1.35 0-2-.65-2-2Z\", joined: true, stone: true },\n]\n\n/* The wrapper is pulled down. */\nconst motion: IconMotion = {\n  bar: stretchY(1.09, \"8px 8px\"),\n  pieces: stretchY(1.09, \"8px 8px\"),\n  wrapper: stretchY(0.94, \"8px 8px\"),\n}\n\nfunction ChocolateIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ChocolateIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/chocolate.tsx"
     }

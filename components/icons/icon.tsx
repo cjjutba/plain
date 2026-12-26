@@ -55,10 +55,14 @@ type IconShape = {
   /** A body is closed and can be filled. A line never is. A dot always is. */
   as: "body" | "line" | "dot"
   d: string
+  /** For a body whose line is open: the shape that is filled. */
+  fill?: string
   /** It lies on a body, so a filled body has a hole there. */
   cut?: boolean
   /** It lies over what comes before it, which keeps clear of it. */
   over?: boolean
+  /** Lines run into it. In another colour they stop at its edge, with no gap. Of two joined shapes the later one is in front. */
+  joined?: boolean
   /** A detail that goes all the way through, so there is a hole in every filled style. */
   through?: boolean
   /** It steps back in the styles with two tones, behind the rest. */

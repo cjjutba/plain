@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/road.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"road\", as: \"body\", d: \"M4.48 3.33C4.74 2.51 5.43 2 6.3 2L9.7 2C10.57 2 11.26 2.51 11.52 3.33L14.39 12.38C14.7 13.38 14.25 14 13.2 14L2.8 14C1.75 14 1.3 13.38 1.61 12.38Z\", low: true },\n  { part: \"lines\", as: \"line\", d: \"M8 4v1.25M8 7.25v1.5M8 10.75v1.5\", cut: true, stone: true },\n]\n\n/* The lines run towards you. */\nconst motion: IconMotion = {\n  road: settle(0.3),\n  lines: nudge(0, 0.9),\n}\n\nfunction RoadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RoadIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"road\", as: \"body\", d: \"M4.48 3.33C4.74 2.51 5.43 2 6.3 2L9.7 2C10.57 2 11.26 2.51 11.52 3.33L14.39 12.38C14.7 13.38 14.25 14 13.2 14L2.8 14C1.75 14 1.3 13.38 1.61 12.38Z\", low: true },\n  { part: \"lines\", as: \"line\", d: \"M8 4v1.25M8 7.25v1.5M8 10.75v1.5\", cut: true, stone: true },\n]\n\n/* The lines run towards you. */\nconst motion: IconMotion = {\n  road: settle(0.3),\n  lines: nudge(0, 0.55),\n}\n\nfunction RoadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { RoadIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/road.tsx"
     }

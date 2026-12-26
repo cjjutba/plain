@@ -3,7 +3,7 @@ import { Icon, settle, turn, type IconDrawing, type IconMotion, type IconProps }
 const drawing: IconDrawing = [
   { part: "button", as: "line", d: "M6.25 1.5h3.5" },
   { part: "button", as: "line", d: "M8 1.5v2" },
-  { part: "face", as: "body", d: "M13.5 9a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z", low: true },
+  { part: "face", as: "body", d: "M13.5 9a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z", low: true, joined: true },
   { part: "hand", as: "line", d: "M8 9l2.25-2.25", cut: true, stone: true },
 ]
 

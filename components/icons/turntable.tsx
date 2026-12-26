@@ -1,4 +1,4 @@
-import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, swing, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "deck", as: "body", d: "M3.5 2.5h9c1.24 0 2 .76 2 2v7c0 1.24-.76 2-2 2h-9c-1.24 0-2-.76-2-2v-7c0-1.24 .76-2 2-2Z", low: true },
@@ -9,10 +9,8 @@ const drawing: IconDrawing = [
 
 /* The arm moves onto the record. */
 const motion: IconMotion = {
-  deck: settle(0.2),
-  record: settle(0.4),
-  centre: settle(0.4),
-  arm: swing(14, "12px 5px"),
+  record: turn(360, "6.5px 8px"),
+  arm: swing(6, "12px 5px"),
 }
 
 function TurntableIcon(props: IconProps) {

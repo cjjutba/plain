@@ -1,4 +1,4 @@
-import { Icon, pop, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "console", as: "body", d: "M4 4h8c1.71 0 2.75 1.05 2.75 2.75v2.5c0 1.71-1.04 2.75-2.75 2.75h-8c-1.7 0-2.75-1.04-2.75-2.75v-2.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   console: settle(0.3),
   screen: settle(0.3),
-  buttons: pop(1.2),
+  buttons: [settle(0.3), nudge(0, 0.5)],
 }
 
 function GameConsoleIcon(props: IconProps) {

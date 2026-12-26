@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/earbuds-case.tsx",
-      "content": "import { Icon, blink, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5.5 3.5h5c2.48 0 4 1.52 4 4v1.5c0 2.48-1.52 4-4 4h-5c-2.48 0-4-1.52-4-4v-1.5c0-2.48 1.52-4 4-4Z\", low: true },\n  { part: \"lid\", as: \"line\", d: \"M1.75 7h12.5\", cut: true },\n  { part: \"light\", as: \"line\", d: \"M8 9.75h.05\", cut: true, stone: true },\n]\n\n/* The lid lifts. */\nconst motion: IconMotion = {\n  case: settle(0.5),\n  lid: nudge(0, -0.6),\n  light: blink(\"8px 9.75px\"),\n}\n\nfunction EarbudsCaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EarbudsCaseIcon }\n",
+      "content": "import { Icon, nudge, pop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"case\", as: \"body\", d: \"M5.5 3.5h5c2.48 0 4 1.52 4 4v1.5c0 2.48-1.52 4-4 4h-5c-2.48 0-4-1.52-4-4v-1.5c0-2.48 1.52-4 4-4Z\", low: true, joined: true },\n  { part: \"lid\", as: \"line\", d: \"M1.75 7h12.5\", cut: true },\n  { part: \"light\", as: \"line\", d: \"M8 9.75h.05\", cut: true, stone: true },\n]\n\n/* The lid lifts. */\nconst motion: IconMotion = {\n  case: settle(0.3),\n  lid: nudge(0, -0.6),\n  light: pop(0.1, \"8.03px 9.75px\", { delay: 60 }),\n}\n\nfunction EarbudsCaseIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { EarbudsCaseIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/earbuds-case.tsx"
     }

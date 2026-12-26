@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/tent.tsx",
-      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tent\", as: \"body\", d: \"M7.4 2.94C7.77 2.29 8.23 2.29 8.6 2.94L14.19 12.52C14.69 13.37 14.39 13.9 13.4 13.9L2.6 13.9C1.61 13.9 1.31 13.37 1.81 12.52Z\", low: true },\n  { part: \"door\", as: \"line\", d: \"M8 7.5l-3 6.1M8 7.5l3 6.1\", cut: true, stone: true },\n]\n\n/* The door blows open and shut. */\nconst motion: IconMotion = {\n  tent: settle(0.4),\n  door: stretch(1.25, \"8px 8px\"),\n}\n\nfunction TentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TentIcon }\n",
+      "content": "import { Icon, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tent\", as: \"body\", d: \"M7.4 2.94C7.77 2.29 8.23 2.29 8.6 2.94L14.19 12.52C14.69 13.37 14.39 13.9 13.4 13.9L2.6 13.9C1.61 13.9 1.31 13.37 1.81 12.52Z\", low: true, joined: true },\n  { part: \"door\", as: \"line\", d: \"M8 7.5l-3 6.1M8 7.5l3 6.1\", cut: true, stone: true },\n]\n\n/* The door blows open and shut. */\nconst motion: IconMotion = {\n  tent: settle(0.4),\n  door: stretch(1.25, \"8px 8px\"),\n}\n\nfunction TentIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { TentIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/tent.tsx"
     }

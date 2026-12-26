@@ -2,7 +2,7 @@ import { Icon, stretch, swing, type IconDrawing, type IconMotion, type IconProps
 
 const drawing: IconDrawing = [
   { part: "paddle", as: "line", d: "M11.75 1.5l-6.5 10", stone: true },
-  { part: "canoe", as: "body", d: "M1.5 7.5c1 .9 2.35 1.25 4.25 1.25h4.5c1.9 0 3.25-.35 4.25-1.25 0 3.6-1.75 5.25-5 5.25h-3c-3.25 0-5-1.65-5-5.25Z", low: true },
+  { part: "canoe", as: "body", d: "M1.5 7.5c1 .9 2.35 1.25 4.25 1.25h4.5c1.9 0 3.25-.35 4.25-1.25 0 3.6-1.75 5.25-5 5.25h-3c-3.25 0-5-1.65-5-5.25Z", low: true, joined: true },
   { part: "sea", as: "line", d: "M3 14.75h10" },
 ]
 

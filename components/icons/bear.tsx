@@ -12,7 +12,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   ears: jiggle(6, "8px 9px"),
   head: swing(4),
-  eyes: blink("8px 8px"),
+  eyes: [swing(4), blink("8px 8px")],
   snout: swing(4),
 }
 

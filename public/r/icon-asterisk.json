@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/asterisk.tsx",
-      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M8 2l0 12\", stone: true },\n  { part: \"rest\", as: \"line\", d: \"M13.2 5l-10.39 6\" },\n  { part: \"rest\", as: \"line\", d: \"M13.2 11l-10.39-6\" },\n]\n\n/* It makes a small turn. */\nconst motion: IconMotion = {\n  one: turn(180),\n  rest: turn(180),\n}\n\nfunction AsteriskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AsteriskIcon }\n",
+      "content": "import { Icon, turn, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"one\", as: \"line\", d: \"M8 2l0 12\", joined: true, stone: true },\n  { part: \"rest\", as: \"line\", d: \"M13.2 5l-10.39 6\" },\n  { part: \"rest\", as: \"line\", d: \"M13.2 11l-10.39-6\" },\n]\n\n/* It makes a small turn. */\nconst motion: IconMotion = {\n  one: turn(180),\n  rest: turn(180),\n}\n\nfunction AsteriskIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { AsteriskIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/asterisk.tsx"
     }

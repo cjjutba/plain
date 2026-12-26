@@ -2,7 +2,7 @@ import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps 
 
 const drawing: IconDrawing = [
   { part: "ribbon", as: "line", d: "M4.5 1.5l2 4M11.5 1.5l-2 4", low: true },
-  { part: "medal", as: "body", d: "M12.5 10a4.5 4.5 0 1 1 -9 0a4.5 4.5 0 1 1 9 0Z" },
+  { part: "medal", as: "body", d: "M12.5 10a4.5 4.5 0 1 1 -9 0a4.5 4.5 0 1 1 9 0Z", joined: true },
   { part: "one", as: "line", d: "M7.4 9.1l.85-.6v3", cut: true, stone: true },
 ]
 
