@@ -400,7 +400,7 @@
     box-shadow: none;
     font-size: 11px;
   }
-  /* The New badge (components/site/new-badge.tsx): as large as the one for Pro beside it, and quiet. */
+  /* The New badge (components/site/new-badge.tsx): as large as the one for Pro beside it, and quiet. On a picture it is solid, so it reads on any. */
   .new-badge {
     display: inline-flex;
     flex-shrink: 0;
@@ -417,9 +417,10 @@
     letter-spacing: 0;
     white-space: nowrap;
   }
-  .new-badge[data-small] {
-    height: 18px;
-    padding-inline: 6px;
-    font-size: 11px;
+  .new-badge[data-on-picture] {
+    margin-block: 0;
+    background: var(--ink);
+    color: var(--page);
+    box-shadow: 0 0 0 2px var(--page);
   }
 }
