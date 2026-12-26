@@ -1,12 +1,12 @@
 /*
  * The only code that runs on Cloudflare. Pages, pictures and registry files are
  * sent as they are and never come here: wrangler.jsonc lists the paths that
- * do. The files of the icons are the exception: they are kept in packs
- * (lib/icon-packs.ts). The kit's sources ride along as files, which node:fs reads under /bundle.
+ * do. The files of the icons and of the parts of a product are the exception: they are
+ * kept in packs (lib/packs.ts). The kit's sources ride along as files, which node:fs reads under /bundle.
  */
 import { DELETE, GET, OPTIONS, POST } from "@/app/mcp/route.server";
 import { forwardedPath } from "@/lib/accounts";
-import { answerFromPack } from "@/lib/icon-packs";
+import { answerFromPack } from "@/lib/packs";
 
 const methods: Record<string, (request: Request) => Response | Promise<Response>> = { DELETE, GET, OPTIONS, POST };
 
@@ -22,8 +22,8 @@ const worker = {
       /* A redirect to the payment page or to Google is for the browser to follow. */
       return env.ACCOUNTS.fetch(new Request(url, new Request(request, { redirect: "manual" })));
     }
-    /* What is not in a pack, such as an icon that doesn't exist, is answered as on any other address. */
-    if (/^\/(icons\/|r\/icon-)/.test(url.pathname)) return (await answerFromPack(request, (path) => env.ASSETS.fetch(new Request(new URL(path, url))))) ?? env.ASSETS.fetch(request);
+    /* What is not in a pack, such as the page of a whole product, is answered as on any other address. */
+    if (/^\/(icons\/|products\/[^/]+\/|r\/icon-)/.test(url.pathname)) return (await answerFromPack(request, (path) => env.ASSETS.fetch(new Request(new URL(path, url))))) ?? env.ASSETS.fetch(request);
     const answer = methods[request.method === "HEAD" ? "GET" : request.method];
     return answer ? answer(request) : new Response(null, { status: 405, headers: { Allow: Object.keys(methods).join(", ") } });
   },

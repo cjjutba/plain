@@ -113,6 +113,7 @@ function PagerLink({ step, dir }: { step: Step; dir: "prev" | "next" }) {
     <Link
       href={step.href}
       rel={dir}
+      prefetch={WHOLE_PAGES ? false : undefined}
       className={cn(
         "flex min-w-0 items-center gap-3.5 rounded-xl border border-line bg-surface px-4 py-3.5 shadow-card focus-ring",
         dir === "next" && "flex-row-reverse text-right sm:col-start-2",
