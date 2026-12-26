@@ -13,6 +13,7 @@ import { find as search } from "@/lib/find";
 import { library } from "@/lib/library";
 import { hasSmall, PRO_PRODUCTS, PRO_SCREENS, PRO_SETS, findProduct, pictureName, picturesOf, piecesOf, type ProLinks } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
+import { PRODUCT_LOGOS } from "@/lib/product-logos";
 import { KINDS, SHOWCASE, moreLike } from "@/lib/showcase";
 import { NextRequest } from "next/server";
 
@@ -183,6 +184,14 @@ test("every product is of a kind on the products page and has its date, and no k
     expect(Date.parse(SHOWCASE[slug].added), slug).not.toBeNaN();
   }
   for (const { id } of KINDS) expect(PRO_PRODUCTS.filter(({ slug }) => SHOWCASE[slug].kinds.includes(id)).length, id).toBeGreaterThan(1);
+});
+
+test("every product has a logo in two parts that no other product has", () => {
+  expect(Object.keys(PRODUCT_LOGOS).toSorted()).toEqual(PRO_PRODUCTS.map((p) => p.slug).toSorted());
+  const logos = Object.values(PRODUCT_LOGOS);
+  for (const { shapes } of logos) for (const part of ["currentColor", "var(--stone)"]) expect(shapes).toContain(`"${part}"`);
+  expect(new Set(logos.map(({ shapes }) => shapes)).size).toBe(logos.length);
+  expect(new Set(logos.map(({ tile }) => tile)).size).toBe(logos.length);
 });
 
 test("every product has its line and its pictures on the products page", () => {
