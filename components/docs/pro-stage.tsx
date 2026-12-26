@@ -179,7 +179,8 @@ export function ProStage({
 
   const listed = views.filter((one) => !one.unlisted);
   /* Some pages have no link to press, most of them at phone size. Then a button goes to the next one. The links load late, and nothing is known before. */
-  const following = listed[(listed.indexOf(view) + 1) % listed.length];
+  /* A flow has the picture of the screen it starts on, so from that screen it goes on after the flow. */
+  const following = listed[(listed.findIndex((one) => one.id === view.id || (view.unlisted && one.name === view.name)) + 1) % listed.length];
   const stuck = Boolean(product) && Object.keys(links).length > 0 && !spots?.[phone ? "phone" : "wide"]?.some(([, , , , to]) => names.has(to));
 
   return (
