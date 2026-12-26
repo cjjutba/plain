@@ -148,16 +148,19 @@ function watched(id: Id, data: ExternalToast): ExternalToast {
  * that lie too deep to be seen are left out, or closed if they were on the page.
  * That is only for plain words. An error or a warning is left out only under enough
  * others like it, so it is never lost under what went well. A toast with an id, a
- * button or a callback, or one that stays, is always shown.
+ * button or a callback, or one that stays, is always shown. getHistory() still has all.
  */
 const AT_ONCE = 3
 const UNDER = 9
 
-type Plain = { id: Id; kind?: string; data?: ExternalToast; send?: () => void }
+type Plain = { id: Id; kind?: string; data?: ExternalToast; title?: React.ReactNode; send?: () => void }
 const toasters = new Set<{ id?: string; visibleToasts: number; duration?: number }>()
 let held: Plain[] = []
 let drawn: Id[] = []
-let count = 0
+/* The ids of the ones that wait. Numbers, as Sonner's are, but far from those and from the ids of an app's own rows. */
+let count = 2 ** 52
+/* The ones that were never sent, each with the id of the next one that was. */
+let missed: { before?: Id; one: Plain }[] = []
 let sent = 0
 let waits = false
 
@@ -193,6 +196,14 @@ function sendHeld() {
   const out = new Set(buried([...open, ...held]))
   const next = held.filter((one) => !out.has(one))
   drawn = [...open.filter((one) => !out.has(one)), ...next].map((one) => one.id)
+  let before: Id | undefined
+  const left: typeof missed = []
+  for (const one of held.toReversed()) {
+    if (out.has(one)) left.push({ before, one })
+    else before = one.id
+  }
+  /* Sonner remembers as many. */
+  missed = [...missed, ...left.reverse()].slice(-100)
   held = []
   for (const { id, send } of out) {
     if (send) continue
@@ -210,7 +221,15 @@ function inOrder<Run extends (...args: never[]) => unknown>(run: Run) {
   }) as Run
 }
 
-function paced(send: (id?: Id) => Id, kind?: string, data?: ExternalToast) {
+/** What Sonner remembers, with the ones that were left out in their places. */
+function history() {
+  return sonner.getHistory().flatMap((next) => [
+    ...missed.filter(({ before }) => before === next.id).map(({ one: { id, kind, title, data } }) => ({ dismissible: true, ...data, id, title, type: kind }) as typeof next),
+    next,
+  ])
+}
+
+function paced(send: (id?: Id) => Id, title: React.ReactNode, kind?: string, data?: ExternalToast) {
   if (!waits) {
     waits = true
     /* Sonner draws from a timer, so a timer after the frame comes when it is done. */
@@ -228,8 +247,8 @@ function paced(send: (id?: Id) => Id, kind?: string, data?: ExternalToast) {
     drawn.push(id)
     return id
   }
-  const id = `held-${(count += 1)}`
-  held.push({ id, kind, data, send: () => void send(id) })
+  const id = (count += 1)
+  held.push({ id, kind, data, title, send: () => void send(id) })
   return id
 }
 
@@ -237,7 +256,7 @@ function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id, k
   const now = inOrder(show)
   return (message: Message, data?: ExternalToast) => {
     const id = data?.id
-    if (id === undefined && !stays && isPlain(message, data)) return paced((mine) => show(message, mine ? { ...data, id: mine } : data), kind, data)
+    if (id === undefined && !stays && isPlain(message, data)) return paced((mine) => show(message, mine ? { ...data, id: mine } : data), message as React.ReactNode, kind, data)
     if (id === undefined) return now(message, data)
     const send = () => void now(message, watched(id, data!))
     const old = leaving.get(id)
@@ -258,10 +277,16 @@ const toast: typeof sonner = Object.assign(inTurn(sonner), {
   custom: inTurn(sonner.custom, "custom", true),
   promise: inOrder(sonner.promise),
   getToasts: inOrder(sonner.getToasts),
-  getHistory: inOrder(sonner.getHistory),
+  getHistory: inOrder(history),
   dismiss: (id?: Id) => {
     for (const [one, old] of leaving) if (id === undefined || id === one) old.waiting = []
     held = id === undefined ? [] : held.filter((one) => one.id !== id)
+    const ids = id === undefined ? sonner.getToasts().map((one) => one.id) : [id]
+    /* Sonner draws a toast from a timer, and misses a close that comes first. So close it once more after that timer, unless it was sent again. */
+    setTimeout(() => {
+      const open = new Set(sonner.getToasts().map((one) => one.id))
+      for (const one of ids) if (!open.has(one)) sonner.dismiss(one)
+    })
     return sonner.dismiss(id)
   },
 })

@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 /** How long a pointer or the focus stays on a link before its page loads, in milliseconds. One that only passes over a list asks for nothing. */
 const REST = 50;
 
-/** The parts of the site that have pages. The files, the frames and the addresses of accounts are links too, and some of those do something when they are asked for. */
-const PAGES = /^\/(?:(?:blocks|components|design-system|docs|icons|products|screens|try)(?:\/[\w/-]+)?|pricing|pro|skills)?$/;
+/** The parts of the site that have pages. The files, the frames and the addresses of accounts are links too, and some of those do something when they are asked for. A test fails when a new part is not here. */
+export const PAGES = /^\/(?:(?:blocks|components|design-system|docs|icons|products|screens|try)(?:\/[\w/-]+)?|pricing|privacy|pro|refunds|skills|terms)?$/;
 
-/* People who save data get only what they ask for. */
-function saves() {
-  const { connection } = navigator as { connection?: { saveData?: boolean; effectiveType?: string } };
-  return !!connection?.saveData || !!connection?.effectiveType?.includes("2g");
+/** People who save data get only what they ask for, and offline there is nothing to get. */
+export function saves() {
+  const { connection, onLine } = navigator as { connection?: { saveData?: boolean; effectiveType?: string }; onLine?: boolean };
+  return onLine === false || !!connection?.saveData || !!connection?.effectiveType?.includes("2g");
+}
+
+/** The address of the page a link leads to, if it is another page of the site. */
+export function pageOf(link: HTMLAnchorElement) {
+  const { origin, pathname, search, target } = link;
+  return origin === location.origin && pathname !== location.pathname && PAGES.test(pathname) && !target ? pathname + search : undefined;
 }
 
 /**
@@ -39,8 +45,9 @@ export function LoadNear() {
       focused = e.type === "focusin";
       window.clearTimeout(timer);
       const link = e.type !== "pointercancel" && e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[href]");
-      if (!link || link.origin !== location.origin || link.pathname === location.pathname || !PAGES.test(link.pathname) || link.target || saves()) return;
-      timer = window.setTimeout(() => router.prefetch(link.pathname + link.search, { kind: "full" }), REST);
+      const href = link && pageOf(link);
+      if (!href || saves()) return;
+      timer = window.setTimeout(() => router.prefetch(href, { kind: "full" }), REST);
     };
     /* A move or a scroll starts the wait again. A finger that scrolls ends with pointercancel. */
     const events = ["pointerover", "pointermove", "pointerdown", "pointercancel", "scroll", "focusin"];
@@ -53,11 +60,27 @@ export function LoadNear() {
   return null;
 }
 
-/** Loads that outline once, for a list whose links don't. Without it the first click waits for the outline. */
-export function LoadOutline({ href }: { href: string }) {
+/**
+ * For a phone where the links of a list load nothing by themselves (WHOLE_PAGES in lib/ahead.ts). A finger does
+ * not rest on a link before it taps, so the first pages in view load once the one that opened has nothing left to do.
+ */
+export function LoadFirst() {
   const router = useRouter();
+  const path = usePathname();
   useEffect(() => {
-    if (!saves()) router.prefetch(href, { kind: "shell" });
-  }, [router, href]);
+    let stop: (() => void) | undefined;
+    let left = false;
+    /* On its own, because only one copy of the site needs it and this file is on every page. */
+    import("./quiet").then(
+      (quiet) => {
+        if (!left) stop = quiet.loadFirst(router, path);
+      },
+      () => {},
+    );
+    return () => {
+      left = true;
+      stop?.();
+    };
+  }, [router, path]);
   return null;
 }

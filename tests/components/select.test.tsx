@@ -1,4 +1,4 @@
-import { createRef, memo, StrictMode, useEffect, useState } from "react";
+import { createContext, createRef, memo, StrictMode, useContext, useEffect, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Select as SelectPrimitive } from "radix-ui";
@@ -6,6 +6,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -45,6 +46,13 @@ function Fruit({ options = FRUIT.map(option), ...props }: Props) {
   );
 }
 const press = (node: Element) => fireEvent.pointerDown(node, { button: 0, ctrlKey: false, pointerType: "mouse" });
+
+/** The focus comes to the trigger and stays there, long enough for its options to be ready. */
+const stay = () =>
+  act(async () => {
+    trigger().focus();
+    await new Promise((done) => setTimeout(done, 200));
+  });
 
 beforeEach(() => mounted.clear());
 
@@ -106,7 +114,86 @@ describe("a closed Select", () => {
     expect(shown).toHaveBeenCalledOnce();
   });
 
-  it("follows words that change while the value stays, and starts them afresh for another option", () => {
+  it("draws words that hold a component from their own place, where something is set around the list or the value", async () => {
+    const Tone = createContext("none");
+    const Name = () => useContext(Tone);
+    const picked = (words: React.ReactNode) => (
+      <Select defaultValue="a">
+        <Tone value="trigger">
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+        </Tone>
+        <Tone value="list">
+          <SelectContent>
+            <SelectItem value="a">{words}</SelectItem>
+            <SelectItem value="b">
+              <Words>Banana</Words>
+            </SelectItem>
+          </SelectContent>
+        </Tone>
+      </Select>
+    );
+    const { unmount } = render(picked(<Name />));
+    expect(trigger().textContent).toBe("list");
+    expect(mounted.size).toBe(0);
+    await stay();
+    expect(trigger().textContent).toBe("list");
+    unmount();
+
+    const second = render(picked(<b>Tags</b>));
+    expect(trigger().textContent).toBe("Tags");
+    second.rerender(picked("Plain words"));
+    expect(trigger().textContent).toBe("Plain words");
+    second.rerender(picked(<Name />));
+    expect(trigger().textContent).toBe("list");
+  });
+
+  it("shows words that only work in an option, such as a part of Radix", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const Mark = () => <SelectPrimitive.ItemIndicator>*</SelectPrimitive.ItemIndicator>;
+    render(
+      <Fruit
+        defaultValue="a"
+        options={
+          <>
+            <SelectItem value="a">
+              <Mark /> Apple
+            </SelectItem>
+            {option("Banana")}
+          </>
+        }
+      />,
+    );
+    expect(trigger().textContent).toBe("* Apple");
+    expect(mounted.size).toBe(0);
+    fireEvent.click(trigger());
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    errors.mockRestore();
+  });
+
+  it("gives SelectContent its ref when the list opens, and not before, as Radix does", () => {
+    const ref = createRef<HTMLDivElement>();
+    const parts = (Root: typeof Select, Trigger: typeof SelectTrigger) => (
+      <Root defaultValue="a">
+        <Trigger>
+          <SelectValue />
+        </Trigger>
+        <SelectContent ref={ref}>
+          <SelectItem value="a">Apple</SelectItem>
+        </SelectContent>
+      </Root>
+    );
+    const radix = render(parts(SelectPrimitive.Root as typeof Select, SelectPrimitive.Trigger as typeof SelectTrigger));
+    expect(ref.current).toBeNull();
+    radix.unmount();
+    render(parts(Select, SelectTrigger));
+    expect(ref.current).toBeNull();
+    press(trigger());
+    expect(ref.current).toBe(screen.getByRole("listbox"));
+  });
+
+  it("follows words that change while the value stays, and starts them afresh for another option", async () => {
     const Remembers = ({ name }: { name: string }) => useState(name)[0];
     const options = (note: string) =>
       ["a", "b"].map((name) => (
@@ -121,7 +208,7 @@ describe("a closed Select", () => {
     rerender(<Fruit value="b" options={options("two")} />);
     expect(trigger().textContent).toBe("b two");
     /* The same place, once the whole list is there. */
-    act(() => trigger().focus());
+    await stay();
     rerender(<Fruit value="b" options={options("three")} />);
     expect(trigger().textContent).toBe("b three");
   });
@@ -237,14 +324,22 @@ describe("a closed Select", () => {
     expect(trigger().textContent).toBe("Damson");
   });
 
-  it("does not wait for its options when Tab passes by", () => {
+  it("makes nothing when Tab passes by, and gets every option ready when the focus stays", async () => {
     render(<Fruit defaultValue="banana" />);
-    act(() => {
+    const listen = vi.spyOn(EventTarget.prototype, "addEventListener");
+    await act(async () => {
       trigger().focus();
       fireEvent.keyDown(trigger(), { key: "Tab" });
-      expect(mounted.size).toBe(1);
+      trigger().blur();
+      await new Promise((done) => setTimeout(done, 200));
     });
+    expect([...mounted]).toEqual(["Banana"]);
+    /* A list, even one with a single option, brings over a hundred. */
+    expect(listen.mock.calls.length).toBeLessThan(20);
+    listen.mockRestore();
+    await stay();
     expect(mounted.size).toBe(FRUIT.length);
+    expect(trigger().textContent).toBe("Banana");
   });
 
   it.each([
@@ -298,6 +393,53 @@ describe("a closed Select", () => {
     expect(new FormData(form).get("fruit")).toBe("elder");
     act(() => form.reset());
     expect(trigger().textContent).toBe("Banana");
+  });
+
+  it("follows options that come later in a form, and a first value that is not one of them", () => {
+    const page = (options: React.ReactNode, defaultValue?: string) => (
+      <form>
+        <Fruit name="fruit" defaultValue={defaultValue} required options={options} />
+      </form>
+    );
+    const { rerender, unmount } = render(page([], "cherry"));
+    rerender(page(FRUIT.map(option), "cherry"));
+    const form = document.querySelector("form")!;
+    expect(trigger().textContent).toBe("Cherry");
+    expect(new FormData(form).get("fruit")).toBe("cherry");
+    expect(form.checkValidity()).toBe(true);
+    unmount();
+
+    render(<Fruit defaultValue="nothing" />);
+    expect(trigger().textContent).toBe("");
+    fireEvent.click(trigger());
+    fireEvent.keyDown(screen.getByRole("option", { name: "Apple" }), { key: "Enter" });
+    expect(trigger().textContent).toBe("Apple");
+  });
+
+  it("works in a dialog, on its own and in a form there", async () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogTitle>Fruit</DialogTitle>
+          <Fruit defaultValue="banana" />
+          <form>
+            <Fruit name="fruit" defaultValue="cherry" />
+          </form>
+        </DialogContent>
+      </Dialog>,
+    );
+    const [alone, inForm] = [...document.querySelectorAll<HTMLElement>('[data-slot="select-trigger"]')];
+    expect(alone.textContent).toBe("Banana");
+    expect(inForm.textContent).toBe("Cherry");
+    expect(new FormData(document.querySelector("form")!).get("fruit")).toBe("cherry");
+    for (const one of [alone, inForm]) {
+      act(() => one.focus());
+      fireEvent.keyDown(one, { key: "ArrowDown" });
+      fireEvent.keyDown(screen.getByRole("option", { name: "Elder" }), { key: "Enter" });
+      expect(one.textContent).toBe("Elder");
+      expect(screen.queryByRole("dialog")).not.toBeNull();
+    }
+    expect(new FormData(document.querySelector("form")!).get("fruit")).toBe("elder");
   });
 
   it("has every option when it belongs to a form elsewhere on the page, and a required one stops it", () => {

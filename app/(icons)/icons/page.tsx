@@ -7,7 +7,7 @@ import { Jump } from "@/components/docs/jump";
 import { Snippet } from "@/components/docs/snippet";
 import { Code } from "@/components/site/frame";
 import { InstallCommand } from "@/components/site/install";
-import { LoadOutline } from "@/components/site/near";
+import { LoadOutline } from "@/components/site/quiet";
 import { ICON_PROPS } from "@/lib/agent";
 import { WHOLE_PAGES } from "@/lib/ahead";
 import { ICONS, ICON_CATEGORIES, iconStyles, type IconName } from "@/lib/icons";
