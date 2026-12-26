@@ -149,7 +149,7 @@ when a task leaves you a choice.
   of "Latest" and what the other tabs show, and `BY_DATE` is for the New tab of the screens page. Add a new set of
   screens to both. The page carries the first
   cards, and `lib/cards.ts` cuts the rest into small files that `lib/use-cards.ts` asks for.
-- `components/site/home-film.tsx`: the film under the headline of the landing page, wide for computers and tall for phones. Its
+- `components/site/home-film.tsx`: the film under the headline of the landing page, with a small copy for phones. Its
   files are in `public/home/`, filmed from the products in the private repository by `kit/scripts/product-video/home.ts`.
 - `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline

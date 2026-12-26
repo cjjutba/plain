@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
 import { useLook } from "./look";
 import { setStopped, useLessMotion, useLetGo, useSeen, useStopped } from "./seen";
 
-/* The tall film is for phones, where the wide one would be too small to read. */
+/* A phone gets a smaller copy of the film, which is as sharp there and half as heavy. */
 const PHONE = "(max-width: 639px)";
 const WIDE_SIZE = { width: 1600, height: 1000 };
-const TALL_SIZE = { width: 780, height: 1170 };
+const SMALL_SIZE = { width: 1080, height: 676 };
 
 function onPhone(changed: () => void) {
   const query = matchMedia(PHONE);
@@ -53,7 +53,7 @@ export function HomeFilm() {
   const [broken, setBroken] = useState<string>();
   const waits = less || saves || refused;
   const plays = !stopped && (!waits || asked);
-  const file = (tall: boolean, mode: Mode) => `/home/film-${tall ? "tall" : "wide"}-${mode}`;
+  const file = (small: boolean, mode: Mode) => `/home/film-${small ? "small" : "wide"}-${mode}`;
   const src = `${file(phone, mode)}.mp4`;
   const runs = loaded && seen && plays;
   /* The film gets its file when it first plays. Safari reads a part of the file before that, also of the one for the other size. */
@@ -82,12 +82,12 @@ export function HomeFilm() {
   return (
     <div
       ref={box}
-      className="relative aspect-[2/3] overflow-hidden rounded-[20px] bg-fill after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line sm:aspect-[1.6] sm:rounded-[24px]"
+      className="relative aspect-[1.6] overflow-hidden rounded-[20px] bg-fill after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line sm:rounded-[24px]"
     >
       {(["light", "dark"] as const).map((one) => (
         /* The picture that is hidden never loads, because it is lazy. */
         <picture key={one} className={one === "dark" ? "hidden dark:block" : "dark:hidden"}>
-          <source media={PHONE} srcSet={`${file(true, one)}.avif`} {...TALL_SIZE} />
+          <source media={PHONE} srcSet={`${file(true, one)}.avif`} {...SMALL_SIZE} />
           <img src={`${file(false, one)}.avif`} {...WIDE_SIZE} alt="Products from Plain Pro in use: numbers, an AI chat, a gallery and a payment" loading="lazy" decoding="async" className="block size-full" />
         </picture>
       ))}
@@ -97,7 +97,7 @@ export function HomeFilm() {
             key={`${src} ${times}`}
             ref={video}
             src={begun ? src : undefined}
-            {...(phone ? TALL_SIZE : WIDE_SIZE)}
+            {...(phone ? SMALL_SIZE : WIDE_SIZE)}
             muted
             loop
             playsInline

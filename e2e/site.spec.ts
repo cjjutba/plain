@@ -1174,7 +1174,7 @@ test("the film on the home page plays by itself, and one button stops it", async
   await expect.poll(() => film.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
 });
 
-test("the film on the home page waits for less motion, and a phone gets the tall one", async ({ page }) => {
+test("the film on the home page waits for less motion, and a phone gets the small copy", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const films: string[] = [];
   page.on("request", (one) => one.url().includes("/home/film-") && films.push(new URL(one.url()).pathname));
@@ -1182,7 +1182,7 @@ test("the film on the home page waits for less motion, and a phone gets the tall
   await open(page, "/");
   await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
-  await expect.poll(() => films).toEqual(["/home/film-tall-dark.avif"]);
+  await expect.poll(() => films).toEqual(["/home/film-small-dark.avif"]);
 });
 
 test("someone can leave the home page just as its film starts", async ({ page }) => {

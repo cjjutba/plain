@@ -424,8 +424,7 @@ the same rules, plus a few of its own:
   columns of small grey names under their titles, which a phone leaves to its menu, tabs, and pictures three in a row with only their name under them. At the
   end a row of skeletons and "Loading more" stand for half a second, and then twelve more are there. After
   240 it waits for a press, so the footer can be reached. It has no search field of its own, because the search is in the bar above. Under the headline a visitor sees a film instead: four
-  products of Pro in use, 15 seconds, no sound, going round. A phone has a tall one, filmed at the width of a phone, so its words
-  can be read. The first picture of the film is part of the page, and the film starts from it once the page has loaded. Nothing is written on it, so it has no Pro badge.
+  products of Pro in use, 15 seconds, no sound, going round. A phone has the same one, in a smaller file. The first picture of the film is part of the page, and the film starts from it once the page has loaded. Nothing is written on it, so it has no Pro badge.
 - Motion does six jobs. On the landing page the film under the headline plays while it is in the window, and a row of screens moves from left to right all the
   time, about 45px a second. A search over it types itself, and the row turns into what it
   finds. The rings behind the headline move slower. The icon and the small screen in the headline turn over, and so do the tiles. One small
