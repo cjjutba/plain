@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { StoneFilesScreen, type StoneFilesScreenProps } from "@/components/screens/stone-files-screen";
 import { BriefcaseIcon } from "@/components/icons/briefcase";
 import { BuildingIcon } from "@/components/icons/building";
@@ -121,12 +122,7 @@ export default function StoneFilesScreenPreview() {
         onNavigate={(href) => soon(href)()}
         onRetry={() => void toast("Your app loads the files again")}
         appName="Plain"
-        logo={
-          <svg viewBox="0 0 30 26" width="30" height="26" aria-hidden fill="currentColor">
-            <circle cx="9.5" cy="13" r="9" />
-            <path d="M21 4h2a7 7 0 0 1 7 7v4a7 7 0 0 1-7 7h-2Z" />
-          </svg>
-        }
+        logo={<PlainMark small={false} className="size-7" />}
         {...STARTS[view]}
       />
       {picker}

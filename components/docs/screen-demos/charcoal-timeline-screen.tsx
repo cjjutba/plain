@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { CharcoalTimelineScreen, type CharcoalTimelineScreenProps } from "@/components/screens/charcoal-timeline-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -51,6 +52,7 @@ export default function CharcoalTimelineScreenPreview() {
     <>
       <CharcoalTimelineScreen
         key={picked}
+        logo={<PlainMark className="size-4 text-ink" />}
         project={projects[0]}
         projects={projects}
         defaultTasks={tasks}

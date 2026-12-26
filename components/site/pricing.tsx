@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 import { COUNT } from "@/lib/catalog";
 import { ICONS } from "@/lib/icons";
-import { MARK } from "@/lib/mark";
+import { MARK } from "@/components/blocks/plain-mark";
 import { ON_SALE, PRICE } from "@/lib/pricing";
 import { PRO_COUNT, PRO_PRODUCTS } from "@/lib/pro";
 import { SCREEN_COUNT } from "@/lib/screens";

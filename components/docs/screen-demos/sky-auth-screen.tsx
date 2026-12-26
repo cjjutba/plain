@@ -1,7 +1,7 @@
 "use client";
 
 import { SkyAuthScreen, type SkyAuthStep } from "@/components/screens/sky-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { checkCode, later, useSteps } from "./shared";
 

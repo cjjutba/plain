@@ -6,7 +6,7 @@
 import { ImageResponse } from "next/og";
 
 import { colourOf } from "./design-tokens";
-import { MARK } from "./mark";
+import { MARK } from "@/components/blocks/plain-mark";
 import { kept } from "./og-kept";
 
 export const OG_SIZE = { width: 1200, height: 630 };

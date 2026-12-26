@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { PillAuthScreen, type PillAuthStep } from "@/components/screens/pill-auth-screen";
 
 import { checkCode, later, useSteps } from "./shared";
@@ -23,6 +24,7 @@ export default function PillAuthScreenPreview() {
     <>
       <PillAuthScreen
         key={picked}
+        logo={<PlainMark small={false} className="size-7" />}
         defaultStep={from}
         defaultEmail={picked && from !== "log-in" && from !== "sign-up" ? "jo@plain.dev" : ""}
         onStepChange={setAt}

@@ -25,6 +25,7 @@ export default function TermsPage() {
           </>,
         ],
         ["Plain Pro", ON_SALE ? "You buy it once or yearly. Both have everything in Pro." : "It is not on sale yet. Its own license will be here before it is."],
+        ["Live demos", "They are only for trying the Pro apps. Don't copy, host or reuse their code or design."],
         ["Paid once", "Nothing renews, and every future update is included."],
         ["Paid yearly", "It renews each year until you stop it in your account. New products and updates come while it runs. After that you keep the code you have."],
         ["Paying", "Polar sells Pro for us. It takes the payment and any tax, and its own terms are shown when you pay."],

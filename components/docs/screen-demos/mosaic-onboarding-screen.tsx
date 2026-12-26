@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { drawn, type Kind } from "@/components/docs/samples/mosaic-pictures";
 import { MosaicOnboardingScreen, type MosaicInterest, type MosaicOnboardingStep } from "@/components/screens/mosaic-onboarding-screen";
 
@@ -59,7 +60,7 @@ export default function MosaicOnboardingScreenPreview() {
     <>
       <MosaicOnboardingScreen
         key={picked}
-        logo={<span className="grid size-6 grid-cols-2 gap-[3px] *:rounded-[3px] *:bg-current"><i className="row-span-2" /><i /><i /></span>}
+        logo={<PlainMark mono className="size-7" />}
         email="jo@plain.dev"
         interests={INTERESTS}
         wall={WALL}

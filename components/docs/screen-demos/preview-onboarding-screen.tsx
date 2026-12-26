@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { PreviewOnboardingScreen, type PreviewOnboardingAnswers, type PreviewOnboardingStep } from "@/components/screens/preview-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -32,7 +33,7 @@ export default function PreviewOnboardingScreenPreview() {
     <>
       <PreviewOnboardingScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-ink" />}
+        logo={<PlainMark />}
         email="jo@plain.dev"
         defaultStep={from}
         defaultAnswers={answered(from)}

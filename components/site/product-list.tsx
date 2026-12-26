@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { FilterButton } from "./filter-button";
 import { FilterMenu } from "./filter-menu";
 import { FilterRow } from "./filter-row";
+import { useOpenedAt } from "./new-badge";
 import { Showcase, type ShowcaseItem } from "./showcase";
 
 const TABS = [
@@ -25,7 +26,7 @@ type Sort = (typeof SORTS)[number]["id"];
 /** The order a tab has until someone picks one. */
 const FIRST: Record<Tab, Sort> = { all: "picks", new: "newest" };
 
-export type ListedProduct = ShowcaseItem & { screens: number; kinds: string[]; added: string; /** It is new, which NEW_SINCE in lib/showcase.ts decides. */ fresh: boolean };
+export type ListedProduct = ShowcaseItem & { screens: number; kinds: string[]; added: string; /** It is new until then (lib/new.ts). */ newUntil?: number };
 
 const newest = (a: ListedProduct, b: ListedProduct) => Date.parse(b.added) - Date.parse(a.added);
 const ORDERS: Record<Exclude<Sort, "picks">, (a: ListedProduct, b: ListedProduct) => number> = {
@@ -50,14 +51,16 @@ function FromAddress({ onRead }: { onRead: (kind: string | null, tab: string | n
 /** The products with the row that narrows and sorts them. They come in our own order. */
 export function ProductList({ products, kinds }: { products: ListedProduct[]; kinds: readonly { id: string; label: string }[] }) {
   const [asked, setAsked] = useState<Asked>({ kind: "all", tab: "all", sort: null });
+  const now = useOpenedAt();
+  const isNew = ({ newUntil }: ListedProduct) => newUntil !== undefined && now < newUntil;
   const ofKind = (kind: string) => products.filter((product) => kind === "all" || product.kinds.includes(kind));
   /* Without a new one of this kind there is no New tab, and a link to it brings all of them. */
-  const tabOf = ({ kind, tab }: Asked): Tab => (ofKind(kind).some(({ fresh }) => fresh) ? tab : "all");
+  const tabOf = ({ kind, tab }: Asked): Tab => (ofKind(kind).some(isNew) ? tab : "all");
   const { kind } = asked;
   const tab = tabOf(asked);
   const tabs = tabOf({ ...asked, tab: "new" }) === "new" ? TABS : undefined;
-  const sorts = products.some(({ fresh }) => fresh) ? SORTS : SORTS.filter(({ id }) => id !== "newest");
-  const sort = asked.sort ?? FIRST[tab];
+  const sorts = products.some(isNew) ? SORTS : SORTS.filter(({ id }) => id !== "newest");
+  const sort = sorts.find(({ id }) => id === asked.sort)?.id ?? FIRST[tab];
 
   function pick(change: Partial<Asked>) {
     const next = { ...asked, ...change };
@@ -73,7 +76,7 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
     window.history.replaceState(null, "", url);
   }
 
-  const shown = ofKind(kind).filter(({ fresh }) => tab === "all" || fresh);
+  const shown = ofKind(kind).filter((product) => tab === "all" || isNew(product));
   if (sort !== "picks") shown.sort(ORDERS[sort]);
 
   return (
@@ -84,14 +87,14 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
             setAsked({
               kind: kinds.find(({ id }) => id === kind)?.id ?? "all",
               tab: TABS.find(({ id }) => id === tab)?.id ?? "all",
-              sort: sorts.find(({ id }) => id === sort)?.id ?? null,
+              sort: SORTS.find(({ id }) => id === sort)?.id ?? null,
             })
           }
         />
       </Suspense>
       <FilterRow
         before={<FilterMenu label="Kind of app" choices={[{ id: "all", label: "All kinds" }, ...kinds]} picked={kind} onPick={(kind) => pick({ kind })} />}
-        show={tabs && { label: "Show", choices: tabs, picked: tab, onPick: (tab: Tab) => pick({ tab }) }}
+        show={tabs && { label: "Show", newUntil: Math.max(...ofKind(kind).map(({ newUntil = 0 }) => newUntil)), choices: tabs, picked: tab, onPick: (tab: Tab) => pick({ tab }) }}
         after={<FilterMenu label="Sort" align="end" choices={sorts} picked={sort} onPick={(sort) => pick({ sort })} />}
         phone={<FilterButton groups={[{ label: "Sort", choices: sorts, picked: sort, usual: FIRST[tab], onPick: (sort) => pick({ sort: sort as Sort }) }]} />}
       />
@@ -99,7 +102,7 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
         {shown.length} {shown.length === 1 ? "app" : "apps"}
       </p>
       <div className="mt-5 sm:mt-6">
-        <Showcase eager products={sort === "screens" ? shown.map((product) => ({ ...product, note: `${product.screens} screens` })) : shown} />
+        <Showcase eager marksNew products={sort === "screens" ? shown.map((product) => ({ ...product, note: `${product.screens} screens` })) : shown} />
       </div>
     </>
   );

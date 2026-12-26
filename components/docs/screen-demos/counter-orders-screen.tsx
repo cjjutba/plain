@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { CounterOrdersScreen, type CounterOrdersScreenProps, type OrdersPlace } from "@/components/screens/counter-orders-screen";
 import { BarChartIcon } from "@/components/icons/bar-chart";
 import { BoxIcon } from "@/components/icons/box";
@@ -64,15 +65,6 @@ const LINKS = [
   { label: "Reports", href: "#reports", icon: <BarChartIcon /> },
 ];
 
-/* Not a logo of anyone, a plain shape. */
-const mark = (
-  <svg viewBox="0 0 24 24" className="size-6" fill="none">
-    <path d="M4 7h16v13H4z" fill="#ffffff" />
-    <path d="M4 7l3-4h10l3 4z" fill="#9a9a9a" />
-    <path d="M9 12h6" stroke="#0a0a0a" strokeWidth="2" />
-  </svg>
-);
-
 /* Order #1044 can't be marked as fulfilled. It goes back to how it was and says why. */
 const update: CounterOrdersScreenProps["onUpdate"] = async (order, action) => {
   await later(600);
@@ -83,8 +75,8 @@ function Shop({ view }: { view: (typeof VIEWS)[number]["value"] }) {
   const [asked, setAsked] = useState<"loading" | "loaded">();
   return (
     <CounterOrdersScreen
-      appName="Acme"
-      logo={mark}
+      appName="Plain"
+      logo={<PlainMark mono className="size-6" />}
       defaultOrders={view === "empty" ? [] : ORDERS}
       defaultPlace={PLACES[view]}
       loading={view === "loading" || asked === "loading"}

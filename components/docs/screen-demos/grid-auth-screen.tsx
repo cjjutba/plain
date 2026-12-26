@@ -1,7 +1,7 @@
 "use client";
 
 import { GridAuthScreen, type GridAuthStep } from "@/components/screens/grid-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { later, useSteps } from "./shared";
 
