@@ -3014,6 +3014,10 @@
           "path": "components/screens/apricot-table-screen.tsx",
           "type": "registry:component",
           "target": "@components/screens/apricot-table-screen.tsx"
+        },
+        {
+          "path": "components/ui/find-in-page.ts",
+          "type": "registry:ui"
         }
       ]
     },
