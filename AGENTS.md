@@ -138,7 +138,9 @@ when a task leaves you a choice.
 - `public/thumbs/`: the small pictures in the search. After new pictures in
   `public/shots/` or `public/pro/`, or a new component, run `pnpm search:pictures`
   with the site running. A name takes that one again.
-- `lib/showcase.ts`: the icon, the line and the cover of each product. Its first lines
+- `lib/product-logos.ts`: the logo of each product, a mark on a tile in the colours of its app. `components/site/product-icon.tsx`
+  and `logo-tile.tsx` draw it. Draw a new one from what the product does, readable at 20px and in one colour, and like no known logo.
+- `lib/showcase.ts`: the line and the cover of each product. Its first lines
   say how to add a product. `ORDER` in it has the order and the pictures of the products page, and
   "More products" on the page of a product. A product that is not there comes last.
 - `lib/pricing.ts`: what Pro costs, once and yearly, and whether it is on sale. CJ

@@ -37,7 +37,7 @@ type TheirProduct = {
 };
 
 /* The screen that says most about a product. Without a line here, it is the one its first flow starts on. */
-const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen", parley: "parley-form-screen", coffer: "coffer-home-screen", gantry: "gantry-service-screen", tender: "tender-payment-screen" };
+const COVERS: Record<string, string> = { loft: "loft-chat-screen", latch: "latch-overview-screen", alcove: "alcove-feed-screen", weft: "weft-overview-screen", sorrel: "sorrel-visit-screen", vane: "vane-home-screen", parley: "parley-form-screen", coffer: "coffer-home-screen", gantry: "gantry-service-screen", tender: "tender-payment-screen", trellis: "trellis-calendar-screen" };
 
 /* The same for a set. The sets come in this order, what most products need first, and a new one after them. */
 const SET_COVERS: Record<string, string> = {
@@ -98,7 +98,7 @@ function groupsOf(product: TheirProduct): ProProduct["groups"] {
 }
 
 /* Still being built in Plain Pro. The site shows a product once it is finished, so its line goes away then. */
-const UNFINISHED = ["trellis"];
+const UNFINISHED: string[] = [];
 
 async function productsOf(folder: string): Promise<ProProduct[]> {
   const { PRODUCTS = [] } = await load<{ PRODUCTS: TheirProduct[] }>(folder, "lib/products.ts");

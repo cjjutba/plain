@@ -27,8 +27,6 @@ export function useTurns<T extends Element>(every: number, delay = 0) {
  * behind it, so no edge ever runs across it.
  */
 const MOVES = {
-  /* For a sign on a tile. The tile stands still, and the old sign is gone before the new one is there. */
-  sign: { now: "duration-500 delay-150", next: "scale-75 opacity-0", old: "scale-75 opacity-0 duration-200" },
   /* For a picture. The new one settles over the old one, which stays whole until it is covered. */
   fade: { now: "z-1 duration-900", next: "scale-[1.04] opacity-0", old: "opacity-0 duration-0 delay-900" },
   /* For a sheet that comes from under the edge of its card, while the old one steps back. */

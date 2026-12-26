@@ -84,6 +84,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useParts } from "@/components/ui/find-in-page"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
@@ -5153,15 +5154,21 @@ type CardsProps = { table: WorkbookTable; view: TableView; fields: TableField[];
 function Gallery({ table, view, fields, records, lookup }: CardsProps) {
   const { openRecord, renderFile, can, store } = useKit()
   const open = useLatest((id: string) => openRecord({ table: table.id, record: id }))
+  const { drawn, end, more } = useParts(records.length)
   return (
     <div className="absolute inset-0 overflow-y-auto bg-canvas p-4 pb-20">
       <ul aria-label={view.name} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,268px),1fr))] gap-4">
-        {records.map((record) => (
-          <li key={record.id} className="[contain-intrinsic-size:auto_480px] [content-visibility:auto] -m-2 p-2">
+        {records.slice(0, drawn).map((record) => (
+          <li key={record.id} className="-m-2 p-2">
             <RecordCard record={record} fields={fields} cover={view.cover} tone={toneOf(table, view, record)} lookup={lookup} renderFile={renderFile} wide onOpen={open} />
           </li>
         ))}
       </ul>
+      {drawn < records.length && (
+        <button ref={end} type="button" className="mx-auto mt-4 flex h-9 items-center rounded-full bg-surface px-4 shadow-(--elev-card) hover:bg-hover focus-ring max-sm:h-12" onClick={more}>
+          Show more
+        </button>
+      )}
       {can.add && (
         <button
           type="button"

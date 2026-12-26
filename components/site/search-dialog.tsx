@@ -28,6 +28,7 @@ import { useLibrary } from "@/lib/use-library";
 import { cn } from "@/lib/utils";
 
 import { useCloseOnLeave } from "./leave";
+import { LogoTile } from "./logo-tile";
 import { useLook } from "./look";
 import { ProBadge } from "./pro-badge";
 import { Thumb } from "./thumb";
@@ -469,7 +470,7 @@ function Body({ onOpenChange, query, onQueryChange }: Props) {
                       {lately.map(({ key, words, entry }) =>
                         entry ? (
                           <Link key={key} href={key} prefetch={false} onClick={onOpen} {...optionProps(optionId("recent", key))} className={CHIP}>
-                            {entry.shapes ? <Shapes entry={entry} className="size-4 text-ink-2" /> : <KindIcon kind={sectionOf(entry.kind)} />}
+                            {entry.logo ? <LogoTile logo={entry.logo} className="size-5" /> : entry.shapes ? <Shapes entry={entry} className="size-4 text-ink-2" /> : <KindIcon kind={sectionOf(entry.kind)} />}
                             {entry.title}
                             {entry.pro && <ProBadge small />}
                           </Link>
@@ -574,9 +575,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
   if (layout === "marks")
     return (
       <span className="grid justify-items-center gap-2 px-1 pt-3 pb-2.5">
-        <span className="grid size-11 place-items-center rounded-[12px] bg-ink text-page">
-          <Shapes entry={entry} className="size-1/2" />
-        </span>
+        {entry.logo && <LogoTile logo={entry.logo} />}
         <span className="w-full truncate text-center text-[12.5px]">{entry.title.replace(/ app$/, "")}</span>
         <ProBadge small className="my-0" />
       </span>
