@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { FocusOnboardingScreen, type FocusOnboardingStep } from "@/components/screens/focus-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -26,6 +27,7 @@ export default function FocusOnboardingScreenPreview() {
     <div className="relative">
       <FocusOnboardingScreen
         key={picked}
+        logo={<PlainMark small={false} />}
         className="max-sm:pb-13"
         email="jo@plain.dev"
         urlPrefix="plain.dev/"

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { GalleryAuthScreen, type GalleryAuthStep } from "@/components/screens/gallery-auth-screen";
 
 import { later, useSteps } from "./shared";
@@ -25,6 +26,7 @@ export default function GalleryAuthScreenPreview() {
     <>
       <GalleryAuthScreen
         key={picked}
+        logo={<PlainMark small={false} className="size-10" />}
         defaultStep={from}
         defaultEmail={from === "create-password" || from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
         onStepChange={setAt}

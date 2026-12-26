@@ -9,7 +9,7 @@ import { ACCOUNTS_ON } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
 import { useCloseOnLeave } from "./leave";
-import { PlainMark } from "./logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { ThemeSeg } from "./look";
 import { BAR, type LibraryPage, type NavPage } from "./main-nav";
 
@@ -60,7 +60,7 @@ export function PhoneMenu({ open, onOpenChange, from, button, library, pages, ch
           >
             <div className="flex h-[46px] items-center pt-px pl-4">
               <Link href="/" className="flex items-center gap-2 rounded-md text-[16px] font-semibold tracking-[-0.015em] focus-ring">
-                <PlainMark />
+                <PlainMark className="size-[22px]" />
                 Plain
               </Link>
             </div>

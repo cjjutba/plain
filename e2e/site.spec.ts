@@ -387,13 +387,34 @@ test.describe("desktop", () => {
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
     /* The page has an order of its own, so the pictures beside each other differ. */
     await expect(cards).toHaveCount(products.length);
-    /* Each one says that it is Pro. */
-    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
+    /* Each one says that it is Pro, and some that they are new. */
+    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ").replace(/ New$/, "")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
     await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
+  });
+
+  test("a product is new for 14 days, and nothing says so after that", async ({ page }) => {
+    const main = page.getByRole("main");
+    const tab = main.getByRole("button", { name: "New", exact: true });
+    const badge = main.locator(".new-badge");
+    await page.clock.setFixedTime("2027-01-09T09:23Z");
+    await open(page, "/products");
+    await tab.press("Enter");
+    await expect(main.getByRole("listitem").filter({ hasText: "Booking app" })).toBeVisible();
+    await expect(badge.first()).toBeVisible();
+    await open(page, "/products/booking-app");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*New$/);
+    await page.clock.setFixedTime("2027-01-09T09:25Z");
+    await open(page, "/products/booking-app");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*$/);
+    /* An old link to the tab brings all of them. */
+    await open(page, "/products?show=new");
+    await expect(main.getByRole("link", { name: /^AI assistant app/ })).toBeVisible();
+    await expect(tab).toHaveCount(0);
+    await expect(badge).toHaveCount(0);
   });
 
   test("the products page narrows and sorts, and Back brings the same list", async ({ page }) => {
@@ -468,7 +489,7 @@ test.describe("desktop", () => {
   });
 
   test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
-    /* Every product shows its video at the size of a computer, so the pictures of that size are behind "View preview". */
+    /* Every product shows its video on its page, so its pictures are behind "View preview". */
     const through = async (inside: Locator) => {
       const now = inside.getByRole("status");
       const first = (await now.textContent())!;
@@ -478,16 +499,12 @@ test.describe("desktop", () => {
       await inside.getByRole("button", { name: "Back to the page before" }).click();
       await expect(now).toHaveText(first);
     };
-    await open(page, "/products/payments-app#flows");
-    /* The switch is beside the tabs, and brings the preview back from another one. */
-    await page.getByRole("radio", { name: "Desktop" }).click();
-    await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("radio", { name: "Phone" }).click();
-    const preview = page.getByRole("tabpanel", { name: "Preview" });
-    await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
-    await through(preview);
     await open(page, "/try/payments-app");
-    await through(page.getByRole("main"));
+    const main = page.getByRole("main");
+    await through(main);
+    await page.getByRole("radio", { name: "Phone" }).click();
+    await expect(main.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
+    await through(main);
   });
 
   test("the tabs of a product share one row with View preview, which ends at the right edge", async ({ page }) => {
@@ -508,7 +525,7 @@ test.describe("desktop", () => {
     }
   });
 
-  test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
+  test("the video of a product plays, and stops with its button", async ({ page }) => {
     await open(page, "/products/ai-assistant-app");
     const preview = page.getByRole("tabpanel", { name: "Preview" });
     const video = preview.locator("video");
@@ -522,9 +539,6 @@ test.describe("desktop", () => {
     await expect.poll(plays).toBe(true);
     await preview.getByRole("button", { name: "Pause the video" }).press("Enter");
     await expect.poll(plays).toBe(false);
-    await page.getByRole("radio", { name: "Phone" }).click();
-    await expect(video).toHaveCount(0);
-    await expect(preview.getByRole("img", { name: /on a phone$/ })).toBeVisible();
   });
 
   test("a page of a product with no links on it has a button to the next one", async ({ page }) => {
@@ -1165,7 +1179,7 @@ test("the search on the home page types its words, the row shows what it finds, 
   await search.getByRole("region").scrollIntoViewIfNeeded();
   await expect(button).toHaveAccessibleName("Search for Sign in");
   await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
-  const shows = search.locator("span[data-find]").filter({ visible: true });
+  const shows = button.locator("span[data-find]").filter({ visible: true });
   let whole = "Sign in";
   const does = async () => {
     const [all, some] = [await words(), await shows.textContent()];
@@ -1182,7 +1196,11 @@ test("the search on the home page types its words, the row shows what it finds, 
   const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => one.checkVisibility() && getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
   await expect.poll(async () => (await drawn()).length).toBe(1);
   const [shown] = await drawn();
-  await expect(search.locator(`span[data-find="${shown}"]`)).toHaveText(found);
+  await expect(button.locator(`[data-find="${shown}"]`)).toHaveText(found);
+  /* The title says it too, and reads as one title that stays. */
+  const ends = { "Sign in": "a sign in page.", Checkout: "a checkout.", Onboarding: "onboarding.", Booking: "a booking page.", Money: "a money page." };
+  await expect(search.locator(`h2 [data-find="${shown}"]`)).toHaveText(ends[found as keyof typeof ends]);
+  await expect(search.getByRole("heading", { level: 2 })).toHaveAccessibleName("Every app needs a sign in page. Yours is already built.");
   const link = (await search.getByRole("link").first().getAttribute("href"))!;
   await standsStill(page);
   const left = await rowAt(page);
@@ -1191,7 +1209,7 @@ test("the search on the home page types its words, the row shows what it finds, 
   await page.addInitScript(() => {
     const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
     const look = () => {
-      const now = [...document.querySelectorAll<HTMLElement>("#search span[data-find]")].find((one) => getComputedStyle(one).display !== "none" && getComputedStyle(one).opacity !== "0")?.dataset.find;
+      const now = [...new Set([...document.querySelectorAll<HTMLElement>("#search span[data-find]")].filter((one) => getComputedStyle(one).display !== "none" && getComputedStyle(one).opacity !== "0").map((one) => one.dataset.find))].join();
       if (now && seen.length < 20) seen.push(now);
       requestAnimationFrame(look);
     };

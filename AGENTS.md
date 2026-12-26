@@ -35,8 +35,8 @@ when a task leaves you a choice.
 - `components/ui/`: the components that ship. Each one is a `registry.json`
   item. `pnpm registry:build` writes `public/r/`, and `pnpm build` runs it
   first.
-- `components/blocks/`: what several screens share, which is the sign in buttons. It
-  ships with them and is not listed anywhere. There are no free blocks: the ones on
+- `components/blocks/`: what several screens share, which is the sign in buttons and the logo. They
+  ship with the screens and are not listed anywhere. There are no free blocks: the ones on
   `/blocks` are parts of the Pro products.
 - `components/screens/`: the screens that ship, one file each, built from
   `components/ui/`. Their names end in `-screen`, so they never clash with
@@ -72,10 +72,9 @@ when a task leaves you a choice.
 - `components/docs/icon-outlines.ts`: the drawing of an icon as data. `/icons` sends
   every outline this way. The code of the icons loads when someone reaches for
   another style.
-- `lib/mark.ts`: the Plain mark as paths. `components/site/logo.tsx` draws it
-  (`Logo`, and `PlainMark` alone) and so does `lib/og.tsx`. `app/icon.svg`,
-  `app/favicon.ico` and `app/apple-icon.png` are the same drawing, so change them
-  together.
+- `components/blocks/plain-mark.tsx`: the Plain logo, and the only place it is drawn. `PlainMark` takes the size and
+  colour of the text around it, with the stone in `--brand`, `mono` makes it one colour and `PlainTile` puts it on a tile. The header, shared
+  links and every screen use it, and it ships with the screens. `docs/LOGO.md` has the steps to change it.
 - `components/site/kit-providers.tsx`: the tooltips and toasts around live
   parts. The layouts of the pages that show some use it. The list on `/icons`, the docs and
   the design system have none, so they stay lighter.
@@ -125,8 +124,9 @@ when a task leaves you a choice.
   things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
   `stays` the row stays under the bar while the list scrolls. On a phone the row is one line, and
   `filter-button.tsx` has what is at its right end, behind one button. `product-list.tsx` puts them to work on the products
-  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed,
-  and `NEW_SINCE` which are new.
+  page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
+- `lib/new.ts`: how many days a product is new. Its badge (`components/site/new-badge.tsx`), the New tab and the
+  "Newest" sort go by it and go away by themselves, in the browser. A new product needs only its real `added` time.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
 - `lib/library.ts`: everything there is, free and Pro, as one list. The
@@ -320,7 +320,8 @@ when a task leaves you a choice.
 - Such a screen covers the whole flow, with its errors, waits and last step,
   not only the first page. One install brings all of it.
 - Never ship the product's brand: no name, logo, illustration, photo,
-  marketing copy or font that is not free. The brand on it is Plain. The
+  marketing copy or font that is not free. The brand on it is Plain, so its demo passes
+  `PlainMark` as the logo and never a shape of its own. The
   registry name says what it looks like (`pill-auth-screen`).
 - Its look is a list of Plain's tokens set again on the screen's outer
   element, light and dark, with `data-density` on that element so the derived

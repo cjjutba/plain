@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { BarChartIcon } from "@/components/icons/bar-chart";
 import { UserPlusIcon } from "@/components/icons/user-plus";
 import { VideoIcon } from "@/components/icons/video";
@@ -40,16 +41,6 @@ const PLACES: Record<string, CrmPlace> = {
 const PANELS: Record<string, CrmPanel> = { column: "column", filter: "filter", command: "command", create: "create", compose: "compose" };
 const links = LINKS({ calls: <VideoIcon size={14} />, reports: <BarChartIcon size={14} /> });
 
-function Logo() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden className="shrink-0">
-      <rect width="24" height="24" rx="7" className="fill-ink" />
-      <path d="M7 8.5h10v7H7z" className="fill-page" />
-      <path d="M10 10.5v3M14 10.5v3" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 export default function RecordCrmScreenPreview() {
   const wide = useWide();
   const { view, picked, picker } = useViews(VIEWS, wide === false ? "above-bar" : "bottom-right");
@@ -61,8 +52,8 @@ export default function RecordCrmScreenPreview() {
     <>
       <RecordCrmScreen
         key={`${view}-${picked}-${tries}`}
-        appName="Acme"
-        logo={<Logo />}
+        appName="Plain"
+        logo={<PlainMark className="size-6" />}
         companies={bare ? undefined : COMPANIES}
         people={bare ? undefined : PEOPLE}
         deals={bare ? undefined : DEALS}

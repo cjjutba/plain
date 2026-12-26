@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { ChunkyOnboardingScreen, type ChunkyOnboardingStep } from "@/components/screens/chunky-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -29,7 +30,7 @@ export default function ChunkyOnboardingScreenPreview() {
     <>
       <ChunkyOnboardingScreen
         key={picked}
-        logo={<span className="size-[0.9em] rounded-[0.3em] bg-(--face)" />}
+        logo={<PlainMark small={false} />}
         homeHref="#"
         defaultStep={from}
         defaultAnswers={from === "subject" ? undefined : { subject: "es" }}

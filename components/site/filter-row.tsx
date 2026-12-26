@@ -16,17 +16,19 @@ type Group<T extends string> = {
   picked?: T;
   /** For a link, what a plain press does in place of opening its address. */
   onPick?: (id: T) => void;
+  /** The group is only there while something is new, which is until then (lib/new.ts). */
+  newUntil?: number;
 };
 
 /** The one look of everything in the row, and of tabs anywhere on the site: words in a pill, which is filled on the picked one. */
 export const PILL =
   "inline-flex h-9 shrink-0 items-center rounded-pill px-3 sm:px-3.5 text-[14px] font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink focus-ring-inset aria-pressed:bg-fill aria-pressed:text-ink aria-selected:bg-fill aria-selected:text-ink aria-[current]:bg-fill aria-[current]:text-ink";
 
-function Choices<T extends string>({ group: { label, choices, picked, onPick }, className }: { group: Group<T>; className?: string }) {
+function Choices<T extends string>({ group: { label, choices, picked, onPick, newUntil }, className }: { group: Group<T>; className?: string }) {
   /* On a phone the row can be wider than its room. */
   const row = useKeepInRow<HTMLDivElement>("[aria-pressed=true],[aria-current]", picked ?? "");
   return (
-    <div ref={row} role="group" aria-label={label} className={cn("flex max-w-full min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
+    <div ref={row} role="group" aria-label={label} data-new={newUntil} className={cn("flex max-w-full min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
       {choices.map((choice) =>
         choice.href ? (
           <Link

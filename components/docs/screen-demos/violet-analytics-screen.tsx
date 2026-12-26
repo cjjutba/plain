@@ -1,10 +1,11 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { BOARDS, EVENT_INFO, EVENTS, ME, NOTES, NOW, PEOPLE, PROPERTIES, REPORTS, USERS } from "@/components/docs/samples/violet-analytics-screen";
 import { VioletAnalyticsScreen, type VioletAnalyticsScreenProps } from "@/components/screens/violet-analytics-screen";
 import { toast } from "@/components/ui/toast";
 
-import { RingMark, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Report" },
@@ -60,7 +61,7 @@ export default function VioletAnalyticsScreenPreview() {
         project="Acme"
         projectNote="Sample data"
         appName="Plain"
-        logo={<RingMark />}
+        logo={<PlainMark className="size-5" />}
         upgradeHref="/plans"
         setupHref="/setup"
         defaultPage={{ at: "report", id: "growth" }}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { BoxIcon } from "@/components/icons/box";
 import { LayersIcon } from "@/components/icons/layers";
 import { TargetIcon } from "@/components/icons/target";
@@ -62,7 +63,7 @@ export default function FocusIssuesScreenPreview() {
         projects={PROJECTS}
         me={ME}
         team={{ name: "Order book", key: "AC", icon: <Loaf /> }}
-        logo={<span className="grid size-5 place-items-center rounded-[6px] bg-ink text-[10px] text-page">P</span>}
+        logo={<PlainMark className="size-5" />}
         links={[
           {
             title: "Workspace",

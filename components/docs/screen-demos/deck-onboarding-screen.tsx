@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { DeckOnboardingScreen, type DeckOnboardingStep } from "@/components/screens/deck-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -29,7 +30,7 @@ export default function DeckOnboardingScreenPreview() {
     <>
       <DeckOnboardingScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-white" />}
+        logo={<PlainMark mono className="size-[1.15em]" />}
         defaultStep={from}
         defaultAnswers={LATER.includes(from) ? { picks: PICKS, storeName: from === "done" ? "Acme" : "" } : undefined}
         onStepChange={setAt}

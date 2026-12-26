@@ -9,6 +9,7 @@ import * as React from "react"
 
 import { problemIn, useCall, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { OrDivider, ProviderButtons, type Provider } from "@/components/blocks/provider-buttons"
 import { ArrowRightIcon } from "@/components/icons/arrow-right"
 import { EyeIcon } from "@/components/icons/eye"
@@ -225,7 +226,7 @@ function DialogAuthScreen({
     done()
   }
 
-  const mark = logo ?? <Mark />
+  const mark = logo ?? <PlainMark small={false} />
   const address = email || "your address"
 
   function logoLink(size: "small" | "large" | "mark") {
@@ -1254,16 +1255,6 @@ function Problem({ children, id, className }: { children?: React.ReactNode; id?:
     <p id={id} role="alert" className={cn("text-[14px] leading-5 text-danger", className)}>
       {children}
     </p>
-  )
-}
-
-/** The mark when none is given. */
-function Mark() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
-      <rect x="2.5" y="2.5" width="19" height="19" rx="7" />
-      <circle cx="12" cy="12" r="4" />
-    </svg>
   )
 }
 

@@ -45,15 +45,6 @@ const STARTS: Record<string, PaperDocsScreenProps> = {
   error: { pages: [], error: "The server did not answer. Nothing you wrote is lost." },
 };
 
-function Mark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-5 text-ink" aria-hidden>
-      <rect width="24" height="24" rx="6" fill="currentColor" />
-      <path d="M7 17V7h6l4 4v6z" className="fill-(--page)" />
-    </svg>
-  );
-}
-
 export default function PaperDocsScreenPreview() {
   const [open, setOpen] = React.useState("fold");
   const wide = useWide();
@@ -63,7 +54,6 @@ export default function PaperDocsScreenPreview() {
       <PaperDocsScreen
         key={`${view}-${picked}`}
         appName="Plain"
-        logo={<Mark />}
         workspace={{ name: "Acme" }}
         me={ME}
         people={PEOPLE}

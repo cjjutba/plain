@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { RailOnboardingScreen, type RailAnswers, type RailOnboardingStep, type RailPhoto } from "@/components/screens/rail-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -108,7 +109,7 @@ export default function RailOnboardingScreenPreview() {
     <>
       <RailOnboardingScreen
         key={picked}
-        logo={<span className="size-[0.8em] rotate-45 rounded-[0.2em] border-[0.14em] border-current" />}
+        logo={<PlainMark small={false} />}
         personName="Jo Rivera"
         defaultStep={from}
         defaultAnswers={draftFor(past)}

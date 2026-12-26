@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { PlumOnboardingScreen, type PlumOnboardingAnswers, type PlumOnboardingStep } from "@/components/screens/plum-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -31,7 +32,7 @@ export default function PlumOnboardingScreenPreview() {
     <>
       <PlumOnboardingScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-(--plum-ink)" />}
+        logo={<PlainMark />}
         email="jo@plain.dev"
         domain="plain.dev"
         inviteLink="https://plain.dev/join/acme"

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { MidnightOnboardingScreen, type MidnightAddress, type MidnightOnboardingStep } from "@/components/screens/midnight-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -40,6 +41,7 @@ export default function MidnightOnboardingScreenPreview() {
     <>
       <MidnightOnboardingScreen
         key={picked}
+        logo={<PlainMark mono />}
         person={{ name: "Jo Rivera", email: "jo@plain.dev" }}
         defaultStep={from}
         /* A step in the middle starts with what came before it. An app can guess the country from the address. */
