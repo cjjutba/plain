@@ -2,14 +2,18 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { expect, test } from "vitest";
 
 import { FORWARDED, forwardedPath } from "@/lib/accounts";
+import { POST } from "@/app/mcp/route.server";
+import { ICONS, ICON_CATEGORIES } from "@/lib/icons";
 import nextConfig from "@/next.config";
+import { PAGES } from "@/lib/pack-pages";
 import { answerFromPack, packOf } from "@/lib/packs";
 import { answerPart } from "@/lib/ranges";
-import { headers, packPages, redirectLines, shareParts } from "@/scripts/cloudflare";
+import { headers, packPages, redirectLines, shareParts, worker } from "@/scripts/cloudflare";
 
 test("a choice in a redirect is one line each, and a rest of a path is a splat", () => {
   expect(
@@ -149,3 +153,29 @@ test("a browser keeps every folder of pictures for a day, on both hosts", async 
     expect(cloudflare).toContain(`/${name}/*\n  Cache-Control: ${rule.headers[0].value}`);
   }
 });
+
+test("the Worker starts without the code of the icons and what Pro holds, and answers the same", async () => {
+  const to = mkdtempSync(join(tmpdir(), "plain-worker-"));
+  const inside = await worker(to);
+  expect(inside.filter((file) => /^(components\/icons\/(?!icon)|components\/docs\/icon-drawings|content\/pro\/)/.test(file))).toEqual([]);
+
+  const built = (await import(/* @vite-ignore */ pathToFileURL(join(to, "worker.js")).href)).default;
+  const ask = (name: string) =>
+    new Request("https://plain.test/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_icon", arguments: { name } } }),
+    });
+  for (const { id } of ICON_CATEGORIES) {
+    const { name } = ICONS.find((icon) => icon.category === id)!;
+    const answer = await (await built.fetch(ask(name), {})).text();
+    expect(answer, name).toContain("<svg");
+    expect(answer, name).toBe(await (await POST(ask(name))).text());
+  }
+
+  /* The list of pages is finished too, so the last one is still found in its pack. */
+  const asked: string[] = [];
+  const ASSETS = { fetch: async (request: Request) => (asked.push(new URL(request.url).pathname), new Response(null, { status: 404 })) };
+  await expect(built.fetch(new Request(`https://plain.test${PAGES.at(-1)}`), { ASSETS })).rejects.toThrow("404");
+  expect(asked).toEqual([packOf(PAGES.at(-1)!)]);
+}, 60_000);

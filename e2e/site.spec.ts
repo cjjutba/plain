@@ -1138,7 +1138,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test("the search on the home page changes its words, the row shows what it finds, and a reload goes on from there", async ({ page }) => {
+test("the search on the home page types its words, the row shows what it finds, and a reload goes on from there", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
   const search = page.locator("#search");
@@ -1147,10 +1147,20 @@ test("the search on the home page changes its words, the row shows what it finds
   await search.getByRole("region").scrollIntoViewIfNeeded();
   await expect(button).toHaveAccessibleName("Search for Sign in");
   await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
+  /* It types them a letter at a time. This stops it right then, so the reload has these words for a while. */
+  const shows = search.locator("span[data-find]").filter({ visible: true });
+  let whole = "Sign in";
+  await expect
+    .poll(async () => {
+      const [all, some] = [await words(), await shows.textContent()];
+      if (some === all) whole = all;
+      return all !== whole && some !== all && all.startsWith(some!);
+    }, { intervals: [30], timeout: 20_000 })
+    .toBe(true);
   await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const found = await words();
   /* What someone sees is the words and the pictures of this search, whole. */
-  const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
+  const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => one.checkVisibility() && getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
   await expect.poll(async () => (await drawn()).length).toBe(1);
   const [shown] = await drawn();
   await expect(search.locator(`span[data-find="${shown}"]`)).toHaveText(found);
@@ -1201,6 +1211,32 @@ test("the screens on the home page stay still for less motion, and the keyboard 
     await page.mouse.wheel(1000, 0);
     await expect(row.getByRole("listitem").last()).toBeInViewport({ ratio: 0.8, timeout: 100 });
   }).toPass();
+});
+
+test("the tiles on the home page move by themselves, and stand still for less motion and for the button", async ({ page }) => {
+  /* Everything that can move in the tiles: where each part is and how much of it shows. */
+  const looks = () => page.locator("#library ul").evaluate((list) => [...list.querySelectorAll("span, [role=switch]")].map((one) => [getComputedStyle(one).translate, getComputedStyle(one).opacity, one.getAttribute("aria-checked")].join()).join(";"));
+  const stands = () =>
+    expect
+      .poll(async () => {
+        const before = await looks();
+        await page.waitForTimeout(1500);
+        return (await looks()) === before;
+      }, { timeout: 15_000 })
+      .toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/");
+  await page.locator("#library ul").scrollIntoViewIfNeeded();
+  await stands();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const start = await looks();
+  await expect.poll(looks).not.toBe(start);
+  /* An icon plays its own motion, one at a time. */
+  await page.locator("#library").getByRole("link", { name: "Icons", exact: true }).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator("#library svg").evaluateAll((all) => all.some((svg) => svg.getAnimations({ subtree: true }).length > 0)), { intervals: [50] }).toBe(true);
+  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await page.locator("#library ul").scrollIntoViewIfNeeded();
+  await stands();
 });
 
 test("the film on the home page plays by itself, and one button stops it", async ({ page }) => {

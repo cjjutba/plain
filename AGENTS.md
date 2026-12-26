@@ -157,9 +157,10 @@ when a task leaves you a choice.
   files are in `public/home/`, filmed from the products in the private repository by `kit/scripts/product-video/home.ts`.
 - `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/home-*.tsx`: the rest of the landing page, from the top: what turns over in the headline
-  (`home-swap`), a search that changes its words over a row of screens (`home-search`, and `lib/finds-script.ts` so a reload goes on where it was), a tile for each
+  (`home-swap`), a search that types itself over a row of screens (`home-search`, and `lib/finds-script.ts` so a reload goes on where it was), a tile for each
   kind of thing (`home-kinds`, `home-parts`), the line and the talk for an agent (`home-agent`) and the
-  fan at the end (`home-fan`). What they show is picked in `app/(site)/page.tsx`. They show pictures: the
+  fan at the end (`home-fan`). Each tile moves in a way of its own: `home-deck` for the products, `home-icons`, `home-parts`, and
+  the `move` of `home-swap` for the others. What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
   read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, for less motion and with the button.
 - `public/shots/`: pictures of the free screens. The home page and the

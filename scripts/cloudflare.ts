@@ -17,13 +17,14 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { gzip as gzipWithCallback } from "node:zlib";
 
-import { build } from "esbuild";
+import { build, type Plugin } from "esbuild";
 
-import { drawingsOf } from "../components/docs/icon-outlines";
+import { drawingOf, drawingsOf } from "../components/docs/icon-outlines";
 import nextConfig from "../next.config";
 import { componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
 import { cardFiles } from "../lib/cards";
 import { COMPONENTS } from "../lib/catalog";
+import { PAGES } from "../lib/pack-pages";
 import { packOf, writePack } from "../lib/packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
 import { highlighted } from "../lib/highlight";
@@ -175,11 +176,40 @@ export function headers(files: string[], everywhere: Header[]) {
   ].join("\n\n");
 }
 
-async function worker() {
-  rmSync(WORKER, { recursive: true, force: true });
-  await build({
+/*
+ * A Worker that slept runs all of its code before it answers anything, also for the page of an
+ * icon or a question about an account. So what the build can work out goes in finished: the
+ * pages in packs as a list, and each drawing as text that is read when its icon is asked for.
+ *
+ * The MCP server itself still starts with the rest. The start has a limit of its own, a second, and
+ * an import() inside a request would put it on the first one to /mcp, which may take 10 ms.
+ */
+const FINISHED: Record<string, () => string> = {
+  "lib/pack-pages.ts": () => `export const PAGES = ${JSON.stringify(PAGES)};`,
+  "components/docs/icon-outlines.ts": () => `
+    const drawn = ${JSON.stringify(Object.fromEntries(ICONS.map(({ name }) => [name, JSON.stringify(drawingOf(name).drawing)])))};
+    export const drawingOf = (name) => ({ drawing: JSON.parse(drawn[name]) });`,
+};
+const finished: Plugin = {
+  name: "finished",
+  setup({ onLoad, onResolve }) {
+    onLoad({ filter: /\.ts$/ }, ({ path }) => {
+      const make = FINISHED[relative(process.cwd(), path).replaceAll("\\", "/")];
+      return make && { contents: make(), loader: "js" };
+    });
+    /* Only llms.txt needs what Pro holds, and that is a file. Without this its two large lists come along unused. */
+    onResolve({ filter: /^@\/lib\/pro$/ }, () => ({ path: join(process.cwd(), "lib/pro.ts"), sideEffects: false }));
+  },
+};
+
+/** Bundles the Worker, and says which files are in it. */
+export async function worker(to = WORKER) {
+  rmSync(to, { recursive: true, force: true });
+  const { metafile } = await build({
     entryPoints: ["cloudflare-worker.ts"],
-    outfile: join(WORKER, "worker.js"),
+    outfile: join(to, "worker.js"),
+    plugins: [finished],
+    metafile: true,
     bundle: true,
     minify: true,
     format: "esm",
@@ -192,11 +222,12 @@ async function worker() {
       ...Object.fromEntries(["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_PREVIEW", "NEXT_PUBLIC_ACCOUNTS"].map((name) => [`process.env.${name}`, JSON.stringify(process.env[name] ?? "")])),
     },
   });
-  for (const folder of ["components/ui", "components/blocks", "components/screens", "components/icons"]) cpSync(folder, join(WORKER, folder), { recursive: true });
+  for (const folder of ["components/ui", "components/blocks", "components/screens", "components/icons"]) cpSync(folder, join(to, folder), { recursive: true });
   for (const file of nextConfig.outputFileTracingIncludes!["/mcp"].filter((file) => /^\.\/lib|\.css$/.test(file))) {
-    if (file.includes("*")) cpSync("lib", join(WORKER, "lib"), { recursive: true, filter: (path) => path === "lib" || /^lib[/\\][^/\\]+\.tsx?$/.test(path) });
-    else cpSync(file, join(WORKER, file));
+    if (file.includes("*")) cpSync("lib", join(to, "lib"), { recursive: true, filter: (path) => path === "lib" || /^lib[/\\][^/\\]+\.tsx?$/.test(path) });
+    else cpSync(file, join(to, file));
   }
+  return Object.values(metafile.outputs).flatMap(({ inputs }) => Object.keys(inputs));
 }
 
 async function main() {

@@ -42,6 +42,10 @@ server, so `scripts/cloudflare.ts` does those parts:
   packs in `out/packs/`, eight pages in one. The Worker takes a file out of its pack at the address
   it always had (`lib/packs.ts`). Such a page adds an eighth of a file, so thousands more fit. The
   headers are in the pack with each file.
+- A Worker that slept runs all of its code before its first answer, whatever is asked. So the script
+  puts the list of the pages in packs, and the drawings of the icons, in it finished
+  (`FINISHED`). A large list or a package that `/mcp` starts to use makes every
+  first answer slower, so look at the size of `.cloudflare/worker.js` after such a change.
 - Cloudflare sends a file whole, and Safari plays a video only from a server that sends parts. So the
   Worker answers for the videos (`lib/ranges.ts`). A new folder with videos needs a line in `wrangler.jsonc`.
 - A page that doesn't exist answers 404 without `proxy.ts`, because there is no file.

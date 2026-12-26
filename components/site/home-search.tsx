@@ -22,6 +22,9 @@ export type HomeQuery = { words: string; finds: Find[] };
 /* In milliseconds: from one search to the next, and how long the change takes. globals.css has the moves. */
 const EVERY = 4000;
 const TURN = 700;
+/* A letter typed, and one taken away. */
+const TYPE = 60;
+const ERASE = 24;
 
 const COPIES = [0, 1, 2];
 const isWide = (n: number) => n % 2 === 0;
@@ -48,16 +51,31 @@ function read(many: number): FindsAt | undefined {
 /** The very pictures that come next, ready to be painted. After a while it goes on without them. */
 const ready = (pictures: HTMLImageElement[]) => Promise.race([Promise.allSettled(pictures.map((one) => one.decode())), new Promise((done) => setTimeout(done, 3000))]);
 
+/** Counts from 0 to `to` with an even beat, however busy the page is. It stops when `over` says so. */
+const count = (to: number, beat: number, over: () => boolean, each: (n: number) => void) =>
+  new Promise<void>((done) => {
+    const begin = performance.now();
+    const step = () => {
+      if (over()) return done();
+      const n = Math.min(to, Math.floor((performance.now() - begin) / beat));
+      each(n);
+      if (n < to) requestAnimationFrame(step);
+      else done();
+    };
+    step();
+  });
+
 /** What the row shows, what it goes to and what it leaves. All of them are in the page, and only these are drawn. What it left stays under it, in case a picture is late. */
 type Turn = { at: number; next?: number; old?: number };
 const showOf = (n: number, { at, next, old }: Turn) => (n === at ? (old === undefined ? "now" : "come") : n === old ? "old" : n === next ? "next" : undefined);
 
 /**
- * A search that changes its words every few seconds, over a row of screens that moves all the time and
+ * A search that types something else every few seconds, over a row of screens that moves all the time and
  * turns into what the words find. The words are a button that opens the search
  * of the site, and every picture is a link.
  *
- * The next pictures are in place before their turn, unseen, so the change is one fade. The order is
+ * The next pictures are in place before their turn, unseen, so the change is one fade. It begins with
+ * the first letter. Words that are stopped halfway are there whole. The order is
  * random, and a reload goes on where the page was (lib/finds-script.ts).
  *
  * There are three copies of the row, so the end meets the start and two of them always cover a
@@ -72,6 +90,8 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
   const paused = useStopped();
   const [held, setHeld] = useState(false);
   const [turn, setTurn] = useState<Turn>({ at: 0 });
+  /* How many letters are there while it types or takes away. */
+  const [letters, setLetters] = useState<number>();
   const now = useRef({ at: 0, rest: [] as number[], spent: 0 });
   /* When these words began to count, while they do. */
   const since = useRef<number>(undefined);
@@ -116,15 +136,22 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
         if (now.current.rest.length === 0) now.current.rest = shuffled(many, at);
         const [next, ...rest] = now.current.rest;
         setTurn((turn) => ({ ...turn, next }));
-        await wait(Math.max(TURN, EVERY - TURN - now.current.spent));
+        await wait(Math.max(TURN, EVERY - TURN - queries[at].words.length * ERASE - now.current.spent));
         if (over) return;
         await ready([...track.current!.querySelectorAll<HTMLImageElement>(`[data-find="${next}"]`)]);
+        if (over) return;
+        const from = queries[at].words.length;
+        await count(from, ERASE, () => over, (n) => setLetters(from - n));
         if (over) return;
         now.current = { at: next, rest, spent: 0 };
         since.current = performance.now();
         setTurn({ at: next, old: at });
         /* The next pictures wait until this change is over. */
-        await wait(TURN);
+        const faded = wait(TURN);
+        await count(queries[next].words.length, TYPE, () => over, setLetters);
+        if (over) return;
+        setLetters(undefined);
+        await faded;
         if (over) return;
       }
     })();
@@ -133,8 +160,9 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
       clearTimeout(timer);
       now.current.spent = Math.min(EVERY, performance.now() - since.current!);
       since.current = undefined;
+      setLetters(undefined);
     };
-  }, [running, many]);
+  }, [running, many, queries]);
 
   /* The keyboard can reach a picture that is out of sight, so the row goes to it. */
   const show = (item: HTMLElement) => {
@@ -163,8 +191,9 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
           <SearchIcon className="size-[0.95em] shrink-0" />
           <span aria-hidden className="grid text-left">
             {queries.map((one, n) => (
-              <span key={one.words} data-find={n} data-show={showOf(n, turn)} className="home-words col-start-1 row-start-1">
-                {one.words}
+              <span key={one.words} data-find={n} data-show={showOf(n, turn)} className="home-words col-start-1 row-start-1 whitespace-nowrap">
+                {n === turn.at ? one.words.slice(0, letters) : one.words}
+                <span className={cn("ml-[0.08em] inline-block h-[1em] w-[2px] translate-y-[0.14em] bg-brand motion-reduce:hidden", running && letters === undefined && "home-caret")} />
               </span>
             ))}
           </span>
