@@ -1527,17 +1527,24 @@ for (const by of ["mouse", "keyboard"])
   });
 
 test("a mouse that passes over the icons, or stands still while they scroll, loads none of their pages", async ({ page }) => {
+  await page.clock.install();
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/icons");
   await page.waitForLoadState("networkidle");
   const asked: string[] = [];
   /* On a busy computer the outlines behind the links of the bar are still on their way. */
   page.on("request", (request) => /\/icons\/.*_rsc=/.test(request.url()) && asked.push(request.url()));
-  await page.mouse.move(420, 600);
-  await page.mouse.move(1200, 600, { steps: 60 });
+  /* The time of the page stands still but for what is told here. A busy computer takes longer than the site waits between two moves. */
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  for (let x = 420; x <= 1200; x += 13) {
+    await page.mouse.move(x, 600);
+    await page.clock.runFor(20);
+  }
   for (let turn = 0; turn < 10; turn++) {
+    const before = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, 150);
-    await page.evaluate(() => new Promise<void>((next) => requestAnimationFrame(() => requestAnimationFrame(() => next()))));
+    await page.waitForFunction((before) => scrollY > before, before, { polling: 50 });
+    await page.clock.runFor(20);
   }
   /* Long enough for one that was asked for to show. */
   await page.waitForLoadState("networkidle");
