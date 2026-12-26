@@ -369,10 +369,12 @@ the same rules, plus a few of its own:
   thing in the accent. It moves for as long as its tile is pointed at, in rounds as long as
   a swing of the icons, with their curve, that start and end at rest. It opens by pointing at it, with a
   press or with the down arrow. What is beside the bar fades when the panel needs its room.
-- The bar leaves after 64px on the way down and is back after 4px on the way up, in
-  `--motion-slow`. It stays near the top of the page, while something in it is open, while the
+- The bar moves with the page, pixel for pixel, like the bar of an app on a phone: away on the
+  way down and back on the way up. It never leaves by itself. Left half way it goes to the nearest side in
+  `--motion-slow` once the page is still and no finger is down, and near the top of the page
+  always back. What rests under it moves with it. It stays while something in it is open, while the
   keyboard is in it, and on every page with a sidebar on screen: the two are one frame there.
-  With less motion asked for, it changes at once.
+  With less motion asked for, the last bit changes at once.
 - The menu on a phone grows out of its button in the same way, and its close button lies
   where that button was.
 - The footer rests at the bottom of the window when a page is short. Behind its

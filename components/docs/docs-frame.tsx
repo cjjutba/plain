@@ -13,7 +13,7 @@ export function DocsFrame({ sidebar, menu, children }: { sidebar: React.ReactNod
     <>
       <SkipLink />
       <ModeHotkey />
-      <div className="min-h-dvh bg-page text-ink">
+      <div className="relative min-h-dvh bg-page text-ink">
         <Nav wide library={libraryPages()} menu={menu} />
         <div className={cn(WIDTH, "lg:flex")}>
           {sidebar}

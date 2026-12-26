@@ -59,16 +59,15 @@
   }
 }
 
-/* The bar at the top leaves on the way down (components/site/bar-away.ts). */
-[data-site-bar] {
-  transition: translate var(--motion-slow) var(--motion-out);
+/* A bar at the top that was left half way goes the rest by itself (components/site/bar-away.ts). */
+@keyframes bar-glide {
+  from {
+    translate: 0 var(--bar-way);
+  }
 }
-[data-bar-away] [data-site-bar] {
-  translate: 0 -100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-site-bar] {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  [data-glides] {
+    animation: bar-glide var(--motion-slow) var(--motion-out);
   }
 }
 
