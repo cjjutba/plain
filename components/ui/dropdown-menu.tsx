@@ -20,6 +20,13 @@ const menuPanelClasses =
 const menuItemClasses =
   "relative flex min-h-8 cursor-default items-center gap-2 rounded-lg px-2 py-1 text-[length:var(--fs-ui)] text-ink outline-none select-none wrap-anywhere *:wrap-break-word focus:bg-hover focus:outline-hidden data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-2 [&_svg:not([class*='size-'])]:size-4"
 
+/* A list gives the focus back to its button once it has faded out. A row that opened a dialog has
+   put the focus in a field of it by then. The dialog would take it back with the whole field
+   selected, and the next key wipes what was typed. So the focus stays where it is. */
+function keepFocusInDialog(event: Event) {
+  if (document.activeElement?.parentElement?.closest("[role=dialog], [role=alertdialog]")) event.preventDefault()
+}
+
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
@@ -36,6 +43,7 @@ function DropdownMenuContent({
   className,
   align = "start",
   sideOffset = 6,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
@@ -44,6 +52,10 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          keepFocusInDialog(event)
+        }}
         className={cn(
           menuPanelClasses,
           "max-h-(--radix-dropdown-menu-content-available-height) max-w-(--radix-dropdown-menu-content-available-width) min-w-48 origin-(--radix-dropdown-menu-content-transform-origin)",
@@ -249,4 +261,5 @@ export {
   DropdownMenuSubContent,
   menuPanelClasses,
   menuItemClasses,
+  keepFocusInDialog,
 }
