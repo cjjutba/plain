@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { SIZES, expect, open, ready, settled, test } from "./test";
 
@@ -668,6 +668,8 @@ const listOf = (page: Page) => {
     show: main.getByRole("group", { name: "Show" }),
     price: main.getByRole("group", { name: "Price" }),
     sort: main.getByRole("button", { name: /^Sort: / }),
+    /** Both of them on a phone. */
+    filter: main.getByRole("button", { name: /^Filter/ }),
     cards: main.getByRole("listitem"),
     /** How many the list has, also the ones that come while someone scrolls. */
     total: main.getByRole("status").filter({ hasText: /^\d+ (screens?|blocks?)$/ }),
@@ -727,7 +729,7 @@ test("the row over the pictures stays in sight, and a press far down starts at t
   for (const size of ["desktop", "phone"] as const) {
     await page.setViewportSize(SIZES[size]);
     await open(page, "/screens");
-    const { groups, show, price, cards } = listOf(page);
+    const { groups, show, price, filter, cards } = listOf(page);
     /* More come at the end, and it says so while they do. */
     await expect(cards).toHaveCount(24);
     await cards.last().scrollIntoViewIfNeeded();
@@ -736,9 +738,8 @@ test("the row over the pictures stays in sight, and a press far down starts at t
     await expect(cards).toHaveCount(48);
     await cards.nth(40).scrollIntoViewIfNeeded();
     await expect(groups).toBeInViewport();
-    /* A phone has room for one line of it. */
-    if (size === "phone") await expect(price).not.toBeInViewport();
-    else await expect(price).toBeInViewport();
+    /* A phone has room for one line, with these behind a button. */
+    await expect(size === "phone" ? filter : price).toBeInViewport();
     await show.getByRole("link", { name: "New" }).click();
     await expect(show.getByRole("link", { name: "New" })).toHaveAttribute("aria-current", "true");
     await expect(cards.first()).toBeInViewport();
@@ -746,6 +747,47 @@ test("the row over the pictures stays in sight, and a press far down starts at t
     /* It stops at the row, and doesn't go on to the top of the page. */
     await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
   }
+});
+
+test("on a phone the choices are in one row, with the filter and the sort behind one button", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/screens");
+  const { groups, show, price, sort, filter, cards, menu, total } = listOf(page);
+  const middle = async (part: Locator) => {
+    const box = (await part.boundingBox())!;
+    return Math.round(box.y + box.height / 2);
+  };
+  await expect(price).toBeHidden();
+  await expect(sort).toBeHidden();
+  expect(await middle(filter)).toBe(await middle(groups));
+  expect(await middle(filter)).toBe(await middle(show));
+  const all = await total.innerText();
+  /* Only the keyboard, and the button gets the focus back. */
+  await filter.press("Enter");
+  await menu.getByRole("group", { name: "Price" }).getByRole("menuitemradio", { name: "Free" }).press("Enter");
+  await expect(filter).toBeFocused();
+  await expect(filter).toHaveText("Free");
+  await expect(cards.getByText("Pro", { exact: true })).toHaveCount(0);
+  await filter.press("ArrowDown");
+  await menu.getByRole("group", { name: "Sort" }).getByRole("menuitemradio", { name: "A to Z" }).press("Enter");
+  await expect(filter).toHaveAccessibleName("Filter: Free, A to Z");
+  await expect(page).toHaveURL(/\/screens\?show=free&sort=name$/);
+  /* A press on the open button closes the menu. */
+  await filter.click();
+  await expect(menu).toBeVisible();
+  await filter.click();
+  await expect(menu).toBeHidden();
+  await filter.click();
+  await menu.getByRole("menuitemradio", { name: "All" }).click();
+  await expect(total).toHaveText(all);
+  await expect(filter).toHaveAccessibleName("Filter: A to Z");
+  /* Another menu opens from the open one, and stays. */
+  await filter.click();
+  await groups.click();
+  const kinds = menu.getByRole("menuitem", { name: "Auth" });
+  await expect(menu).toHaveCount(1);
+  await expect(kinds).toBeVisible();
+  await expect(filter).not.toBeFocused();
 });
 
 test("the blocks are all Pro, so they have no filter, and an old address and the menu open the right list", async ({ page }) => {

@@ -120,7 +120,8 @@ when a task leaves you a choice.
   one place that decides between a picture and the real app with "Try it".
 - `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
   things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
-  `stays` the row stays under the bar while the list scrolls. `product-list.tsx` puts them to work on the products
+  `stays` the row stays under the bar while the list scrolls. On a phone the row is one line, and
+  `filter-button.tsx` has what is at its right end, behind one button. `product-list.tsx` puts them to work on the products
   page, and `library-list.tsx` on the screens and blocks. `kinds` and `added` in `lib/showcase.ts` say where a product is listed.
 - `components/site/product-pieces.tsx` and `product-dialog.tsx`: a card on the page of a
   product opens its flow or part in a dialog. The card is still a link to its own page.
