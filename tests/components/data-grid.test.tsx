@@ -34,6 +34,19 @@ function clipboard(kind: "copy" | "paste" | "cut", text = "", type = "text/plain
 }
 
 describe("DataGrid", () => {
+  /* Safari's engine gives the click of a tap the pointer type of a mouse. */
+  it("opens a cell on the second tap, whatever the click says it was made by", () => {
+    show();
+    const tap = () => {
+      fireEvent.pointerDown(cell(1, 0), { button: 0, pointerType: "touch" });
+      fireEvent(cell(1, 0), new PointerEvent("click", { bubbles: true, pointerType: "mouse" }));
+    };
+    tap();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    tap();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+  });
+
   it("says its size and tells empty text from no value", () => {
     show();
     const grid = screen.getByRole("grid", { name: "People" });
