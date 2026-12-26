@@ -13,8 +13,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 import { COMPONENTS } from "../lib/catalog";
-import { packOf } from "../lib/icon-packs";
-import { ICONS } from "../lib/icons";
+import { packOf } from "../lib/packs";
 import { SCREENS } from "../lib/screens";
 
 const GOAL = 200;
@@ -106,10 +105,12 @@ console.log(`${pages.filter((page) => page.kb <= GOAL).length} of ${pages.length
 const filesIn = (folder: string, keep?: (name: string) => boolean) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!keep || keep(entry.name))).length;
 /* A screen has its code as a file too. */
 const markdown = COMPONENTS.length + SCREENS.length * 2;
-/* The files of the icons are in packs, so one icon is an eighth of a file. */
-const icons = pages.filter((page) => page.address.startsWith("/icons/")).length;
-const packs = new Set(ICONS.map(({ name }) => packOf(`/icons/${name}`))).size;
-const files = (pages.length - icons) * FILES_PER_PAGE + packs + markdown + filesIn("public", (name) => !packOf(`/r/${name}`)) + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name)) - icons;
+/* The files of an icon and of a part of a product are in packs, eight pages in one. */
+const packed = pages.map((page) => page.address).filter(packOf);
+const packs = new Set(packed.map(packOf)).size;
+/* The picture an icon has for shared links is in its pack too. */
+const icons = packed.filter((address) => address.startsWith("/icons/")).length;
+const files = (pages.length - packed.length) * FILES_PER_PAGE + packs + markdown + filesIn("public", (name) => !packOf(`/r/${name}`)) + filesIn(".next/static") + filesIn(PAGES, (name) => /^opengraph-image.*\.body$/.test(name)) - icons;
 const quick = process.env.PLAIN_QUICK_BUILD === "1";
 console.log(quick ? "A quick build, so the files on Cloudflare are not counted. main counts them." : `About ${files} files on Cloudflare, of ${FILE_LIMIT}.`);
 if (!quick && files > FILE_LIMIT) problems.push(`The site is about ${files} files on Cloudflare, over ${FILE_LIMIT}. The free plan takes 20,000. docs/CLOUDFLARE.md says what makes them`);

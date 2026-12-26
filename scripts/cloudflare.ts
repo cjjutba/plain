@@ -4,7 +4,7 @@
  * 1. next build, with PLAIN_STATIC=1, writes every page to out/.
  * 2. This adds what the Next.js server does elsewhere: the markdown pages, the
  *    search list, llms.txt, the redirects and the headers.
- * 3. The files of the icons are put into packs, so thousands of icons fit.
+ * 3. The files of the icons and of the parts of a product are put into packs, so thousands fit.
  * 4. The MCP server is bundled into .cloudflare/, with the sources it prints.
  *
  * docs/CLOUDFLARE.md says how to run and publish it.
@@ -24,7 +24,7 @@ import nextConfig from "../next.config";
 import { componentMarkdown, iconMarkdown, llmsText, screenMarkdown } from "../lib/agent";
 import { cardFiles } from "../lib/cards";
 import { COMPONENTS } from "../lib/catalog";
-import { packOf, writePack } from "../lib/icon-packs";
+import { packOf, writePack } from "../lib/packs";
 import { ICONS, ICON_CATEGORIES } from "../lib/icons";
 import { highlighted } from "../lib/highlight";
 import { library } from "../lib/library";
@@ -122,10 +122,10 @@ const canonical = (section: string, name: string) => ({ key: "Link", value: `<${
 const TYPES = { html: "text/html; charset=utf-8", txt: "text/plain; charset=utf-8", md: "text/markdown; charset=utf-8", json: "application/json" };
 const PICTURE = /(^|\/)opengraph-image[^/.]*$/;
 
-/* Moves the files of the icons into packs. The headers go in with each file, because _headers is only for files that are sent as they are. */
-export async function packIcons(out: string, everywhere: Header[]) {
+/* Moves the files of the pages there are thousands of into packs. The headers go in with each file, because _headers is only for files that are sent as they are. */
+export async function packPages(out: string, everywhere: Header[]) {
   const packs = new Map<string, { path: string; file: string }[]>();
-  for (const folder of ["icons", "r"]) {
+  for (const folder of ["icons", "products", "r"]) {
     for (const entry of readdirSync(join(out, folder), { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const file = join(entry.parentPath, entry.name);
@@ -141,7 +141,7 @@ export async function packIcons(out: string, everywhere: Header[]) {
       members.map(async ({ path, file }) => {
         const bytes = readFileSync(file);
         const type = PICTURE.test(path) ? "image/png" : TYPES[extname(file).slice(1) as keyof typeof TYPES];
-        if (!type) throw new Error(`packIcons doesn't know what ${file} is`);
+        if (!type) throw new Error(`packPages doesn't know what ${file} is`);
         const headers = Object.fromEntries(everywhere.map(({ key, value }) => [key, value]));
         Object.assign(headers, { "Content-Type": type, "Cache-Control": "public, max-age=0, must-revalidate", ETag: `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"` });
         if (path.endsWith(".md")) headers.Link = canonical("icons", path.slice("/icons/".length, -".md".length)).value;
@@ -213,7 +213,7 @@ async function main() {
   write("llms.txt", llmsText());
   write("_redirects", `${[...redirectLines(await nextConfig.redirects!()), ...shareParts(OUT)].join("\n")}\n`);
   const everywhere = await everyHeader();
-  await packIcons(OUT, everywhere);
+  await packPages(OUT, everywhere);
   const entries = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const files = entries.map((entry) => join(entry.parentPath, entry.name).slice(OUT.length + 1).replaceAll("\\", "/"));
   write("_headers", `${headers(files, everywhere)}\n`);

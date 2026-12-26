@@ -63,7 +63,8 @@ when a task leaves you a choice.
   the pages, the SVG files and the MCP server read it. A new style is a line
   there, a value in `IconVariant` in `icon.tsx`, and a case in `icon-styles.tsx`.
 - `lib/icon-svg.ts`: an icon as an SVG file, taken from its component.
-- `lib/icon-packs.ts`: on Cloudflare the files of eight icons are one, and the Worker takes the one asked for out of it.
+- `lib/packs.ts`: on Cloudflare the files of eight icons are one, and so are those of eight parts of a product. The Worker
+  takes the one asked for out of it.
   Link to an icon with `components/docs/icon-link.tsx`, so a list doesn't ask for every page ahead.
 - `components/site/near.tsx`: loads a page when someone rests on a link to it, for every link of the
   site, so a link does nothing for that itself. A new part of the site with pages goes in its `PAGES`. The links

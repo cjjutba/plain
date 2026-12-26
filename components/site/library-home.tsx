@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { WHOLE_PAGES } from "@/lib/ahead";
 import { COMPONENTS } from "@/lib/catalog";
 import { ICON_CATEGORIES } from "@/lib/icons";
 import { latestCards } from "@/lib/latest";
@@ -77,7 +78,7 @@ export function LibraryHome({ className }: { className?: string }) {
             <ul role="list" className="mt-3 grid gap-1">
               {names.slice(0, NAMES).map(({ label, href }) => (
                 <li key={href} className="flex min-w-0">
-                  <Link href={href} className="truncate rounded-sm text-[14.5px] leading-[1.6] text-ink-2 transition-colors hover:text-ink focus-ring">
+                  <Link href={href} prefetch={WHOLE_PAGES ? false : undefined} className="truncate rounded-sm text-[14.5px] leading-[1.6] text-ink-2 transition-colors hover:text-ink focus-ring">
                     {label}
                   </Link>
                 </li>
