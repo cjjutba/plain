@@ -92,7 +92,7 @@ function Hero() {
       <HeroDots className="absolute top-0 left-0 -z-10 h-full w-full" />
       <div data-words>
         <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
-          Launch your <HomeSwap move="sign" className="mx-[0.06em] size-[0.92em] rounded-[0.24em] bg-ink align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full bg-transparent" />)} /> app. <br />
+          Launch your <HomeSwap move="fade" className="mx-[0.06em] size-[0.92em] overflow-hidden rounded-[0.24em] align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full" />)} /> app. <br />
           The <HomeSwap move="fade" delay={1300} className="mx-[0.06em] h-[0.92em] w-[1.46em] overflow-hidden rounded-[0.24em] border border-line align-[-0.14em]" items={TINY.map((name) => <Thumb key={name} name={name} mode={findScreen(name)!.mode} />)} /> screens are done.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
@@ -121,7 +121,7 @@ function Kinds() {
       </h2>
       <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5">
         <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3`}>
-          <HomeDeck items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[30px]" />)} />
+          <HomeDeck items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full" />)} />
         </HomeKind>
         <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3`}>
           <HomePhones
