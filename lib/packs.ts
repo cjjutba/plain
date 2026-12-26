@@ -1,27 +1,31 @@
 /*
- * The files of the icon pages on Cloudflare, where a site has at most 20,000 files.
- * An icon makes seven: its page, the page's data in three parts, its picture for
- * shared links, its markdown and its registry file. So scripts/cloudflare.ts puts
- * those of eight icons into one pack, and the Worker takes the one asked for out of it.
+ * The files of the pages there are thousands of, on Cloudflare, where a site has at most
+ * 20,000 files. An icon makes seven: its page, the page's data in three parts, its picture for
+ * shared links, its markdown and its registry file. A flow, a screen or a part of a product makes
+ * four. So scripts/cloudflare.ts puts those of eight pages into one pack, and the Worker takes the
+ * one asked for out of it.
  *
  * A pack is the length of its list in four bytes, the list as JSON, then every file
  * one after another. Text is in there gzipped, ready to send.
  */
 import { ICONS } from "@/lib/icons";
+import { PRO_PRODUCTS, piecesOf } from "@/lib/pro";
 
-/** More icons in a pack is fewer files, but more to read for every request. */
-const ICONS_IN_PACK = 8;
+/** More pages in a pack is fewer files, but more to read for every request. */
+const PAGES_IN_PACK = 8;
 
 /** One file in a pack: where it starts after the list, how long it is, and what it is sent with. */
 type Packed = { at: number; size: number; gzip: boolean; headers: Record<string, string> };
 type PackList = Record<string, Packed>;
 
-const PLACES = new Map<string, number>(ICONS.map(({ name }, at) => [name, Math.floor(at / ICONS_IN_PACK)]));
+const PAGES = [...ICONS.map(({ name }) => `/icons/${name}`), ...PRO_PRODUCTS.flatMap((product) => piecesOf(product).map(({ slug }) => `/products/${product.slug}/${slug}`))];
+const PLACES = new Map(PAGES.map((page, at) => [page, Math.floor(at / PAGES_IN_PACK)]));
 
-/** `/icons/bell`, everything under it, `/icons/bell.md` and `/r/icon-bell.json` are in the pack of the bell. */
+/** `/icons/bell`, everything under it, `/icons/bell.md` and `/r/icon-bell.json` are in the pack of the bell. A page of a product has the same, but no markdown and nothing in the registry. */
 export function packOf(path: string) {
-  const name = /^\/icons\/([a-z0-9-]+)(?:[./]|$)/.exec(path)?.[1] ?? /^\/r\/icon-([a-z0-9-]+)\.json$/.exec(path)?.[1];
-  const place = PLACES.get(name ?? "");
+  const icon = /^\/r\/icon-([a-z0-9-]+)\.json$/.exec(path)?.[1];
+  const page = icon ? `/icons/${icon}` : /^(\/icons\/[a-z0-9-]+|\/products\/[a-z0-9-]+\/[a-z0-9-]+)(?:[./]|$)/.exec(path)?.[1];
+  const place = PLACES.get(page ?? "");
   return place === undefined ? undefined : `/packs/${place}`;
 }
 

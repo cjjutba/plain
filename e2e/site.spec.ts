@@ -105,22 +105,39 @@ test.describe("desktop", () => {
     await expect.poll(moving).toBe(0);
   });
 
-  test("the bar leaves on the way down, comes back on the way up, and stays while it is used", async ({ page }) => {
+  test("the bar moves with the page, settles when it is left half way, and stays while it is used", async ({ page }) => {
     await open(page, "/pricing");
     const bar = page.getByRole("banner");
     const nav = page.getByRole("navigation", { name: "Main" });
+    const top = () => bar.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    /* Where the bar is right after a scroll, before it settles. */
+    const after = (by: number) =>
+      bar.evaluate(async (el, by) => {
+        const told = by && new Promise((done) => addEventListener("scroll", done, { once: true }));
+        scrollBy({ top: by, behavior: "instant" });
+        await told;
+        return Math.round(el.getBoundingClientRect().top);
+      }, by);
     await page.mouse.move(700, 400);
-    await page.mouse.wheel(0, 100);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(100);
-    await expect(bar).toBeInViewport();
-    await page.mouse.wheel(0, 300);
-    await expect(bar).not.toBeInViewport();
-    await page.mouse.wheel(0, -20);
-    await expect(bar).toBeInViewport({ ratio: 1 });
+    expect(await after(300)).toBe(-64);
+    expect(await after(-20)).toBe(-44);
+    await expect.poll(top).toBe(-64);
+    expect(await after(-40)).toBe(-24);
+    await expect.poll(top).toBe(0);
+    expect(await after(20)).toBe(-20);
+    await expect.poll(top).toBe(0);
+
+    /* A finger that rests on the page holds the bar where it is. */
+    const finger = (type: string, length: number) =>
+      page.evaluate(([type, length]) => dispatchEvent(Object.assign(new Event(type as string), { touches: { length } })), [type, length]);
+    await finger("touchstart", 1);
+    expect(await after(40)).toBe(-40);
+    await page.waitForFunction(() => new Promise((done) => setTimeout(() => done(true), 300)));
+    expect(await top()).toBe(-40);
+    await finger("touchend", 0);
+    await expect.poll(top).toBe(-64);
 
     /* Tab into it brings it back too. */
-    await page.mouse.wheel(0, 300);
-    await expect(bar).not.toBeInViewport();
     await nav.getByRole("link", { name: "Docs" }).focus();
     await expect(bar).toBeInViewport({ ratio: 1 });
 
@@ -130,6 +147,23 @@ test.describe("desktop", () => {
     await page.mouse.wheel(0, 300);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
     await expect(nav.getByRole("list", { name: "Library" })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("the row over the pictures moves with the bar", async ({ page }) => {
+    await open(page, "/screens");
+    const at = (by: number) =>
+      page.evaluate(async (by) => {
+        const told = by && new Promise((done) => addEventListener("scroll", done, { once: true }));
+        scrollBy({ top: by, behavior: "instant" });
+        await told;
+        const bar = document.querySelector("[data-site-bar]")!.getBoundingClientRect().bottom;
+        return Math.round(document.querySelector("[data-row-stays]")!.getBoundingClientRect().top - bar);
+      }, by);
+    await at(900);
+    /* Going down it may be a bit under the bar, but never leaves a gap. */
+    for (const by of [-10, -20, -30, -30, 0]) expect(await at(by)).toBe(0);
+    expect(await at(30)).toBeLessThanOrEqual(0);
+    await expect.poll(() => at(0)).toBe(0);
   });
 
   test("the bar stays beside a sidebar, and leaves there on a phone", async ({ page }) => {
@@ -558,6 +592,34 @@ test.describe("desktop", () => {
     await expect(html).toHaveClass(/dark/);
   });
 });
+
+for (const press of ["mouse", "touch"] as const)
+  test.describe(`a second press on the button of a menu, ${press}`, () => {
+    test.use({ hasTouch: press === "touch", viewport: press === "touch" ? SIZES.phone : SIZES.desktop });
+
+    /* The theme menu has a button of its own, and the other is the shared menu of the kit. */
+    for (const [path, name] of [["/docs", "Theme"], ["/components/button", "More ways to copy and open"]])
+      test(`closes it, and a third opens it, ${name}`, async ({ page }) => {
+        await open(page, path);
+        const button = page.getByRole("button", { name, exact: true });
+        await button.scrollIntoViewIfNeeded();
+        const box = (await button.boundingBox())!;
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        const menu = page.getByRole("menu");
+        /* By place, because an open menu takes the presses of the whole page. */
+        for (const shown of [1, 0, 1, 0]) {
+          if (press === "touch") await page.touchscreen.tap(x, y);
+          else await page.mouse.click(x, y, { delay: 80 });
+          await expect(menu).toHaveCount(shown);
+          /* It would open again right after it closed. */
+          await settled(page);
+          await expect(menu).toHaveCount(shown);
+        }
+        /* A screen reader clicks without a press. */
+        await button.evaluate((el: HTMLElement) => el.click());
+        if (name === "Theme") await expect(menu).toHaveCount(1);
+      });
+  });
 
 for (const path of ["/icons/sun", "/screens/pill-auth-screen", "/try/pill-auth-screen"]) {
   test(`the corners of the light and dark switch follow its track, ${path}`, async ({ page }) => {
@@ -1415,11 +1477,11 @@ for (const by of ["mouse", "keyboard"])
     await open(page, "/screens");
     const href = "/screens/feed-images-screen";
     const link = page.getByRole("main").locator(`a[href="${href}"]`).first();
-    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && answer.url().includes("_rsc="));
+    /* The first answer only says what the page is made of. The page itself is asked for after that. */
+    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && !!answer.request().headers()["next-router-segment-prefetch"]?.endsWith("__PAGE__"));
     if (by === "mouse") await link.hover();
     else await link.focus();
-    await loaded;
-    await page.waitForLoadState("networkidle");
+    await (await loaded).finished();
     /* From here the server says nothing more about it. */
     await page.route((url) => url.pathname.startsWith(href) && url.searchParams.has("_rsc"), () => {});
     if (by === "mouse") await link.click();
@@ -1432,7 +1494,8 @@ test("a mouse that passes over the icons, or stands still while they scroll, loa
   await open(page, "/icons");
   await page.waitForLoadState("networkidle");
   const asked: string[] = [];
-  page.on("request", (request) => request.url().includes("_rsc=") && asked.push(request.url()));
+  /* On a busy computer the outlines behind the links of the bar are still on their way. */
+  page.on("request", (request) => /\/icons\/.*_rsc=/.test(request.url()) && asked.push(request.url()));
   await page.mouse.move(420, 600);
   await page.mouse.move(1200, 600, { steps: 60 });
   for (let turn = 0; turn < 10; turn++) {

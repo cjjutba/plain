@@ -60,60 +60,66 @@ function Bar({ path, library: kinds, wide = false, menu }: NavProps & { path: st
   /* The search shows what was opened last. */
   useEffect(() => addRecent(path), [path]);
   return (
-    <header data-site-bar ref={bar} className={cn("sticky top-0 z-40 bg-page/90 backdrop-blur-md", wide && "border-b border-line")}>
-      {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
-      <div
-        className={cn(
-          "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-          GUTTER,
-        )}
-      >
-        <Logo />
-        <MainNav path={path} library={library} pages={pages} onCover={onCover} />
-        <div
-          ref={side}
-          className={cn(
-            "ml-auto flex min-w-0 items-center justify-end gap-2 transition-opacity duration-(--motion-slow) ease-plain [--control:36px] lg:ml-0 lg:justify-self-end",
-            covered && "pointer-events-none opacity-0 has-focus-visible:opacity-100",
-          )}
-        >
-          <Search />
-          {/* "Join free" needs the room on a small phone. The menu has the themes then. */}
-          <ThemeButton className={cn(ACCOUNTS_ON && "max-[359px]:hidden")} />
-          <NavAccount className="max-sm:hidden lg:max-xl:hidden">
-            <Button asChild className="hidden sm:inline-flex lg:hidden xl:inline-flex">
-              <Link href="/docs/installation">Get started</Link>
-            </Button>
-          </NavAccount>
-          <Button
-            ref={button}
-            variant="ghost"
-            size="icon"
-            className={cn(BAR, "lg:hidden")}
-            aria-label="Menu"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onPointerEnter={want}
-            onFocus={want}
-            onClick={(e) => {
-              /* Safari does not focus a button that is pressed, and closing the menu gives the focus back to it. */
-              e.currentTarget.focus();
-              const box = e.currentTarget.getBoundingClientRect();
-              setFrom({ top: box.top, right: document.documentElement.clientWidth - box.right });
-              want();
-              setOpen(true);
-            }}
+    <>
+      <div className={wide ? "h-[calc(4rem+1px)]" : "h-16"} />
+      {/* The bar sticks inside this box and leaves with its end, see bar-away.ts. The box is as tall as the page, and so the bar stays, while something in the bar is open or has the keyboard, and beside the sidebar: the two are one frame. */}
+      <div className={cn("pointer-events-none absolute inset-x-0 top-0 z-40 h-(--bar-end,100%) max-h-full has-focus-visible:h-full has-aria-expanded:h-full", wide && "lg:h-full")}>
+        <header data-site-bar ref={bar} className={cn("pointer-events-auto sticky top-0 bg-page/90 backdrop-blur-md", wide && "border-b border-line")}>
+          {/* Three columns from lg up, so the links sit in the middle whatever is on either side. */}
+          <div
+            className={cn(
+              "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+              GUTTER,
+            )}
           >
-            <MenuIcon />
-          </Button>
-          {Menu && (
-            <Menu open={open} onOpenChange={setOpen} from={from} button={button} library={library} pages={pages}>
-              {menu}
-            </Menu>
-          )}
-        </div>
+            <Logo />
+            <MainNav path={path} library={library} pages={pages} onCover={onCover} />
+            <div
+              ref={side}
+              className={cn(
+                "ml-auto flex min-w-0 items-center justify-end gap-2 transition-opacity duration-(--motion-slow) ease-plain [--control:36px] lg:ml-0 lg:justify-self-end",
+                covered && "pointer-events-none opacity-0 has-focus-visible:opacity-100",
+              )}
+            >
+              <Search />
+              {/* "Join free" needs the room on a small phone. The menu has the themes then. */}
+              <ThemeButton className={cn(ACCOUNTS_ON && "max-[359px]:hidden")} />
+              <NavAccount className="max-sm:hidden lg:max-xl:hidden">
+                <Button asChild className="hidden sm:inline-flex lg:hidden xl:inline-flex">
+                  <Link href="/docs/installation">Get started</Link>
+                </Button>
+              </NavAccount>
+              <Button
+                ref={button}
+                variant="ghost"
+                size="icon"
+                className={cn(BAR, "lg:hidden")}
+                aria-label="Menu"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                onPointerEnter={want}
+                onFocus={want}
+                onClick={(e) => {
+                  /* Safari does not focus a button that is pressed, and closing the menu gives the focus back to it. */
+                  e.currentTarget.focus();
+                  const box = e.currentTarget.getBoundingClientRect();
+                  setFrom({ top: box.top, right: document.documentElement.clientWidth - box.right });
+                  want();
+                  setOpen(true);
+                }}
+              >
+                <MenuIcon />
+              </Button>
+              {Menu && (
+                <Menu open={open} onOpenChange={setOpen} from={from} button={button} library={library} pages={pages}>
+                  {menu}
+                </Menu>
+              )}
+            </div>
+          </div>
+        </header>
       </div>
-    </header>
+    </>
   );
 }
 
