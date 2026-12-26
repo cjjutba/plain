@@ -148,6 +148,15 @@
     transform: translateY(-0.45em);
   }
 }
+/* A button that is pressed by itself. */
+.home-press {
+  animation: home-press 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes home-press {
+  35% {
+    transform: scale(0.94);
+  }
+}
 /* An agent that looks for something. */
 .home-look {
   animation: home-look 1.4s ease-in-out infinite;
@@ -158,6 +167,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .home-press,
   .home-look {
     animation: none;
   }
