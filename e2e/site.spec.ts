@@ -1487,7 +1487,8 @@ test("a mouse that passes over the icons, or stands still while they scroll, loa
   await open(page, "/icons");
   await page.waitForLoadState("networkidle");
   const asked: string[] = [];
-  page.on("request", (request) => request.url().includes("_rsc=") && asked.push(request.url()));
+  /* On a busy computer the outlines behind the links of the bar are still on their way. */
+  page.on("request", (request) => /\/icons\/.*_rsc=/.test(request.url()) && asked.push(request.url()));
   await page.mouse.move(420, 600);
   await page.mouse.move(1200, 600, { steps: 60 });
   for (let turn = 0; turn < 10; turn++) {
