@@ -97,9 +97,12 @@ function groupsOf(product: TheirProduct): ProProduct["groups"] {
   });
 }
 
+/* Still being built in Plain Pro. The site shows a product once it is finished, so its line goes away then. */
+const UNFINISHED = ["trellis"];
+
 async function productsOf(folder: string): Promise<ProProduct[]> {
   const { PRODUCTS = [] } = await load<{ PRODUCTS: TheirProduct[] }>(folder, "lib/products.ts");
-  return PRODUCTS.map((product) => {
+  return PRODUCTS.filter((product) => !UNFINISHED.includes(product.name)).map((product) => {
     const groups = groupsOf(product);
     const shown = new Set(groups.flatMap((group) => group.parts.map((part) => part.name)));
     return {
