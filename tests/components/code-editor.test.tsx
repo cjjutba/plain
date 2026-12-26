@@ -33,6 +33,31 @@ describe("CodeEditor", () => {
     expect(drawn()).toBe(text);
   });
 
+  it("colours what was typed as if it had read the whole text", () => {
+    const area = open("const a = 1\nconst b = 2\nconst c = 3");
+    const shown = () =>
+      Array.from(document.querySelectorAll("[data-slot=code-editor-text]"), (line) =>
+        Array.from(line.querySelectorAll<HTMLElement>("[data-kind]"), (part) => ({ text: part.textContent, kind: part.dataset.kind }))
+      );
+    for (const text of ["const a = 1\n/*const b = 2\nconst c = 3", "const a = 1\n/*const b*/ = 2\nconst c = 3", "const a = `1\nconst c = 3", "a\n\n\nconst b = 2\nconst c = 3", ""]) {
+      type(area, text);
+      expect(shown()).toEqual(tokenize(text, "js"));
+    }
+  });
+
+  it("does not read a long text again with every key", () => {
+    const lines = Array.from({ length: 2000 }, (_, i) => `const a${i} = go(${i})`);
+    const area = open(lines.join("\n"));
+    lines[1000] += "x";
+    const exec = vi.spyOn(RegExp.prototype, "exec");
+    type(area, lines.join("\n"));
+    /* The patterns that colour are the sticky ones. */
+    const tries = exec.mock.contexts.filter((pattern) => (pattern as RegExp).sticky).length;
+    exec.mockRestore();
+    expect(tries).toBeGreaterThan(0);
+    expect(tries).toBeLessThan(500);
+  });
+
   it("tells about each change and can be controlled", () => {
     const onValueChange = vi.fn();
     render(<CodeEditor value="one" onValueChange={onValueChange} label="Query" />);

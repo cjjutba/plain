@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
-import { TOKEN_COLOUR, tokenize, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
+import { lineAt, TOKEN_COLOUR, codeReader, type CodeLanguage, type CodeToken } from "@/lib/code-tokens"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { wasSpared } from "@/components/ui/portal-container"
@@ -108,18 +108,6 @@ const BLOCK_COMMENT: Partial<Record<CodeLanguage, [string, string]>> = { css: ["
 /* Past this many lines only the ones in view are drawn. Wrapped text is always drawn whole, as its heights differ. */
 const WINDOW_FROM = 300
 const OVERSCAN = 30
-
-/** The index of the line that holds `position`. */
-function lineAt(starts: number[], position: number) {
-  let low = 0
-  let high = starts.length - 1
-  while (low < high) {
-    const middle = (low + high + 1) >> 1
-    if (starts[middle]! <= position) low = middle
-    else high = middle - 1
-  }
-  return low
-}
 
 /** The two brackets to light for a caret at `position`, skipping those in strings and comments. */
 function matchBrackets(tokens: CodeToken[][], starts: number[], position: number): [number, number][] {
@@ -403,12 +391,9 @@ function CodeEditor({
   const content = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => area.current!, [])
 
-  const tokens = React.useMemo(() => tokenize(value, language), [value, language])
-  const starts = React.useMemo(() => {
-    const list = [0]
-    for (let at = value.indexOf("\n"); at >= 0; at = value.indexOf("\n", at + 1)) list.push(at + 1)
-    return list
-  }, [value])
+  /* Remembers the last text, so a key colours the lines it changed and not the whole of it. */
+  const [read] = React.useState(codeReader)
+  const { lines: tokens, starts } = React.useMemo(() => read(value, language), [read, value, language])
   const count = starts.length
 
   /* The widest line in columns, so the box keeps its width while only part of it is drawn. */

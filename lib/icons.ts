@@ -21,8 +21,11 @@ export const ICON_STYLE: IconVariant = ICON_STYLES[0].id;
 
 export const isIconStyle = (value: string | null): value is IconVariant => ICON_STYLES.some((s) => s.id === value);
 
+/* Made once. The search says it for every icon, and a new ListFormat each time took most of its start. */
+let stylesInWords: string | undefined;
+
 /** "outline and solid", for a sentence. */
-export const iconStyles = () => new Intl.ListFormat("en-GB").format(ICON_STYLES.map((s) => s.label.toLowerCase()));
+export const iconStyles = () => (stylesInWords ??= new Intl.ListFormat("en-GB").format(ICON_STYLES.map((s) => s.label.toLowerCase())));
 
 /** The sizes the pages show an icon at, in pixels. They are drawn for the first. */
 export const ICON_PIXELS = [16, 20, 24, 32] as const;
