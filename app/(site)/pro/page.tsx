@@ -65,7 +65,7 @@ function Hero() {
     <section className="px-5 pt-10 pb-10 sm:px-8 sm:pt-12 sm:pb-16">
       <div className={cn("text-center", enter)}>
         <p className="mb-4 flex items-center justify-center gap-2 text-[15px] font-medium">
-          Plain <ProBadge />
+          Plain <ProBadge name />
         </p>
         <h1 className="mx-auto max-w-[13em] text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">Start with a finished product.</h1>
         <p className="mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed text-balance text-ink-2">Swap in your idea, connect your server, and launch.</p>
@@ -76,7 +76,7 @@ function Hero() {
               <ArrowRightIcon />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" variant="outline" className="pro:hidden">
             <Link href="/pricing">See pricing</Link>
           </Button>
         </div>
@@ -207,9 +207,9 @@ export default function ProPage() {
         <Skills />
       </Section>
 
-      <Section id="price" className="text-center">
+      <Section id="price" className="text-center pro:hidden">
         <p className="flex items-center justify-center gap-2 text-[17px] font-medium">
-          Plain <ProBadge />
+          Plain <ProBadge name />
         </p>
         <h2 className="mt-4 text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.045em]">${PRICE.full} once.</h2>
         <p className="mt-4 text-[17px] text-balance text-ink-2">

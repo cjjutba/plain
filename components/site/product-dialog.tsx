@@ -8,12 +8,13 @@ import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
+import { ProInstall } from "@/components/site/pro-install";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Pictures, ProPiece } from "@/lib/pro";
 
 /** A flow, a screen, a block or a component of a product, as its dialog needs it. */
-export type Piece = { slug: string; kind: ProPiece["kind"]; title: string; text: string; live: string; /** Its picture shows the page at that address. */ exact: boolean; pictures: Pictures; /** The parts of a flow, or the flows that use a part. */ goesWith: string[] };
+export type Piece = { slug: string; kind: ProPiece["kind"]; title: string; text: string; live: string; /** Its picture shows the page at that address. */ exact: boolean; pictures: Pictures; /** The parts of a flow, or the flows that use a part. */ goesWith: string[]; /** What installs it. A flow installs as its parts. */ item?: string };
 
 const NAMES = { flow: "Flow", screen: "Screen", block: "Block", component: "Component" };
 
@@ -104,17 +105,18 @@ export function ProductDialog({
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4 px-1 pb-1">
           <div className="min-w-0 flex-1 basis-[320px]">
             <DialogDescription className="text-[15px]">{piece.text}</DialogDescription>
-            <div className="mt-1 text-[13.5px] text-ink-2">{getIt}</div>
+            <div className="mt-1 text-[13.5px] text-ink-2 pro:hidden">{getIt}</div>
           </div>
           <div className="flex shrink-0 gap-2">
             <SaveButton key={piece.slug} title={piece.title} />
-            <Button asChild>
+            <Button asChild className="pro:hidden">
               <Link href="/pricing">
                 Unlock Pro
                 <ArrowRightIcon />
               </Link>
             </Button>
           </div>
+          <ProInstall names={piece.item ? [piece.item] : others.flatMap(({ item }) => item ?? [])} className="w-full" />
           {others.length > 0 && (
             <section className="w-full">
               <h3 className="text-[13.5px] font-medium">{piece.kind === "flow" ? "Made of" : "Where it is used"}</h3>

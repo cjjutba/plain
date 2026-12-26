@@ -73,7 +73,7 @@ export function MeMenu({ pro, open, onOpenChange, children }: { pro: boolean; op
               <Skeleton className="h-3 w-28" />
             </span>
           )}
-          {pro && <ProBadge className="ml-auto" />}
+          {pro && <ProBadge name className="ml-auto" />}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {pro && (

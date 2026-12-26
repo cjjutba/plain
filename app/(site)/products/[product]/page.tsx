@@ -10,6 +10,7 @@ import { GUTTER } from "@/components/site/frame";
 import { NewBadge, NewScript } from "@/components/site/new-badge";
 import { PreviewLink } from "@/components/site/preview-link";
 import { ProBadge } from "@/components/site/pro-badge";
+import { ProInstall } from "@/components/site/pro-install";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
 import { ProductPreview } from "@/components/site/product-preview";
@@ -64,10 +65,11 @@ async function Content({ params }: Props) {
         </h1>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
           <p className="text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
-          <Link href="/pricing" className="rounded-[4px] text-[14px] text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-ring">
+          <Link href="/pricing" className="rounded-[4px] text-[14px] text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-ring pro:hidden">
             From ${PRICE.yearly} a year
           </Link>
         </div>
+        <ProInstall id="get-it" names={[`${product.name}-app`]} className="mt-5 scroll-mt-20" />
       </header>
 
       <div className="mt-6 lg:mt-4">
@@ -118,6 +120,7 @@ function piecesFor(product: ProProduct): Piece[] {
     exact: isExact(piece),
     pictures: picturesOf(piece.picture),
     goesWith: piece.kind === "flow" ? piece.flow.parts.flatMap((name) => slugs.get(name) ?? []) : product.flows.filter((flow) => flow.parts.includes(piece.part.name)).map(flowSlug),
+    item: piece.kind === "flow" ? undefined : piece.part.name,
   }));
 }
 

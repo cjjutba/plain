@@ -338,7 +338,7 @@ when a task leaves you a choice.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats: each row
   of the sidebar and the search, each card and each name in a list, also when the whole list is Pro. Only the
   names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. The pictures of the search on the landing page have none either, as CJ asked. What is free has no badge and no
-  "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
+  "Free" label. Only the filter on Screens says Free. Someone who has Pro sees no badge and no price: `docs/ACCOUNTS.md` says how. A list that is all Pro, such as Blocks, has no filter.
 - A Pro preview runs the real app for every visitor, from a site of its own that is built in Plain Pro.
   Where that is not set (`NEXT_PUBLIC_PRO_URL`) or closed, it is a picture. Screens that belong
   to no product are always pictures online. No text explains which one it is.

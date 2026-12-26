@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { call } from "./api";
 import { Box, BoxTitle, LINK, PAGE } from "./box";
 import { Connect, KeyRow } from "./key";
+import { askAgain, whoNow } from "./who";
 
 type Bought = { state: "elsewhere" } | { state: "checking" } | { state: "failed" } | { state: "ready"; key: string; plan?: "once" | "yearly"; email: string };
 type State = Bought | { state: "slow" } | { state: "unreachable"; error: string };
@@ -50,7 +51,11 @@ export function Welcome({ product }: { product: { name: string; title: string } 
       if (over) return;
       const waited = Date.now() - started > UNTIL_SLOW;
       if (!answer) return setNow({ state: "elsewhere" });
-      if (answer.ok && answer.data.state !== "checking") return setNow(answer.data);
+      if (answer.ok && answer.data.state !== "checking") {
+        /* The rest of the site stops offering Pro. */
+        if (answer.data.state === "ready" && whoNow() !== "visitor") void askAgain();
+        return setNow(answer.data);
+      }
       /* One missed answer is not a failure while the payment is on its way. */
       if (waited) return setNow(answer.ok ? { state: "slow" } : { state: "unreachable", error: answer.error });
       timer = setTimeout(look, EVERY);

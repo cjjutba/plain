@@ -9,7 +9,7 @@ import { WHO_COOKIE } from "@/lib/accounts";
 export type Who = "visitor" | "in" | "free" | "pro";
 
 /** What the round button in the header shows: the picture from Google, or else the first letters. */
-export type Face = { letters: string; /** Its address. */ picture?: string; /** The picture itself, so the next page needs no connection for it. */ image?: string };
+export type Face = { letters: string; /** Its address. */ picture?: string; /** The picture itself, so the next page needs no connection for it. */ image?: string; /** When the account last answered. */ at?: number };
 
 declare global {
   interface Window {

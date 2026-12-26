@@ -17,7 +17,8 @@ test("the cards show each price, and no button that looks like a checkout", () =
   expect(yearly.textContent).toContain(`$${PRICE.yearly}/ year`);
   for (const card of [once, yearly]) {
     expect(within(card).getByText("Not on sale yet")).toBeTruthy();
-    expect(within(card).getByRole("link").getAttribute("href")).toBe("/pro");
+    /* The second one is for someone who has Pro. The styles show one of the two. */
+    expect(within(card).getAllByRole("link").map((link) => [link.getAttribute("href"), link.className.includes("not-pro:hidden")])).toEqual([["/pro", false], ["/account#pro", true]]);
   }
 });
 

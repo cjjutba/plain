@@ -830,3 +830,50 @@ test("the row on the home page goes on past the filter button on a phone, and a 
     await expect.poll(async () => (await library.getByRole("button", { name: "Latest" }).boundingBox())!.x).toBeGreaterThanOrEqual(0);
   }
 });
+
+test("someone who has Pro is never asked to buy it, from the first paint, and is again when it ends", async ({ page, context, browser, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com", purchase: YEARLY });
+  const at = { page, browser, baseURL };
+  const cookie = (value: string) => context.addCookies([{ name: "plain_account", value, url: baseURL! }]);
+  const badges = (on: Page) => on.locator(".pro-badge:visible");
+  const offers = (on: Page) => on.getByRole("main").getByRole("link", { name: /Unlock Pro|See pricing|a year$/ }).or(on.getByRole("main").getByRole("button", { name: /Unlock Pro/ }));
+  const command = (on: Page, text: string) => on.getByRole("main").getByText(text, { exact: true });
+  const PAGES = ["/products", "/products/ai-assistant-app", "/products/ai-assistant-app/chat-screen", "/screens", "/blocks", "/components", "/skills"];
+
+  for (const who of ["", "free"]) {
+    if (who) await cookie(who);
+    for (const path of PAGES)
+      await first(at, path, async (bare) => {
+        await expect(badges(bare).first(), `${who} ${path}`).toBeVisible();
+        await expect(bare.getByText("Included in your Pro."), `${who} ${path}`).toBeHidden();
+      });
+  }
+  await cookie("pro");
+  for (const path of [...PAGES, "/pricing", "/pro"])
+    await first(at, path, async (bare) => {
+      /* On these two it is the name of the plan. */
+      await expect(badges(bare), path).toHaveCount(path === "/pricing" || path === "/pro" ? 1 : 0);
+      await expect(offers(bare).filter({ visible: true }), path).toHaveCount(0);
+    });
+
+  await open(page, "/products/ai-assistant-app");
+  await expect(command(page, "npx shadcn@latest add @plain-pro/loft-app")).toBeVisible();
+  await page.getByRole("tab", { name: /^Flows/ }).click();
+  await page.getByRole("link", { name: "Sign up", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/^npx shadcn@latest add @plain-pro\/loft-\S+( @plain-pro\/loft-\S+)*$/)).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Unlock Pro" })).toBeHidden();
+  await page.keyboard.press("Escape");
+
+  /* The plan ended. The browser finds out when its last answer is half a day old. */
+  now.purchase!.pro = false;
+  await page.route(/\/api\/account$/, async (route) => {
+    await cookie("free");
+    await route.fallback();
+  });
+  await page.evaluate(() => localStorage.setItem("plain-face", JSON.stringify({ ...JSON.parse(localStorage.getItem("plain-face")!), at: Date.now() - 13 * 3_600_000 })));
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 }).getByText("Pro", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "From $79 a year" })).toBeVisible();
+  await expect(command(page, "npx shadcn@latest add @plain-pro/loft-app")).toBeHidden();
+});

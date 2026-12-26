@@ -51,27 +51,30 @@ function Plan({ name, was, price, per, note, points, children, className, checks
   );
 }
 
-/** The button of a paid card. It leads to the checkout only where accounts are on, and to Pro anywhere else. */
+/** The button of a paid card. It leads to the checkout only where accounts are on, and to Pro anywhere else. Someone who has Pro gets the way to their plan. */
 function Get({ plan, className, under }: { plan: "once" | "yearly"; className?: string; under?: string }) {
   const look = cn("h-12 w-full text-[15px]", className);
   return (
     <>
       {ACCOUNTS_ON ? (
-        <BuyForm plan={plan}>
+        <BuyForm plan={plan} className="pro:hidden">
           <Button type="submit" variant="secondary" className={look}>
             {plan === "once" ? "Unlock Pro once" : "Unlock Pro yearly"}
             <ArrowRightIcon />
           </Button>
         </BuyForm>
       ) : (
-        <Button asChild variant="secondary" className={look}>
+        <Button asChild variant="secondary" className={cn(look, "pro:hidden")}>
           <Link href="/pro">
             Look inside Pro
             {plan === "once" && <ArrowRightIcon />}
           </Link>
         </Button>
       )}
-      {!ON_SALE && <p className={cn("mt-3.5 text-center text-[13.5px]", under)}>{ACCOUNTS_ON ? "A test. Nothing is charged." : "Not on sale yet"}</p>}
+      <Button asChild variant="secondary" className={cn(look, "not-pro:hidden")}>
+        <Link href="/account#pro">See your plan</Link>
+      </Button>
+      {!ON_SALE && <p className={cn("mt-3.5 text-center text-[13.5px] pro:hidden", under)}>{ACCOUNTS_ON ? "A test. Nothing is charged." : "Not on sale yet"}</p>}
     </>
   );
 }
@@ -151,7 +154,7 @@ export function PlanTable({ rows }: { rows: { need: string; free: Cell; pro: Cel
           </th>
           <th scope="col" className="pb-4 font-medium">
             <span className="inline-flex items-center gap-1.5">
-              <span className="max-sm:sr-only">Plain</span> <ProBadge />
+              <span className="max-sm:sr-only">Plain</span> <ProBadge name />
             </span>
           </th>
         </tr>

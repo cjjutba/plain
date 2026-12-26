@@ -43,10 +43,13 @@ export function showFace(face: Face | null) {
 }
 
 export function keepFace(account: Account | null) {
-  const face = account && faceOf(account);
+  const face = account && { ...faceOf(account), at: Date.now() };
   const before = faceNow();
   showFace(face && before?.picture === face.picture ? { ...face, image: before?.image } : face);
 }
+
+/** False when the account was last asked half a day ago. A plan can end meanwhile, and the cookie that says who has Pro is only new with an answer. */
+export const isFresh = (face: Face) => Date.now() - (face.at ?? 0) < 12 * 3_600_000;
 
 /** Keeps the picture itself beside its address. Without it the header loads the picture on each page. */
 export async function keepImage() {

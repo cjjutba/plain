@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { installOf } from "@/lib/accounts";
+import { cn } from "@/lib/utils";
 
 import { call, dateOf, moneyOf, type Answer, type Purchase } from "./api";
 import { Box, BoxTitle, TextButton } from "./box";
@@ -185,8 +186,15 @@ function Plan({ purchase, products, onKey }: { purchase: Purchase; products: Pro
                 </div>
               ))}
             </dl>
+            {plan === "yearly" && !ended && (
+              <BuyForm plan="once" className="mt-5">
+                <Button type="submit" variant="secondary" className="w-full">
+                  Pay once instead
+                </Button>
+              </BuyForm>
+            )}
             {((plan === "yearly" && !ended) || old) && (
-              <Button variant="secondary" className="mt-5 w-full" onClick={openBilling}>
+              <Button variant="secondary" className={cn("w-full", old ? "mt-5" : "mt-2")} onClick={openBilling}>
                 Card and renewal
                 <ArrowUpRightIcon />
               </Button>
