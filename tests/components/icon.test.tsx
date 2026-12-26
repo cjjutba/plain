@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import * as React from "react";
 import { expect, test, vi } from "vitest";
 
@@ -100,14 +101,14 @@ test("accent colours a part of an icon with a body, never all of it", () => {
 });
 
 test("every style draws an icon with the same line thickness", () => {
+  /* As text, because putting thousands of icons on a page one by one takes longer than a test may. */
+  const box = document.createElement("div");
   const thicker = Object.entries(DRAWINGS).flatMap(([name, Icon]) =>
     ICON_STYLES.filter(({ id }) => {
-      const { container, unmount } = render(<Icon variant={id} play="none" />);
+      box.innerHTML = renderToStaticMarkup(<Icon variant={id} play="none" />);
       /* Black in a mask only makes room, and a sheet of colour is one line over the whole icon. */
-      const widths = [...container.querySelectorAll("[stroke-width]:not(svg):not([mask]):not([stroke=black])")].filter((path) => !path.closest("[mask]") || path.closest("mask"));
-      const own = widths.some((path) => path.getAttribute("stroke-width") !== "1");
-      unmount();
-      return own;
+      const widths = [...box.querySelectorAll("[stroke-width]:not(svg):not([mask]):not([stroke=black])")].filter((path) => !path.closest("[mask]") || path.closest("mask"));
+      return widths.some((path) => path.getAttribute("stroke-width") !== "1");
     }).map(({ id }) => `${name} ${id}`),
   );
   expect(thicker).toEqual([]);
