@@ -5,7 +5,7 @@ import { iconShapes } from "@/lib/icon-svg";
 import { ICONS, ICON_STYLE } from "@/lib/icons";
 import { ALIASES } from "@/lib/kit-search";
 import type { Mode } from "@/lib/look";
-import { PRO_PRODUCTS, PRO_SETS, picturesOf, piecesOf, viewPictures, type Pictures, type ProProduct } from "@/lib/pro";
+import { PRO_PRODUCTS, PRO_SETS, pictureName, picturesOf, piecesOf, viewPictures, type Pictures, type ProProduct } from "@/lib/pro";
 import { SCREENS, SCREEN_CATEGORIES } from "@/lib/screens";
 import { cardShots, phoneShot } from "@/lib/shots";
 import { SHOWCASE } from "@/lib/showcase";
@@ -48,7 +48,7 @@ const NAMES = new Map<string, [string, number][]>();
 for (const [name, items] of Object.entries(ALIASES)) items.forEach((item, place) => NAMES.set(item, [...(NAMES.get(item) ?? []), [name, place]]));
 
 /** The picture that stands for a product. */
-const coverOf = (product: ProProduct) => `${product.name}-flow-${SHOWCASE[product.slug]?.cover ?? product.flows[0].id}`;
+const coverOf = (product: ProProduct) => pictureName(`${product.name}-flow-${SHOWCASE[product.slug]?.cover ?? product.flows[0].id}`);
 
 /** The icon of a product, filled, as on its tile. */
 const markOf = (product: ProProduct) => {

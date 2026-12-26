@@ -9,10 +9,10 @@ export function siteUrl(args: string[], port: number) {
   return at < 0 ? `http://localhost:${port}` : args.splice(at, 2)[1];
 }
 
-/** Works through a queue, four at a time. */
-export const fourAtOnce = <T>(queue: T[], work: (one: T) => Promise<unknown>) =>
+/** Works through a queue, four at a time unless it says otherwise. */
+export const fourAtOnce = <T>(queue: T[], work: (one: T) => Promise<unknown>, lanes = 4) =>
   Promise.all(
-    Array.from({ length: 4 }, async () => {
+    Array.from({ length: lanes }, async () => {
       for (let one = queue.shift(); one; one = queue.shift()) await work(one);
     }),
   );
