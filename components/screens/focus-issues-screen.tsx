@@ -2070,7 +2070,7 @@ const Row = React.memo(function Row({
       tabIndex={-1}
       aria-selected={selected}
       className={cn(
-        "group/row relative flex h-11 items-center rounded-[8px] ps-1.5 pe-[19px] select-none focus-ring-inset [contain-intrinsic-size:auto_44px] [content-visibility:auto] max-sm:h-12 max-sm:rounded-none max-sm:ps-3 max-sm:pe-4",
+        "group/row relative flex h-11 items-center rounded-[8px] ps-1.5 pe-[19px] select-none focus-ring-inset max-sm:h-12 max-sm:rounded-none max-sm:ps-3 max-sm:pe-4",
         glow,
         selected ? "bg-(--picked)" : "focus-within:bg-(--point)! hover:bg-(--at,var(--point))",
         away && "opacity-40"
@@ -2259,7 +2259,7 @@ function Board({ issues, groups, folded, selected, display, desk, tab, drag, can
             </header>
             <ul data-scroll className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 content-start gap-2 overflow-y-auto overscroll-contain px-[9px] pt-[9px] pb-24 [scrollbar-width:none]">
               {group.issues.map((issue) => (
-                <li key={issue.id} className="relative [contain-intrinsic-size:auto_120px] [content-visibility:auto]">
+                <li key={issue.id} className="relative">
                   {manual && over && drag.over?.before === issue.id && <span className="absolute inset-x-0 -top-px z-10 h-0.5 rounded-full bg-brand" />}
                   <Card
                     issue={issue}
