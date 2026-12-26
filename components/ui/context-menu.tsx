@@ -6,7 +6,7 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 import { CheckIcon } from "@/components/icons/check"
 import { ChevronRightIcon } from "@/components/icons/chevron-right"
 import { cn } from "@/lib/utils"
-import { menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
+import { keepFocusInDialog, menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
 
 /*
  * The dropdown menu, opened by a right click or a long press on whatever
@@ -30,12 +30,17 @@ function ContextMenuGroup(props: React.ComponentProps<typeof ContextMenuPrimitiv
 
 function ContextMenuContent({
   className,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
         data-slot="context-menu-content"
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          keepFocusInDialog(event)
+        }}
         className={cn(
           menuPanelClasses,
           "max-h-(--radix-context-menu-content-available-height) max-w-(--radix-context-menu-content-available-width) min-w-48 origin-(--radix-context-menu-content-transform-origin)",

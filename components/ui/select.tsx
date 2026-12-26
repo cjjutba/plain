@@ -9,7 +9,7 @@ import { ChevronDownIcon } from "@/components/icons/chevron-down"
 import { ChevronUpIcon } from "@/components/icons/chevron-up"
 import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
-import { menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
+import { keepFocusInDialog, menuItemClasses, menuPanelClasses } from "@/components/ui/dropdown-menu"
 
 /*
  * Radix keeps a closed list and every option of it mounted, out of sight, and a page with many lists is slow to
@@ -159,6 +159,7 @@ function SelectContent({
   position = "popper",
   align = "start",
   sideOffset = 6,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   const { mode, value, setWords } = React.useContext(ListContext)
@@ -180,6 +181,10 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          keepFocusInDialog(event)
+        }}
         className={cn(
           menuPanelClasses,
           "relative max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-40 origin-(--radix-select-content-transform-origin) p-0",

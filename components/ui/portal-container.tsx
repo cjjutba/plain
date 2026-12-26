@@ -84,7 +84,9 @@ type HostHandlers = {
  * dialog with a Trigger, and one that `open` controls often has none. When the
  * focus is somewhere else by then, such as a field pressed outside a dialog
  * that is not modal, it stays there. A press on an empty part of the page
- * leaves it nowhere, so the page does not jump to a button out of view.
+ * leaves it nowhere, so the page does not jump to a button out of view. It
+ * also stays in a dialog that this one opened as it closed: that would take it
+ * back with the whole field selected, and the next key wipes what was typed.
  */
 function usePortalHost(
   ref: React.Ref<HTMLDivElement> | undefined,
@@ -142,6 +144,7 @@ function usePortalHost(
       const now = document.activeElement
       const pressed = left.current
       left.current = false
+      if (now?.parentElement?.closest("[role=dialog], [role=alertdialog]")) event.preventDefault()
       if (event.defaultPrevented || pressed || (now && now !== document.body)) return
       const back = wayBack(fromRef.current)
       if (!back) return
