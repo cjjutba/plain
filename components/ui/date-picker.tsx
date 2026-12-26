@@ -16,6 +16,18 @@ function real(date: Date | null | undefined) {
   return date && !Number.isNaN(date.getTime()) ? date : undefined
 }
 
+/* Kept, because making one takes far longer than using it and a table can have a field in every row. */
+const formats = new Map<string, Intl.DateTimeFormat>()
+
+/* The year and the zone the calendar shows. Thai and Persian would count the years another way. */
+function written(date: Date, language = "en", timeZone?: string) {
+  /* With the offset, for someone who travels while the page is open. */
+  const key = `${language} ${timeZone} ${date.getTimezoneOffset()}`
+  const format = formats.get(key) ?? new Intl.DateTimeFormat(language, { dateStyle: "medium", calendar: "gregory", timeZone })
+  formats.set(key, format)
+  return format.format(date)
+}
+
 /* What a form sends: the day as yyyy-mm-dd, on the calendar that was shown. */
 function isoDay(date: Date, timeZone?: string) {
   if (timeZone) {
@@ -82,12 +94,7 @@ function DatePicker(props: DatePickerProps) {
   const date = real(controlled ? value : inner)
   const language = locale ?? calendar?.locale
   const timeZone = calendar?.timeZone
-  const text = date
-    ? format
-      ? format(date)
-      : /* The year and the zone the calendar shows. Thai and Persian would count the years another way. */
-        new Intl.DateTimeFormat(language?.code ?? "en", { dateStyle: "medium", calendar: "gregory", timeZone }).format(date)
-    : placeholder
+  const text = date ? (format ? format(date) : written(date, language?.code, timeZone)) : placeholder
 
   const textId = React.useId()
   const field = React.useRef<HTMLSpanElement>(null)
