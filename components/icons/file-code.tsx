@@ -12,7 +12,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   left: nudge(-0.7, 0),
   right: nudge(0.7, 0),
-  page: settle(0.3, { delay: 160 }),
+  page: settle(0.3, { delay: 210 }),
 }
 
 function FileCodeIcon(props: IconProps) {

@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 /* The mark tilts its head on the page, one way and then the other. */
 const motion: IconMotion = {
   mark: swing(14, "8px 9px"),
-  page: settle(0.35, { delay: 200 }),
+  page: settle(0.35, { delay: 260 }),
 }
 
 function FileQuestionIcon(props: IconProps) {

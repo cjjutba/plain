@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The plus makes a half turn on the page. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: turn(180, "8px 10.4px"),
 }
 

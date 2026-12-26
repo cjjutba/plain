@@ -1,4 +1,4 @@
-import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "left", as: "line", d: "M4.44 6.69l-1.12 1.12a3.45 3.45 0 0 0 4.87 4.87l1.12-1.12" },
@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* The two halves pull apart, the bar between them stretches, and they snap together. */
 const motion: IconMotion = {
-  left: shift(-0.9, 0.9),
-  right: shift(0.9, -0.9),
+  left: nudge(-0.9, 0.9),
+  right: nudge(0.9, -0.9),
   bar: pop(1.35),
 }
 

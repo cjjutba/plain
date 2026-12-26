@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The crown is tossed and lands. */
 const motion: IconMotion = {
   crown: hop(1.4, "8px 11px"),
-  band: settle(0.4, { delay: 330 }),
+  band: settle(0.4, { delay: 430 }),
 }
 
 function CrownIcon(props: IconProps) {

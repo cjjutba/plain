@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/corner-down-right.tsx",
-      "content": "import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.5 2.5v4c0 2 1 3 3 3h8.25\" },\n  { part: \"head\", as: \"line\", d: \"M10.5 6L13.55 9.05Q14.16 9.5 13.55 9.95L10.5 13\", stone: true },\n]\n\n/* The arrow turns the corner. */\nconst motion: IconMotion = {\n  line: shift(0.8, 0),\n  head: nudge(1.3, 0, { delay: 50 }),\n}\n\nfunction CornerDownRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CornerDownRightIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"line\", as: \"line\", d: \"M2.5 2.5v4c0 2 1 3 3 3h8.25\" },\n  { part: \"head\", as: \"line\", d: \"M10.5 6L13.55 9.05Q14.16 9.5 13.55 9.95L10.5 13\", stone: true },\n]\n\n/* The arrow turns the corner. */\nconst motion: IconMotion = {\n  line: nudge(0.8, 0),\n  head: nudge(1.3, 0, { delay: 50 }),\n}\n\nfunction CornerDownRightIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { CornerDownRightIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/corner-down-right.tsx"
     }

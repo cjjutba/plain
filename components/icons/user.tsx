@@ -1,4 +1,4 @@
-import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "head", as: "body", d: "M11 4.5a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z", stone: true },
@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* A nod: the head dips and the shoulders follow. */
 const motion: IconMotion = {
-  head: shift(0, 1.1),
+  head: nudge(0, 1.1),
   shoulders: settle(0.4, { delay: 90 }),
 }
 

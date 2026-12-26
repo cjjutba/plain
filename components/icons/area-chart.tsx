@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The hill rises from the axis. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   area: stretchY(0.6, "8px 11.85px"),
 }
 

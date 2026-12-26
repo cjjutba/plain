@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "line", as: "line", d: "M2 2.5v11" },
@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The arrow runs into the line, and the line gives. */
 const motion: IconMotion = {
-  line: shift(-0.6, 0, { delay: 160 }),
+  line: nudge(-0.6, 0, { delay: 210 }),
   arrow: nudge(-1.4, 0),
 }
 

@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The minus draws in and springs back. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: stretch(0.4, "8px 10.4px"),
 }
 

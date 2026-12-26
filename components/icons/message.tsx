@@ -12,7 +12,7 @@ const motion: IconMotion = {
   bubble: swing(-5, "3px 13.5px"),
   one: wave(1.5),
   two: wave(1.5, { delay: 90 }),
-  three: wave(1.5, { delay: 180 }),
+  three: wave(1.5, { delay: 230 }),
 }
 
 function MessageIcon(props: IconProps) {

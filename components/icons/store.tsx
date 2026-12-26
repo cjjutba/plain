@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The awning is rolled up, drops open and bounces once. */
 const motion: IconMotion = {
   awning: stretchY(0.7, "8px 1.9px"),
-  shop: settle(0.4, { delay: 200 }),
-  door: settle(0.4, { delay: 200 }),
+  shop: settle(0.4, { delay: 260 }),
+  door: settle(0.4, { delay: 260 }),
 }
 
 function StoreIcon(props: IconProps) {

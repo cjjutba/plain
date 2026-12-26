@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The tick is drawn on the folder. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: draw({ delay: 60 }),
 }
 

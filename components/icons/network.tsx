@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   lines: draw({ delay: 60 }),
   top: settle(0.6),
-  low: settle(0.6, { delay: 160 }),
+  low: settle(0.6, { delay: 210 }),
 }
 
 function NetworkIcon(props: IconProps) {

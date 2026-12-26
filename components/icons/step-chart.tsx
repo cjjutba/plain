@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* It goes up a step. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   mark: draw(),
 }
 

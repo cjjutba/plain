@@ -1,4 +1,4 @@
-import { Icon, blink, shift, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, blink, nudge, turn, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "face", as: "body", d: "M4.5 5.75h4.5c1.86 0 3 1.14 3 3v2.25c0 1.86-1.14 3-3 3h-4.5c-1.86 0-3-1.14-3-3v-2.25c0-1.86 1.14-3 3-3Z", low: true },
@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The agent is awake. */
 const motion: IconMotion = {
-  face: shift(0, 0.8),
+  face: nudge(0, 0.8),
   eyes: blink("6.75px 9.85px"),
   mark: turn(90, "12.25px 3.6px"),
 }

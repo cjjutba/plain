@@ -1,4 +1,4 @@
-import { Icon, hop, shift, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, nudge, swing, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "triangle", as: "body", d: "M7.25 2.07C7.72 1.4 8.28 1.4 8.75 2.07L11.45 5.93C11.92 6.6 11.71 7 10.9 7L5.1 7C4.29 7 4.08 6.6 4.55 5.93Z", low: true },
@@ -13,7 +13,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   triangle: hop(1.2, "8px 7px"),
   square: swing(-14, "4.3px 14px", { delay: 50 }),
-  circle: shift(1.1, 0, { delay: 90 }),
+  circle: nudge(1.1, 0, { delay: 90 }),
 }
 
 function ShapesIcon(props: IconProps) {

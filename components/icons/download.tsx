@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The arrow winds up and drops. The tray gives under it and both spring back. */
 const motion: IconMotion = {
   arrow: nudge(0, 1.6),
-  tray: settle(0.8, { delay: 170 }),
+  tray: settle(0.8, { delay: 220 }),
 }
 
 function DownloadIcon(props: IconProps) {

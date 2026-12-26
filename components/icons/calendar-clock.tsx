@@ -14,8 +14,8 @@ const drawing: IconDrawing = [
 /* The hand of the clock goes round. */
 const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
-  page: settle(0.5, { delay: 200 }),
-  line: settle(0.2, { delay: 200 }),
+  page: settle(0.5, { delay: 260 }),
+  line: settle(0.2, { delay: 260 }),
   clock: pop(0.92, "11px 11px"),
   hands: turn(360, "11px 11px"),
 }

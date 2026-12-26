@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The bubbles rise. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   big: pop(0.8, "6.75px 8.5px"),
   small: pop(0.7, "11.75px 4.5px"),
   dot: pop(0.6, "12px 10.75px"),

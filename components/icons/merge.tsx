@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "arrow", as: "line", d: "M8 7.75V2" },
@@ -10,8 +10,8 @@ const drawing: IconDrawing = [
 /* Two ways become one. */
 const motion: IconMotion = {
   arrow: nudge(0, -1.3, { delay: 60 }),
-  left: shift(0.7, -0.7),
-  right: shift(-0.9, -0.9),
+  left: nudge(0.7, -0.7),
+  right: nudge(-0.9, -0.9),
 }
 
 function MergeIcon(props: IconProps) {

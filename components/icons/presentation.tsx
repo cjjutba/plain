@@ -9,9 +9,9 @@ const drawing: IconDrawing = [
 
 /* The chart is drawn on the board. */
 const motion: IconMotion = {
-  legs: settle(0.3, { delay: 200 }),
-  rail: settle(0.3, { delay: 160 }),
-  board: settle(0.3, { delay: 160 }),
+  legs: settle(0.3, { delay: 260 }),
+  rail: settle(0.3, { delay: 210 }),
+  board: settle(0.3, { delay: 210 }),
   trend: draw(),
 }
 

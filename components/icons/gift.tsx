@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   lid: tip(-9, "2.4px 7.4px"),
   bow: tip(-9, "2.4px 7.4px"),
-  box: settle(0.5, { delay: 330 }),
-  ribbon: settle(0.5, { delay: 330 }),
+  box: settle(0.5, { delay: 430 }),
+  ribbon: settle(0.5, { delay: 430 }),
 }
 
 function GiftIcon(props: IconProps) {

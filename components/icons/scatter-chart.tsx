@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 
 /* The points jump up one after the other. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   one: hop(0.9, "8px 11px"),
   two: hop(0.9, "8px 7.65px", { delay: 60 }),
   three: hop(0.9, "13px 5px", { delay: 120 }),

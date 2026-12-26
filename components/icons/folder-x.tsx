@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The cross makes a half turn on the folder. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: turn(180, "8px 9.1px"),
 }
 

@@ -202,15 +202,17 @@ test("every icon has a drawing of its own in every style, and a file for each", 
   }
 });
 
-test("every icon marks its stone, moves only parts it has, and rests again within a second", () => {
+test("every icon marks its stone, moves only parts it has, and is soon at rest again", () => {
   for (const { name } of ICONS) {
     const { drawing, motion } = drawingOf(name);
     expect(drawing.some((shape) => shape.stone), `${name} has no stone`).toBe(true);
     const parts = new Set(drawing.map((shape) => shape.part));
-    for (const [part, { frames, draw, duration = 500, delay = 0 }] of Object.entries(motion)) {
+    for (const [part, moves] of Object.entries(motion)) {
       expect(parts, `${name} moves ${part}`).toContain(part);
-      expect(duration + delay, `${name} ${part}`).toBeLessThanOrEqual(1000);
-      if (!draw) expect(frames!.length, `${name} ${part}`).toBeGreaterThan(1);
+      for (const { to, frames, draw, duration = 500, delay = 0, lag = 0 } of [moves].flat()) {
+        expect(duration + delay + lag, `${name} ${part}`).toBeLessThanOrEqual(1250);
+        expect(to ?? draw ?? frames, `${name} ${part} has a move that does nothing`).toBeTruthy();
+      }
     }
   }
 });

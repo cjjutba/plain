@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   lines: draw({ delay: 60 }),
   one: pop(1.15, "8px 3.75px"),
-  two: pop(1.15, "3.75px 12px", { delay: 160 }),
-  three: pop(1.15, "12.25px 12px", { delay: 240 }),
+  two: pop(1.15, "3.75px 12px", { delay: 210 }),
+  three: pop(1.15, "12.25px 12px", { delay: 310 }),
 }
 
 function WebhookIcon(props: IconProps) {

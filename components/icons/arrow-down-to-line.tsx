@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The arrow lands on the line, and the line gives. */
 const motion: IconMotion = {
-  line: settle(0.6, { delay: 160 }),
+  line: settle(0.6, { delay: 210 }),
   arrow: nudge(0, 1.4),
 }
 

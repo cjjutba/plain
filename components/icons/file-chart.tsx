@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 
 /* The bars on the page grow one after the other. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: stretchY(0.4, "8px 12px", { delay: 60 }),
   one: stretchY(0.4, "8px 12px"),
   three: stretchY(0.4, "8px 12px", { delay: 120 }),

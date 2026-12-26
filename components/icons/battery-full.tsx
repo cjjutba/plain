@@ -14,7 +14,7 @@ const motion: IconMotion = {
   tip: settle(0.3),
   one: stretchY(0.2, "4.25px 9px"),
   two: stretchY(0.2, "7.25px 9px", { delay: 80 }),
-  three: stretchY(0.2, "10.25px 9px", { delay: 160 }),
+  three: stretchY(0.2, "10.25px 9px", { delay: 210 }),
 }
 
 function BatteryFullIcon(props: IconProps) {

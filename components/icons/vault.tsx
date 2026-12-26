@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 
 /* The wheel of the safe spins. */
 const motion: IconMotion = {
-  feet: settle(0.3, { delay: 160 }),
-  safe: settle(0.3, { delay: 160 }),
+  feet: settle(0.3, { delay: 210 }),
+  safe: settle(0.3, { delay: 210 }),
   dial: pop(0.86, "8px 7.5px"),
   spokes: turn(180, "8px 7.5px"),
 }

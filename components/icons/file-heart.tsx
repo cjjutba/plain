@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The heart on the page beats twice. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: beat("8px 10.5px"),
 }
 

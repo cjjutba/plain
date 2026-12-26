@@ -1,4 +1,4 @@
-import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "frame", as: "body", d: "M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 
 /* The column is dragged wider and springs back, then the row does the same. */
 const motion: IconMotion = {
-  column: shift(1.7, 0),
-  row: shift(0, 1, { delay: 80 }),
+  column: nudge(1.7, 0),
+  row: nudge(0, 1, { delay: 80 }),
   frame: settle(0.25, { delay: 120 }),
 }
 

@@ -13,8 +13,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
   day: hop(0.8, "10px 11.6px", { delay: 60 }),
-  page: settle(0.5, { delay: 200 }),
-  line: settle(0.2, { delay: 200 }),
+  page: settle(0.5, { delay: 260 }),
+  line: settle(0.2, { delay: 260 }),
 }
 
 function CalendarIcon(props: IconProps) {

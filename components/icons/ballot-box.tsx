@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   vote: nudge(0, 1),
   tick: nudge(0, 1),
-  box: settle(0.4, { delay: 200 }),
-  slot: settle(0.4, { delay: 200 }),
+  box: settle(0.4, { delay: 260 }),
+  slot: settle(0.4, { delay: 260 }),
 }
 
 function BallotBoxIcon(props: IconProps) {

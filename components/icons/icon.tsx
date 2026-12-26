@@ -4,15 +4,15 @@ import { Icon } from "@/components/icons/icon-frame"
 
 import {
   EASE_IN,
-  EASE_IN_OUT,
   EASE_OUT,
-  SPRING,
+  act,
   beat,
   blink,
   draw,
   drift,
   flip,
   fly,
+  hold,
   hop,
   jiggle,
   lean,
@@ -21,14 +21,17 @@ import {
   pop,
   scribble,
   settle,
-  shift,
+  squash,
   stretch,
   stretchY,
+  sway,
   swing,
   tip,
+  trail,
   turn,
   twist,
   wave,
+  type IconCurve,
 } from "@/components/icons/icon-motion"
 
 /*
@@ -73,7 +76,15 @@ type IconDrawing = readonly IconShape[]
 
 type IconPlay = "hover" | "click" | "mount" | "none"
 
+/** Where a part goes. Lengths are in units of the grid, angles in degrees, and 0.1 of a scale is a tenth larger. */
+type IconPose = { x?: number; y?: number; rotate?: number; skew?: number; scaleX?: number; scaleY?: number }
+
 type IconMove = {
+  /** The furthest pose, and the curve that takes the part there and home. */
+  to?: IconPose
+  curve?: IconCurve
+  /** It is dragged along: how many milliseconds it is behind the part that carries it. */
+  lag?: number
   /** What the part does. It starts and ends at rest. Lengths are in grid units, so they scale with the icon. */
   frames?: Keyframe[]
   /**
@@ -91,7 +102,8 @@ type IconMove = {
   easing?: string
 }
 
-type IconMotion = Record<string, IconMove>
+/** One move for each part, or a list. The first of a list carries the ones after it, the way an arm carries a hand. */
+type IconMotion = Record<string, IconMove | readonly IconMove[]>
 
 /** The svg element, with one method more: play() runs the motion. */
 type IconHandle = SVGSVGElement & { play: () => void }
@@ -110,6 +122,6 @@ type IconProps = Omit<React.ComponentProps<"svg">, "ref" | "children"> & {
 const SOLID = { fill: "currentColor", stroke: "none", fillRule: "evenodd" } as const
 
 export { Icon, SOLID }
-export { EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
-export { beat, blink, draw, drift, flip, fly, hop, jiggle, lean, look, nudge, pop, scribble, settle, shift, stretch, stretchY, swing, tip, turn, twist, wave }
-export type { IconDrawing, IconShape, IconProps, IconMotion, IconMove, IconHandle, IconPlay, IconVariant }
+export { EASE_IN, EASE_OUT }
+export { act, beat, blink, draw, drift, flip, fly, hold, hop, jiggle, lean, look, nudge, pop, scribble, settle, squash, stretch, stretchY, sway, swing, tip, trail, turn, twist, wave }
+export type { IconCurve, IconPose, IconDrawing, IconShape, IconProps, IconMotion, IconMove, IconHandle, IconPlay, IconVariant }

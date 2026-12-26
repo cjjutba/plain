@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/pie-chart.tsx",
-      "content": "import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pie\", as: \"body\", d: \"M6.75 2.6A5.95 5.95 0 1 0 13.4 9.25H8.25c-1 0-1.5-.5-1.5-1.5Z\", low: true },\n  { part: \"slice\", as: \"body\", d: \"M9.5 2.4c0-.6.4-.95 1-.8 1.95.5 3.4 1.95 3.9 3.9.15.6-.2 1-.8 1h-2.85c-.8 0-1.25-.45-1.25-1.25Z\", stone: true },\n]\n\n/* The slice is pulled out and springs back. */\nconst motion: IconMotion = {\n  slice: shift(0.9, -0.9),\n  pie: shift(-0.4, 0.4),\n}\n\nfunction PieChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PieChartIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pie\", as: \"body\", d: \"M6.75 2.6A5.95 5.95 0 1 0 13.4 9.25H8.25c-1 0-1.5-.5-1.5-1.5Z\", low: true },\n  { part: \"slice\", as: \"body\", d: \"M9.5 2.4c0-.6.4-.95 1-.8 1.95.5 3.4 1.95 3.9 3.9.15.6-.2 1-.8 1h-2.85c-.8 0-1.25-.45-1.25-1.25Z\", stone: true },\n]\n\n/* The slice is pulled out and springs back. */\nconst motion: IconMotion = {\n  slice: nudge(0.9, -0.9),\n  pie: nudge(-0.4, 0.4),\n}\n\nfunction PieChartIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { PieChartIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/pie-chart.tsx"
     }

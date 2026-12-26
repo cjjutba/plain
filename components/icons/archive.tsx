@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The lid tips up, drops back on and the box takes the knock. */
 const motion: IconMotion = {
   lid: tip(-10, "2px 5.5px"),
-  box: settle(0.5, { delay: 330 }),
+  box: settle(0.5, { delay: 430 }),
 }
 
 function ArchiveIcon(props: IconProps) {

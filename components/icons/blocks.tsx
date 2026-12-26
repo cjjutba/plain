@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The loose block lifts, clicks into its corner and lets go. The rest feels the click. */
 const motion: IconMotion = {
   loose: nudge(-1, 1),
-  rest: settle(0.35, { delay: 170 }),
+  rest: settle(0.35, { delay: 220 }),
 }
 
 function BlocksIcon(props: IconProps) {

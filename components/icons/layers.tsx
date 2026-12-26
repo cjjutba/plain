@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The top sheet is lifted off the pile and drops back, and the pile gives under it. */
 const motion: IconMotion = {
   top: hop(1.4, "8px 8px"),
-  mid: settle(0.6, { delay: 220 }),
-  low: settle(0.3, { delay: 260 }),
+  mid: settle(0.6, { delay: 290 }),
+  low: settle(0.3, { delay: 340 }),
 }
 
 function LayersIcon(props: IconProps) {

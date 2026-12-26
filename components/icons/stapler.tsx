@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* It snaps shut. */
 const motion: IconMotion = {
   top: swing(-6, "12.5px 8px"),
-  base: settle(0.3, { delay: 160 }),
+  base: settle(0.3, { delay: 210 }),
   hinge: settle(0.1),
 }
 

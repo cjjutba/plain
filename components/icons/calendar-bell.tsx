@@ -13,8 +13,8 @@ const drawing: IconDrawing = [
 /* It reminds you. */
 const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
-  page: settle(0.5, { delay: 200 }),
-  line: settle(0.2, { delay: 200 }),
+  page: settle(0.5, { delay: 260 }),
+  line: settle(0.2, { delay: 260 }),
   mark: swing(12, "8px 8px"),
   clapper: drift(0.5),
 }

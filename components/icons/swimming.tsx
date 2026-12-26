@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "head", as: "body", d: "M13.5 5.5a1.75 1.75 0 1 1 -3.5 0a1.75 1.75 0 1 1 3.5 0Z", stone: true },
@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   head: nudge(1, 0),
   body: nudge(1, 0),
-  water: shift(-0.9, 0),
+  water: nudge(-0.9, 0),
 }
 
 function SwimmingIcon(props: IconProps) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/info.tsx",
-      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"stem\", as: \"line\", d: \"M8 7.5v3.75\", cut: true },\n  { part: \"dot\", as: \"dot\", d: \"M8.75 4.9a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true, stone: true },\n]\n\n/* The dot squats, hops off the stem and lands on it. */\nconst motion: IconMotion = {\n  dot: hop(1.6, \"8px 6px\"),\n  stem: settle(0.35, { delay: 260 }),\n  ring: settle(0.3, { delay: 260 }),\n}\n\nfunction InfoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { InfoIcon }\n",
+      "content": "import { Icon, hop, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"ring\", as: \"body\", d: \"M14.5 8a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0Z\", low: true },\n  { part: \"stem\", as: \"line\", d: \"M8 7.5v3.75\", cut: true },\n  { part: \"dot\", as: \"dot\", d: \"M8.75 4.9a.75 .75 0 1 1 -1.5 0a.75 .75 0 1 1 1.5 0Z\", cut: true, stone: true },\n]\n\n/* The dot squats, hops off the stem and lands on it. */\nconst motion: IconMotion = {\n  dot: hop(1.6, \"8px 6px\"),\n  stem: settle(0.35, { delay: 340 }),\n  ring: settle(0.3, { delay: 340 }),\n}\n\nfunction InfoIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { InfoIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/info.tsx"
     }

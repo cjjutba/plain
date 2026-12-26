@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "back", as: "body", d: "M10.5 12.5v.25c0 1.15-.6 1.75-1.75 1.75H4.25C2.4 14.5 1.5 13.6 1.5 11.75v-5.5C1.5 5.1 2.1 4.5 3.25 4.5h.25V10c0 1.65.85 2.5 2.5 2.5Z", low: true, filled: true },
@@ -9,9 +9,9 @@ const drawing: IconDrawing = [
 
 /* The pages slide apart and close again. */
 const motion: IconMotion = {
-  back: shift(-0.8, 0.8),
-  front: shift(0.5, -0.5),
-  fold: shift(0.5, -0.5, { delay: 40 }),
+  back: nudge(-0.8, 0.8),
+  front: nudge(0.5, -0.5),
+  fold: nudge(0.5, -0.5, { delay: 40 }),
 }
 
 function FilesIcon(props: IconProps) {

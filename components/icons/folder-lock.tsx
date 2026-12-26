@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The lock on the folder snaps shut. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: settle(0.5, { delay: 90 }),
   shackle: settle(0.9),
 }

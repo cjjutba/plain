@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The heart on the folder beats twice. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: beat("8px 9px"),
 }
 

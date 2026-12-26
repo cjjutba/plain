@@ -14,9 +14,9 @@ const motion: IconMotion = {
   one: nudge(0.8, 0),
   two: nudge(0, -0.9, { delay: 60 }),
   three: nudge(0, -0.6, { delay: 120 }),
-  feelers: nudge(0.5, -0.3, { delay: 160 }),
-  head: nudge(0.5, -0.3, { delay: 160 }),
-  eyes: nudge(0.5, -0.3, { delay: 160 }),
+  feelers: nudge(0.5, -0.3, { delay: 210 }),
+  head: nudge(0.5, -0.3, { delay: 210 }),
+  eyes: nudge(0.5, -0.3, { delay: 210 }),
 }
 
 function CaterpillarIcon(props: IconProps) {

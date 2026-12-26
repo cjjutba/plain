@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The roof is lifted off its columns and drops back, and the columns give a little. */
 const motion: IconMotion = {
   roof: hop(1.2, "8px 6.75px"),
-  columns: settle(0.35, { delay: 260 }),
-  step: settle(0.25, { delay: 300 }),
+  columns: settle(0.35, { delay: 340 }),
+  step: settle(0.25, { delay: 390 }),
 }
 
 function LandmarkIcon(props: IconProps) {

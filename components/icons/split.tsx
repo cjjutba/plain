@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "trunk", as: "line", d: "M8 14.5v-4.25c0-.9-.3-1.6-.95-2.25L2.9 3.9" },
@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* One way becomes two. */
 const motion: IconMotion = {
-  trunk: shift(-0.7, -0.7),
+  trunk: nudge(-0.7, -0.7),
   branch: nudge(1.2, -1.2, { delay: 60 }),
 }
 

@@ -12,7 +12,7 @@ const motion: IconMotion = {
   one: stretchY(0.5, "5px 5.4px"),
   two: stretchY(1.9, "8px 5.4px", { delay: 60 }),
   three: stretchY(0.5, "11px 5.4px", { delay: 120 }),
-  board: settle(0.25, { delay: 200 }),
+  board: settle(0.25, { delay: 260 }),
 }
 
 function KanbanIcon(props: IconProps) {

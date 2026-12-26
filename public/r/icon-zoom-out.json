@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/zoom-out.tsx",
-      "content": "import { Icon, pop, shift, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5 7h4\", cut: true, stone: true },\n  { part: \"handle\", as: \"line\", d: \"M10.9 10.9l3.6 3.6\" },\n]\n\n/* The glass steps back and the minus draws in. */\nconst motion: IconMotion = {\n  lens: pop(0.92, \"7px 7px\"),\n  mark: stretch(0.6, \"7px 7px\", { delay: 50 }),\n  handle: shift(-0.5, -0.5),\n}\n\nfunction ZoomOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ZoomOutIcon }\n",
+      "content": "import { Icon, nudge, pop, stretch, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"lens\", as: \"body\", d: \"M12.5 7a5.5 5.5 0 1 1 -11 0a5.5 5.5 0 1 1 11 0Z\", low: true },\n  { part: \"mark\", as: \"line\", d: \"M5 7h4\", cut: true, stone: true },\n  { part: \"handle\", as: \"line\", d: \"M10.9 10.9l3.6 3.6\" },\n]\n\n/* The glass steps back and the minus draws in. */\nconst motion: IconMotion = {\n  lens: pop(0.92, \"7px 7px\"),\n  mark: stretch(0.6, \"7px 7px\", { delay: 50 }),\n  handle: nudge(-0.5, -0.5),\n}\n\nfunction ZoomOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { ZoomOutIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/zoom-out.tsx"
     }

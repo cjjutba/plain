@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   right: stretch(0.55, "8px 8px"),
   text: stretch(0.55, "8px 8px"),
-  left: settle(0.3, { delay: 200 }),
-  spine: settle(0.3, { delay: 200 }),
+  left: settle(0.3, { delay: 260 }),
+  spine: settle(0.3, { delay: 260 }),
 }
 
 function BookOpenIcon(props: IconProps) {

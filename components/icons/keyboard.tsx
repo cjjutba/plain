@@ -11,11 +11,11 @@ const drawing: IconDrawing = [
 
 /* The keys are typed one after the other. */
 const motion: IconMotion = {
-  case: settle(0.3, { delay: 160 }),
+  case: settle(0.3, { delay: 210 }),
   one: settle(0.7),
   two: settle(0.7, { delay: 60 }),
   three: settle(0.7, { delay: 120 }),
-  space: settle(0.7, { delay: 180 }),
+  space: settle(0.7, { delay: 230 }),
 }
 
 function KeyboardIcon(props: IconProps) {

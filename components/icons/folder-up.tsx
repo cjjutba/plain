@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The arrow lifts out of the folder. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: nudge(0, -1.1),
 }
 

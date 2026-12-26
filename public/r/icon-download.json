@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/download.tsx",
-      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tray\", as: \"line\", d: \"M1.5 10.5v.75c0 2.1 1.15 3.25 3.25 3.25h6.5c2.1 0 3.25-1.15 3.25-3.25v-.75\" },\n  { part: \"arrow\", as: \"line\", d: \"M8 1.5v8.75\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M11.25 7.25L8.45 10.05Q8 10.66 7.55 10.05L4.75 7.25\", stone: true },\n]\n\n/* The arrow winds up and drops. The tray gives under it and both spring back. */\nconst motion: IconMotion = {\n  arrow: nudge(0, 1.6),\n  tray: settle(0.8, { delay: 170 }),\n}\n\nfunction DownloadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DownloadIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"tray\", as: \"line\", d: \"M1.5 10.5v.75c0 2.1 1.15 3.25 3.25 3.25h6.5c2.1 0 3.25-1.15 3.25-3.25v-.75\" },\n  { part: \"arrow\", as: \"line\", d: \"M8 1.5v8.75\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M11.25 7.25L8.45 10.05Q8 10.66 7.55 10.05L4.75 7.25\", stone: true },\n]\n\n/* The arrow winds up and drops. The tray gives under it and both spring back. */\nconst motion: IconMotion = {\n  arrow: nudge(0, 1.6),\n  tray: settle(0.8, { delay: 220 }),\n}\n\nfunction DownloadIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { DownloadIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/download.tsx"
     }

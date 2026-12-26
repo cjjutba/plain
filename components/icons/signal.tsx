@@ -12,7 +12,7 @@ const motion: IconMotion = {
   one: stretchY(0.4, "2px 13.5px"),
   two: stretchY(0.4, "6px 13.5px", { delay: 60 }),
   three: stretchY(0.4, "10px 13.5px", { delay: 120 }),
-  four: stretchY(0.4, "13px 13.5px", { delay: 180 }),
+  four: stretchY(0.4, "13px 13.5px", { delay: 230 }),
 }
 
 function SignalIcon(props: IconProps) {

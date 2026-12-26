@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/log-out.tsx",
-      "content": "import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"door\", as: \"line\", d: \"M7 2.5H5.75C3.65 2.5 2.5 3.65 2.5 5.75v4.5c0 2.1 1.15 3.25 3.25 3.25H7\" },\n  { part: \"arrow\", as: \"line\", d: \"M6.5 8h7.75\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M11.5 5L14.05 7.55Q14.66 8 14.05 8.45L11.5 11\", stone: true },\n]\n\n/* The arrow draws back, darts out of the door and springs home. */\nconst motion: IconMotion = {\n  arrow: nudge(1.6, 0),\n  door: shift(-0.4, 0, { delay: 100 }),\n}\n\nfunction LogOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LogOutIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"door\", as: \"line\", d: \"M7 2.5H5.75C3.65 2.5 2.5 3.65 2.5 5.75v4.5c0 2.1 1.15 3.25 3.25 3.25H7\" },\n  { part: \"arrow\", as: \"line\", d: \"M6.5 8h7.75\", stone: true },\n  { part: \"arrow\", as: \"line\", d: \"M11.5 5L14.05 7.55Q14.66 8 14.05 8.45L11.5 11\", stone: true },\n]\n\n/* The arrow draws back, darts out of the door and springs home. */\nconst motion: IconMotion = {\n  arrow: nudge(1.6, 0),\n  door: nudge(-0.4, 0, { delay: 100 }),\n}\n\nfunction LogOutIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { LogOutIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/log-out.tsx"
     }

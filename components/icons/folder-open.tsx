@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   front: lean(-8, "3px 13.5px"),
   stone: lean(-11, "3px 13.5px"),
-  back: settle(0.3, { delay: 200 }),
+  back: settle(0.3, { delay: 260 }),
 }
 
 function FolderOpenIcon(props: IconProps) {

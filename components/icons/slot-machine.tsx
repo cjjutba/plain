@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 
 /* The lever is pulled. */
 const motion: IconMotion = {
-  machine: settle(0.3, { delay: 160 }),
-  reels: settle(0.3, { delay: 160 }),
+  machine: settle(0.3, { delay: 210 }),
+  reels: settle(0.3, { delay: 210 }),
   lever: stretchY(0.6, "13px 9px"),
   knob: nudge(0, 1.2),
 }

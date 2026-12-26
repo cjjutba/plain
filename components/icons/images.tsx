@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "back", as: "body", d: "M12.35 12.5c-.1 1.35-.95 2-2.5 2H4C2.35 14.5 1.5 13.65 1.5 12V6.15c0-1.55.65-2.4 2-2.5V10c0 1.65.85 2.5 2.5 2.5Z", low: true, filled: true },
@@ -10,10 +10,10 @@ const drawing: IconDrawing = [
 
 /* The pictures slide apart and close again. */
 const motion: IconMotion = {
-  back: shift(-0.7, 0.7),
-  front: shift(0.5, -0.5),
+  back: nudge(-0.7, 0.7),
+  front: nudge(0.5, -0.5),
   sun: nudge(0.4, -1.2, { delay: 60 }),
-  hill: shift(0.5, -0.5),
+  hill: nudge(0.5, -0.5),
 }
 
 function ImagesIcon(props: IconProps) {

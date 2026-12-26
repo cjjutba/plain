@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 
 /* The person on the page nods. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: hop(0.6, "8px 10px"),
   body: settle(0.4, { delay: 80 }),
 }

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/user.tsx",
-      "content": "import { Icon, settle, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M11 4.5a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n  { part: \"shoulders\", as: \"body\", d: \"M8 9.5C11.2 9.5 13.5 10.95 13.5 12.85C13.5 13.95 12.9 14.5 11.9 14.5L8 14.5L4.1 14.5C3.1 14.5 2.5 13.95 2.5 12.85C2.5 10.95 4.8 9.5 8 9.5Z\", low: true },\n]\n\n/* A nod: the head dips and the shoulders follow. */\nconst motion: IconMotion = {\n  head: shift(0, 1.1),\n  shoulders: settle(0.4, { delay: 90 }),\n}\n\nfunction UserIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserIcon }\n",
+      "content": "import { Icon, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"head\", as: \"body\", d: \"M11 4.5a3 3 0 1 1 -6 0a3 3 0 1 1 6 0Z\", stone: true },\n  { part: \"shoulders\", as: \"body\", d: \"M8 9.5C11.2 9.5 13.5 10.95 13.5 12.85C13.5 13.95 12.9 14.5 11.9 14.5L8 14.5L4.1 14.5C3.1 14.5 2.5 13.95 2.5 12.85C2.5 10.95 4.8 9.5 8 9.5Z\", low: true },\n]\n\n/* A nod: the head dips and the shoulders follow. */\nconst motion: IconMotion = {\n  head: nudge(0, 1.1),\n  shoulders: settle(0.4, { delay: 90 }),\n}\n\nfunction UserIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { UserIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/user.tsx"
     }
