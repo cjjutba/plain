@@ -21,7 +21,7 @@ const WORKERS = availableParallelism() * 2;
 
 const nextConfig: NextConfig = {
   ...(STATIC
-    ? { output: "export", pageExtensions: ["tsx", "ts"], typescript: { ignoreBuildErrors: true }, experimental: { useCache: true, cpus: WORKERS } }
+    ? { output: "export", pageExtensions: ["tsx", "ts"], typescript: { ignoreBuildErrors: true }, experimental: { useCache: true, cpus: WORKERS }, env: { NEXT_PUBLIC_STATIC: "1" } }
     : { cacheComponents: true, partialPrefetching: true, pageExtensions: ["server.ts", "tsx", "ts"] }),
   /*
    * The component pages, the MCP server and the markdown routes print files

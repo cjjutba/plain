@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/icons/arrow-up-right";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ProPicture } from "@/components/site/pro-picture";
+import { WHOLE_PAGES } from "@/lib/ahead";
 import type { Mode } from "@/lib/look";
 import type { Pictures } from "@/lib/pro";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function ProCard({
       </div>
       <Link
         href={href}
+        prefetch={WHOLE_PAGES ? false : undefined}
         className="mt-auto flex items-center gap-3 border-t border-line px-4 py-3.5 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline-inset"
       >
         <span className="min-w-0 flex-1">

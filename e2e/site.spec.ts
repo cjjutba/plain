@@ -1403,3 +1403,38 @@ for (const width of [1008, 1512, 3024])
     expect(size.width).toBeCloseTo(width === 1008 ? card.right - card.left - 80 : 1008, 0);
     expect(size.x + size.width / 2).toBeCloseTo((card.left + card.right) / 2, 0);
   });
+
+for (const by of ["mouse", "keyboard"])
+  test(`a page is there before the press on its link, by ${by}`, async ({ page }) => {
+    await page.setViewportSize(SIZES.desktop);
+    await open(page, "/screens");
+    const href = "/screens/feed-images-screen";
+    const link = page.getByRole("main").locator(`a[href="${href}"]`).first();
+    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && answer.url().includes("_rsc="));
+    if (by === "mouse") await link.hover();
+    else await link.focus();
+    await loaded;
+    await page.waitForLoadState("networkidle");
+    /* From here the server says nothing more about it. */
+    await page.route((url) => url.pathname.startsWith(href) && url.searchParams.has("_rsc"), () => {});
+    if (by === "mouse") await link.click();
+    else await link.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "" })).toBeVisible();
+  });
+
+test("a mouse that passes over the icons, or stands still while they scroll, loads none of their pages", async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  await open(page, "/icons");
+  await page.waitForLoadState("networkidle");
+  const asked: string[] = [];
+  page.on("request", (request) => request.url().includes("_rsc=") && asked.push(request.url()));
+  await page.mouse.move(420, 600);
+  await page.mouse.move(1200, 600, { steps: 60 });
+  for (let turn = 0; turn < 10; turn++) {
+    await page.mouse.wheel(0, 150);
+    await page.evaluate(() => new Promise<void>((next) => requestAnimationFrame(() => requestAnimationFrame(() => next()))));
+  }
+  /* Long enough for one that was asked for to show. */
+  await page.waitForLoadState("networkidle");
+  expect(new Set(asked.map((url) => new URL(url).pathname)).size).toBeLessThanOrEqual(1);
+});
