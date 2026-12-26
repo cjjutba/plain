@@ -22,9 +22,11 @@ export type HomeQuery = { words: string; finds: Find[] };
 /* In milliseconds: from one search to the next, and how long the change takes. globals.css has the moves. */
 const EVERY = 4000;
 const TURN = 700;
-/* A letter typed, and one taken away. */
-const TYPE = 60;
-const ERASE = 24;
+/* A letter typed, and one taken away, like someone at a keyboard. Each takes up to a part of that more or less. */
+const TYPE = { beat: 90, uneven: 0.35 };
+const ERASE = { beat: 55, uneven: 0.15 };
+/* With nothing there, before the next word. */
+const REST = 300;
 
 const COPIES = [0, 1, 2];
 const isWide = (n: number) => n % 2 === 0;
@@ -51,13 +53,16 @@ function read(many: number): FindsAt | undefined {
 /** The very pictures that come next, ready to be painted. After a while it goes on without them. */
 const ready = (pictures: HTMLImageElement[]) => Promise.race([Promise.allSettled(pictures.map((one) => one.decode())), new Promise((done) => setTimeout(done, 3000))]);
 
-/** Counts from 0 to `to` with an even beat, however busy the page is. It stops when `over` says so. */
-const count = (to: number, beat: number, over: () => boolean, each: (n: number) => void) =>
+/** Counts from 0 to `to` by the clock, however busy the page is. It stops when `over` says so. */
+const count = (to: number, { beat, uneven }: typeof TYPE, over: () => boolean, each: (n: number) => void) =>
   new Promise<void>((done) => {
     const begin = performance.now();
+    /* When each one is due. */
+    let due = 0;
+    const times = Array.from({ length: to }, () => (due += beat * (1 + uneven * (Math.random() * 2 - 1))));
     const step = () => {
       if (over()) return done();
-      const n = Math.min(to, Math.floor((performance.now() - begin) / beat));
+      const n = times.filter((time) => time <= performance.now() - begin).length;
       each(n);
       if (n < to) requestAnimationFrame(step);
       else done();
@@ -70,7 +75,7 @@ type Turn = { at: number; next?: number; old?: number };
 const showOf = (n: number, { at, next, old }: Turn) => (n === at ? (old === undefined ? "now" : "come") : n === old ? "old" : n === next ? "next" : undefined);
 
 /**
- * A search that types something else every few seconds, over a row of screens that moves all the time and
+ * A search that types something, takes it away a letter at a time and types something else every few seconds, over a row of screens that moves all the time and
  * turns into what the words find. The words are a button that opens the search
  * of the site, and every picture is a link.
  *
@@ -136,12 +141,14 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
         if (now.current.rest.length === 0) now.current.rest = shuffled(many, at);
         const [next, ...rest] = now.current.rest;
         setTurn((turn) => ({ ...turn, next }));
-        await wait(Math.max(TURN, EVERY - TURN - queries[at].words.length * ERASE - now.current.spent));
+        await wait(Math.max(TURN, EVERY - REST - queries[at].words.length * ERASE.beat - (performance.now() - since.current!)));
         if (over) return;
         await ready([...track.current!.querySelectorAll<HTMLImageElement>(`[data-find="${next}"]`)]);
         if (over) return;
         const from = queries[at].words.length;
         await count(from, ERASE, () => over, (n) => setLetters(from - n));
+        if (over) return;
+        await wait(REST);
         if (over) return;
         now.current = { at: next, rest, spent: 0 };
         since.current = performance.now();

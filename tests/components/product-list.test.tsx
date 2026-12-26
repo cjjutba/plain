@@ -7,7 +7,7 @@ import { PRODUCT_CARDS } from "@/lib/showcase";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
 
 const KINDS = [{ id: "money", label: "Money" }];
-const product = (title: string, kinds: string[], fresh: boolean): ListedProduct => ({ title, href: `/products/${title}`, pictures: PRODUCT_CARDS[0].pictures, screens: 1, kinds, added: "2027-01-01T00:00Z", fresh });
+const product = (title: string, kinds: string[], fresh: boolean): ListedProduct => ({ title, href: `/products/${title}`, logo: PRODUCT_CARDS[0].logo, pictures: PRODUCT_CARDS[0].pictures, screens: 1, kinds, added: "2027-01-01T00:00Z", fresh });
 const old = [product("bank", ["money"], false), product("chat", [], false)];
 const names = () => screen.getAllByRole("listitem").map((item) => item.textContent?.replace(/Pro$/, ""));
 

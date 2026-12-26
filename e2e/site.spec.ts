@@ -490,6 +490,24 @@ test.describe("desktop", () => {
     await through(page.getByRole("main"));
   });
 
+  test("the tabs of a product share one row with View preview, which ends at the right edge", async ({ page }) => {
+    await open(page, "/products/booking-app");
+    const tabs = page.getByRole("tab");
+    const preview = page.getByRole("link", { name: "View preview" });
+    const boxOf = async (part: Locator) => (await part.boundingBox())!;
+    for (const width of [360, 768, 980, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [row, button, card] = [await boxOf(tabs.first()), await boxOf(preview), await boxOf(page.getByRole("tabpanel", { name: "Preview" }))];
+      expect(Math.round(row.y + row.height / 2)).toBe(Math.round(button.y + button.height / 2));
+      expect(Math.round(button.x + button.width)).toBe(Math.round(card.x + card.width));
+      /* On a phone the last name is behind the buttons until someone scrolls to it. */
+      await tabs.last().click();
+      await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+      await expect.poll(async () => { const last = await boxOf(tabs.last()); return last.x + last.width <= (await boxOf(preview)).x; }).toBe(true);
+      await tabs.first().click();
+    }
+  });
+
   test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
     await open(page, "/products/ai-assistant-app");
     const preview = page.getByRole("tabpanel", { name: "Preview" });
@@ -1147,16 +1165,17 @@ test("the search on the home page types its words, the row shows what it finds, 
   await search.getByRole("region").scrollIntoViewIfNeeded();
   await expect(button).toHaveAccessibleName("Search for Sign in");
   await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
-  /* It types them a letter at a time. This stops it right then, so the reload has these words for a while. */
   const shows = search.locator("span[data-find]").filter({ visible: true });
   let whole = "Sign in";
-  await expect
-    .poll(async () => {
-      const [all, some] = [await words(), await shows.textContent()];
-      if (some === all) whole = all;
-      return all !== whole && some !== all && all.startsWith(some!);
-    }, { intervals: [30], timeout: 20_000 })
-    .toBe(true);
+  const does = async () => {
+    const [all, some] = [await words(), await shows.textContent()];
+    if (some === all) whole = all;
+    return some === all || !some || !all.startsWith(some) ? "rests" : all === whole ? "deletes" : "types";
+  };
+  /* It takes them away a letter at a time, slow enough to see, and types the next ones the same way. */
+  await expect.poll(does, { intervals: [15], timeout: 20_000 }).toBe("deletes");
+  /* This stops it right then, so the reload has these words for a while. */
+  await expect.poll(does, { intervals: [15], timeout: 20_000 }).toBe("types");
   await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const found = await words();
   /* What someone sees is the words and the pictures of this search, whole. */
