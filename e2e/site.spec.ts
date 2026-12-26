@@ -1194,6 +1194,32 @@ test("the screens on the home page stay still for less motion, and the keyboard 
   }).toPass();
 });
 
+test("the tiles on the home page move by themselves, and stand still for less motion and for the button", async ({ page }) => {
+  /* Everything that can move in the tiles: where each part is and how much of it shows. */
+  const looks = () => page.locator("#library ul").evaluate((list) => [...list.querySelectorAll("span, [role=switch]")].map((one) => [getComputedStyle(one).translate, getComputedStyle(one).opacity, one.getAttribute("aria-checked")].join()).join(";"));
+  const stands = () =>
+    expect
+      .poll(async () => {
+        const before = await looks();
+        await page.waitForTimeout(1500);
+        return (await looks()) === before;
+      }, { timeout: 15_000 })
+      .toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/");
+  await page.locator("#library ul").scrollIntoViewIfNeeded();
+  await stands();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const start = await looks();
+  await expect.poll(looks).not.toBe(start);
+  /* An icon plays its own motion, one at a time. */
+  await page.locator("#library").getByRole("link", { name: "Icons", exact: true }).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator("#library svg").evaluateAll((all) => all.some((svg) => svg.getAnimations({ subtree: true }).length > 0)), { intervals: [50] }).toBe(true);
+  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await page.locator("#library ul").scrollIntoViewIfNeeded();
+  await stands();
+});
+
 test("the film on the home page plays by itself, and one button stops it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");

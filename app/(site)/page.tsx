@@ -20,12 +20,14 @@ import { UserIcon } from "@/components/icons/user";
 import { WalletIcon } from "@/components/icons/wallet";
 import { AgentLine, AgentTalk } from "@/components/site/home-agent";
 import { COLUMN, GUTTER } from "@/components/site/frame";
+import { HomeDeck } from "@/components/site/home-deck";
 import { HomeFilm } from "@/components/site/home-film";
 import { HomeFan } from "@/components/site/home-fan";
+import { HomeIcons } from "@/components/site/home-icons";
 import { HomeKind } from "@/components/site/home-kinds";
 import { HomeParts } from "@/components/site/home-parts";
 import { HomeSearch, type HomeQuery } from "@/components/site/home-search";
-import { HomeSwap } from "@/components/site/home-swap";
+import { HomePhones, HomeSwap } from "@/components/site/home-swap";
 import { LibraryHome } from "@/components/site/library-home";
 import { PricingCards } from "@/components/site/pricing";
 import { ProductIcon } from "@/components/site/product-icon";
@@ -90,8 +92,8 @@ function Hero() {
       <HeroDots className="absolute top-0 left-0 -z-10 h-full w-full" />
       <div data-words>
         <h1 className={`${enter} text-[min(7.9vw,60px)] leading-[1.14] font-medium tracking-[-0.035em]`}>
-          Launch your <HomeSwap className="mx-[0.06em] size-[0.92em] rounded-[0.24em] align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[0.24em]" />)} /> app. <br />
-          The <HomeSwap delay={1300} className="mx-[0.06em] h-[0.92em] w-[1.46em] rounded-[0.24em] border border-line align-[-0.14em]" items={TINY.map((name) => <Thumb key={name} name={name} mode={findScreen(name)!.mode} />)} /> screens are done.
+          Launch your <HomeSwap move="sign" className="mx-[0.06em] size-[0.92em] rounded-[0.24em] bg-ink align-[-0.14em]" items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full bg-transparent" />)} /> app. <br />
+          The <HomeSwap move="fade" delay={1300} className="mx-[0.06em] h-[0.92em] w-[1.46em] overflow-hidden rounded-[0.24em] border border-line align-[-0.14em]" items={TINY.map((name) => <Thumb key={name} name={name} mode={findScreen(name)!.mode} />)} /> screens are done.
         </h1>
         <div className={enter} style={{ animationDelay: "80ms" }}>
           <p className="mt-5 text-[16px] text-balance text-ink-2 sm:text-[17px]">React code you own, from sign up to billing.</p>
@@ -119,45 +121,28 @@ function Kinds() {
       </h2>
       <ul role="list" className="grid gap-3 sm:grid-cols-6 sm:gap-4 lg:gap-5">
         <HomeKind title="Products" href="/products" pro className={`${tile} sm:col-span-3`}>
-          <span className="absolute inset-0 flex items-center justify-center">
-            {[0, 3, 6].map((from, n) => (
-              <HomeSwap
-                key={from}
-                delay={n * 260}
-                className={["z-0 -mr-4 size-[92px] rounded-[24px] opacity-45", "z-10 size-[116px] rounded-[30px] shadow-float", "z-0 -ml-4 size-[92px] rounded-[24px] opacity-45"][n]}
-                items={PRO_PRODUCTS.map((_, at) => PRO_PRODUCTS[(at + from) % PRO_PRODUCTS.length]).map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-none" />)}
-              />
-            ))}
-          </span>
+          <HomeDeck items={PRO_PRODUCTS.map(({ slug }) => <ProductIcon key={slug} slug={slug} className="size-full rounded-[30px]" />)} />
         </HomeKind>
         <HomeKind title="Screens" href="/screens" className={`${tile} sm:col-span-3`}>
-          <span className="absolute inset-x-0 top-7 flex justify-center gap-4">
-            {[0, 1].map((from) => (
-              <HomeSwap
-                key={from}
-                every={3200}
-                delay={from * 500}
-                className="h-[400px] w-[180px] rounded-[24px] border border-line"
-                items={TALL.map((_, at) => shotOf(TALL[(at + from) % TALL.length]).phone).map((picture) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- already small, and in the right size
-                  <img key={picture.src} src={picture.src} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" className="block h-auto w-full" />
-                ))}
-              />
+          <HomePhones
+            items={TALL.map((name) => shotOf(name).phone).map((picture) => (
+              // eslint-disable-next-line @next/next/no-img-element -- already small, and in the right size
+              <img key={picture.src} src={picture.src} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" className="block h-auto w-full rounded-[24px] border border-line" />
             ))}
-          </span>
+          />
         </HomeKind>
         <HomeKind title="Blocks" href="/blocks" pro className={`${tile} sm:col-span-2`}>
-          <HomeSwap every={3000} className="absolute inset-x-6 top-1/2 aspect-[1.6] -translate-y-1/2 rounded-[18px] border border-line" items={BLOCKS.map((name) => <Thumb key={name} name={name} />)} />
+          <HomeSwap move="fade" every={4000} delay={-600} className="absolute inset-x-6 top-1/2 aspect-[1.6] -translate-y-1/2 overflow-hidden rounded-[18px] border border-line" items={BLOCKS.map((name) => <Thumb key={name} name={name} />)} />
         </HomeKind>
         <HomeKind title="Components" href="/components" className={`${tile} sm:col-span-2`}>
           <HomeParts />
         </HomeKind>
         <HomeKind title="Icons" href="/icons" className={`${tile} sm:col-span-2`}>
-          <span className="grid h-full grid-cols-4 place-content-center justify-items-center gap-y-7 px-8 [&_svg]:size-[22px]">
+          <HomeIcons className="grid h-full grid-cols-4 place-content-center justify-items-center gap-y-7 px-8 [&_svg]:size-[22px]">
             {ICONS.map((Icon, n) => (
-              <Icon key={n} play="none" />
+              <Icon key={n} />
             ))}
-          </span>
+          </HomeIcons>
         </HomeKind>
       </ul>
     </Section>

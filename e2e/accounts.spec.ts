@@ -572,7 +572,7 @@ test("coming back from Google never shows Join free, and brings the picture alon
 });
 
 test("the header follows someone who signs out, or in as another person, in another tab", async ({ page, context, baseURL }) => {
-  await server(page, { email: "mara@example.com" });
+  const here = await server(page, { email: "mara@example.com" });
   await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
   await open(page, "/pricing");
   await expect.poll(async () => (await drawn(page)).letters).toBe('"M"');
@@ -584,7 +584,8 @@ test("the header follows someone who signs out, or in as another person, in anot
   await other.waitForURL((url) => url.pathname === "/");
   await expect(forVisitors(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "Your account" })).toBeHidden();
-  there.email = "joe@example.com";
+  /* It is one server for both tabs, and the first one can ask it too. */
+  here.email = there.email = "joe@example.com";
   await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
   await open(other, "/pricing");
   await expect.poll(async () => (await drawn(page)).letters).toBe('"J"');
@@ -822,6 +823,9 @@ test("the row on the home page goes on past the filter button on a phone, and a 
     await page.getByRole("menuitemradio", { name: "Free" }).press("Enter");
     await expect(filter).toHaveText("Free");
     await expect.poll(() => room(saved)).toBeGreaterThanOrEqual(0);
+    /* Until the menu is gone, the keyboard goes back to its button. */
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(filter).toBeFocused();
     await library.getByRole("button", { name: "Latest" }).press("Enter");
     await expect.poll(async () => (await library.getByRole("button", { name: "Latest" }).boundingBox())!.x).toBeGreaterThanOrEqual(0);
   }
