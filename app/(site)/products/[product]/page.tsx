@@ -58,6 +58,7 @@ async function Content({ params }: Props) {
     <>
       <NewScript untils={[until]} />
       <header>
+        <ProductIcon slug={slug} className="mb-4 size-16 sm:mb-5 sm:size-20" />
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
           {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" /> <NewBadge until={until} className="relative -top-0.5 align-middle" />
         </h1>
