@@ -1495,6 +1495,8 @@ function DataGrid<R>({
   const inside = (e: React.SyntheticEvent) => !!viewport.current?.contains(e.target as Node)
   /* Which cell was active before this press, for the second tap on touch. */
   const tapped = React.useRef(false)
+  /* Whether a finger made this press. The click itself can't say: Safari's engine calls it a mouse. */
+  const finger = React.useRef(false)
 
   function pointerDown(e: React.PointerEvent<HTMLDivElement>) {
     onPointerDown?.(e)
@@ -1503,6 +1505,7 @@ function DataGrid<R>({
     if (target.closest("[data-slot=data-grid-editor], [data-resize]")) return
     const spot = spotOf(target)
     tapped.current = !!spot && !!at && at.r === spot.r && at.c === spot.c
+    finger.current = e.pointerType === "touch"
     if (!spot || spot.r < 0 || e.pointerType === "touch") return
     if (target.closest("button, a, input")) return
     if (e.button !== 0) return
@@ -1587,7 +1590,7 @@ function DataGrid<R>({
       go(r, c)
     } else if (act === "action") {
       press(r, c)
-    } else if ((e.nativeEvent as PointerEvent).pointerType === "touch") {
+    } else if (finger.current) {
       /* A tap selects. A second tap on the same cell edits. */
       if (tapped.current) edit(r, c)
       else go(r, c)

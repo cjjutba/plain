@@ -3049,8 +3049,11 @@ function Grid({
     beginEdit(spot, lists || type === "rating" ? key : "")
   }
 
+  /* Whether a finger made this press. The click itself can't say: Safari's engine calls it a mouse. */
+  const finger = React.useRef(false)
   const onPointerDown = (event: React.PointerEvent) => {
     const target = event.target as HTMLElement
+    finger.current = event.pointerType === "touch"
     if (event.button || event.pointerType === "touch" || !scroller.current?.contains(target) || target.closest("[data-editor]")) return
     const at = { x: event.clientX, y: event.clientY }
     const edges = { top: head, bottom: foot, start: frozen, end: 0 }
@@ -3145,7 +3148,7 @@ function Grid({
     const same = anchor?.record === row && anchor.field === field
     const anchorLink = target.closest("a")
     if (anchorLink && !same) event.preventDefault()
-    if ((event.nativeEvent as PointerEvent).pointerType !== "touch" || anchorLink) return
+    if (!finger.current || anchorLink) return
     if (same && !many) beginEdit(spot, null)
     else select({ anchor: spot, focus: spot })
   }

@@ -490,6 +490,24 @@ test.describe("desktop", () => {
     await through(page.getByRole("main"));
   });
 
+  test("the tabs of a product share one row with View preview, which ends at the right edge", async ({ page }) => {
+    await open(page, "/products/booking-app");
+    const tabs = page.getByRole("tab");
+    const preview = page.getByRole("link", { name: "View preview" });
+    const boxOf = async (part: Locator) => (await part.boundingBox())!;
+    for (const width of [360, 768, 980, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [row, button, card] = [await boxOf(tabs.first()), await boxOf(preview), await boxOf(page.getByRole("tabpanel", { name: "Preview" }))];
+      expect(Math.round(row.y + row.height / 2)).toBe(Math.round(button.y + button.height / 2));
+      expect(Math.round(button.x + button.width)).toBe(Math.round(card.x + card.width));
+      /* On a phone the last name is behind the buttons until someone scrolls to it. */
+      await tabs.last().click();
+      await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+      await expect.poll(async () => { const last = await boxOf(tabs.last()); return last.x + last.width <= (await boxOf(preview)).x; }).toBe(true);
+      await tabs.first().click();
+    }
+  });
+
   test("the video of a product plays, stops with its button, and gives way to pictures on a phone", async ({ page }) => {
     await open(page, "/products/ai-assistant-app");
     const preview = page.getByRole("tabpanel", { name: "Preview" });
