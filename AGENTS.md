@@ -43,9 +43,9 @@ when a task leaves you a choice.
   a component. Each is a `registry:block` item in `registry.json`.
 - `app/view/[name]/` shows a screen alone for the preview frames. `app/try/[name]/` is
   where people use one: that frame as large as the window, under a thin bar
-  (`components/site/try-window.tsx`). `/try/<product>` does the same for a product, and "View preview"
-  on its page opens it (`components/site/product-window.tsx`): the live app where Plain Pro runs, and
-  its pictures to click through everywhere else.
+  (`components/site/try-window.tsx`). "View preview" on the page of a product opens the live app in a
+  new tab, at the address of that product (`components/site/preview-link.tsx`). Where Plain Pro doesn't run it opens
+  `/try/<product>`, which has its pictures to click through (`components/site/product-window.tsx`).
 - `components/site/product-video.tsx`: the video in the Preview tab of a product. `video` in
   `lib/showcase.ts` turns it on and says which files it needs.
 - `lib/screens.ts`: every screen (category, description, usage, notes, props), with its own
@@ -119,7 +119,8 @@ when a task leaves you a choice.
   the products page and for the flows and screens of a product. `PartPicture` in
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
-  one place that decides between a picture and the real thing, which runs there by itself.
+  one place that decides between a picture and the real thing, which runs there by itself. It also knows the address
+  of each product (`useOwnTab`), which it reads from Plain Pro. Every link to a live app uses that and opens a new tab.
 - `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
   things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
   `stays` the row stays under the bar while the list scrolls. On a phone the row is one line, and

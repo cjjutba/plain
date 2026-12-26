@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import { PRO_ALLOWS, useHere, useProOpen } from "@/components/docs/pro-open";
+import { useOwnTab, useProOpen } from "@/components/docs/pro-open";
 import { ProStage, type Size } from "@/components/docs/pro-stage";
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { MonitorIcon } from "@/components/icons/monitor";
@@ -11,7 +11,6 @@ import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PRO_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import { ModeHotkey, ModePair, useFrameMode } from "./look";
@@ -30,29 +29,19 @@ function SizeSwitch({ value, onChange, className }: { value: Size; onChange: (si
   );
 }
 
-const Waiting = () => <Spinner className="absolute inset-0 m-auto size-5 text-ink-3" />;
-
-/** The app comes second, after the page that signs a sample person in. */
-function App({ src, title, narrow }: { src: string; title: string; narrow: boolean }) {
-  const [loads, setLoads] = useState(0);
-  return (
-    <>
-      {loads < 2 && <Waiting />}
-      <iframe src={src} title={title} allow={PRO_ALLOWS} onLoad={() => setLoads((n) => n + 1)} className={cn("relative mx-auto block size-full", narrow && "max-w-[390px] min-[392px]:border-x min-[392px]:border-line")} />
-    </>
-  );
-}
-
 /**
- * A whole product in the whole window, with a thin bar over it. The app runs in it. Where Plain Pro
- * isn't open (pro-open.ts) its pictures are there, to click through.
+ * The preview of a whole product. It goes on to the app at its own address. Where Plain Pro isn't
+ * open (pro-open.ts) its pictures are here, to click through, with a thin bar over them.
  */
 export function ProductWindow({ home, live, ...stage }: { /** The address of the product. */ home: string; /** Where the app starts in Plain Pro. */ live: string } & React.ComponentProps<typeof ProStage>) {
   const open = useProOpen();
   const [size, setSize] = useState<Size>();
-  const here = useHere();
-  const mode = useFrameMode(open === true && here);
-  const src = `${PRO_URL}${live}&mode=${mode}`;
+  const tab = useOwnTab(live, useFrameMode(false));
+
+  /* In place of this page, so Back leaves both. */
+  useEffect(() => {
+    if (tab) window.location.replace(tab);
+  }, [tab]);
 
   return (
     <div className="flex h-dvh flex-col bg-canvas text-ink">
@@ -80,8 +69,7 @@ export function ProductWindow({ home, live, ...stage }: { /** The address of the
         </main>
       ) : (
         <main className="relative min-h-0 flex-1">
-          {/* A new mode is a new frame, because the app is on another address and a new step in it would be one for the Back button. */}
-          {open && here ? <App key={src} src={src} title={`${stage.title}, live`} narrow={size === "phone"} /> : <Waiting />}
+          <Spinner className="absolute inset-0 m-auto size-5 text-ink-3" />
         </main>
       )}
     </div>
