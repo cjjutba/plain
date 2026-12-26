@@ -2,6 +2,7 @@ import { createRef, memo, StrictMode, useEffect, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Select as SelectPrimitive } from "radix-ui";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -76,6 +77,78 @@ describe("a closed Select", () => {
     render(<Fruit options={groups} />);
     expect(trigger().textContent).toBe("Choose");
     expect(mounted.size).toBe(0);
+  });
+
+  it("has no list, only the words, so React listens to nothing extra for it", () => {
+    const listen = vi.spyOn(EventTarget.prototype, "addEventListener");
+    render(<div />);
+    const without = listen.mock.calls.length;
+    listen.mockClear();
+    const shown = vi.fn();
+    const Counted = () => {
+      useEffect(() => void shown(), []);
+      return "Fig";
+    };
+    render(
+      <Fruit
+        defaultValue="fig"
+        options={
+          <SelectItem value="fig">
+            <Counted />
+          </SelectItem>
+        }
+      />,
+    );
+    /* The listeners of one portal are over a hundred. */
+    expect(listen.mock.calls.length - without).toBeLessThan(20);
+    listen.mockRestore();
+    expect(trigger().textContent).toBe("Fig");
+    expect(shown).toHaveBeenCalledOnce();
+  });
+
+  it("follows words that change while the value stays, and starts them afresh for another option", () => {
+    const Remembers = ({ name }: { name: string }) => useState(name)[0];
+    const options = (note: string) =>
+      ["a", "b"].map((name) => (
+        <SelectItem key={name} value={name}>
+          <Remembers name={name} /> {note}
+        </SelectItem>
+      ));
+    const { rerender } = render(<Fruit value="a" options={options("one")} />);
+    expect(trigger().textContent).toBe("a one");
+    rerender(<Fruit value="a" options={options("two")} />);
+    expect(trigger().textContent).toBe("a two");
+    rerender(<Fruit value="b" options={options("two")} />);
+    expect(trigger().textContent).toBe("b two");
+    /* The same place, once the whole list is there. */
+    act(() => trigger().focus());
+    rerender(<Fruit value="b" options={options("three")} />);
+    expect(trigger().textContent).toBe("b three");
+  });
+
+  it("keeps the words of its own value part, and shows the picked ones in one that comes back or is not ours", () => {
+    const parts = (value: React.ReactNode, content = true) => (
+      <Select value="banana">
+        <SelectTrigger>{value}</SelectTrigger>
+        {content && <SelectContent>{FRUIT.map(option)}</SelectContent>}
+      </Select>
+    );
+    const first = render(parts(<SelectValue>Mine</SelectValue>));
+    expect(trigger().textContent).toBe("Mine");
+    first.unmount();
+
+    const second = render(parts(<SelectValue />));
+    second.rerender(parts("Off"));
+    expect(trigger().textContent).toBe("Off");
+    second.rerender(parts(<SelectValue />));
+    expect(trigger().textContent).toBe("Banana");
+    second.rerender(parts(<SelectValue />, false));
+    expect(trigger().textContent).toBe("");
+    second.unmount();
+
+    render(parts(<SelectPrimitive.Value />));
+    expect(trigger().textContent).toBe("Banana");
+    expect([...mounted]).toEqual(["Banana"]);
   });
 
   it("follows a value set from outside, one with no option, and options that come later", () => {
@@ -274,5 +347,22 @@ describe("a closed Select", () => {
   it("renders on the server without its options, as before", () => {
     expect(renderToString(<Fruit />)).toContain("Choose");
     expect(renderToString(<Fruit defaultValue="banana" />)).not.toContain("Banana");
+  });
+
+  it("takes over what the server sent without a warning", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const page = (
+      <StrictMode>
+        <Fruit defaultValue="banana" />
+      </StrictMode>
+    );
+    const host = document.body.appendChild(document.createElement("div"));
+    host.innerHTML = renderToString(page);
+    const root = await act(async () => hydrateRoot(host, page));
+    expect(trigger().textContent).toBe("Banana");
+    expect(errors).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    host.remove();
+    errors.mockRestore();
   });
 });
