@@ -134,8 +134,6 @@ export function playDots(canvas: HTMLCanvasElement, area: HTMLElement, drawing: 
   area.addEventListener("pointerleave", leave);
 
   return {
-    /** Goes on after the drawing said it was still, for a change from outside. */
-    wake,
     /** Measures again, when something around the canvas moved. */
     measure,
     stop() {

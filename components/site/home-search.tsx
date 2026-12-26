@@ -3,17 +3,14 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
-import { PauseIcon } from "@/components/icons/pause";
-import { PlayIcon } from "@/components/icons/play";
 import { SearchIcon } from "@/components/icons/search";
-import { Button } from "@/components/ui/button";
 import { FINDS_KEY, FINDS_STYLE, type FindsAt } from "@/lib/finds-script";
 import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
 import { GUTTER } from "./frame";
 import { OPEN_SEARCH } from "./search";
-import { setStopped, useLessMotion, useSeen, useStopped } from "./seen";
+import { useLessMotion, useSeen } from "./seen";
 
 export type Find = { id: string; title: string; picture: Picture };
 /** A search and what it finds: a wide page and a phone in turn, as many for each search. */
@@ -102,15 +99,13 @@ function Need({ text }: { text: string }) {
  * screen reader gets one title that stays.
  *
  * There are three copies of the row, so the end meets the start and two of them always cover a
- * wide window (.home-row in globals.css). It all waits for the button, which stops the rest of the page too, for the mouse, for the keyboard
- * and when it is out of view.
+ * wide window (.home-row in globals.css). It all waits for the mouse, for the keyboard and when it is out of view.
  * For people who ask for less motion it stands still, and they scroll the row.
  */
 export function HomeSearch({ queries, title }: { queries: HomeQuery[]; /** Classes of the title. */ title?: string }) {
   const [ref, seen] = useSeen<HTMLDivElement>(0.15);
   const still = useLessMotion();
   const track = useRef<HTMLDivElement>(null);
-  const paused = useStopped();
   const [held, setHeld] = useState(false);
   const [turn, setTurn] = useState<Turn>({ at: 0 });
   /* How many letters are there while it types or takes away. */
@@ -118,7 +113,7 @@ export function HomeSearch({ queries, title }: { queries: HomeQuery[]; /** Class
   const now = useRef({ at: 0, rest: [] as number[], spent: 0 });
   /* When these words began to count, while they do. */
   const since = useRef<number>(undefined);
-  const running = seen && !still && !paused && !held;
+  const running = seen && !still && !held;
   const many = queries.length;
 
   /* Before the first paint, so nobody sees the first search and then another. */
@@ -218,7 +213,7 @@ export function HomeSearch({ queries, title }: { queries: HomeQuery[]; /** Class
         </span>{" "}
         <span className="block text-ink-2">Yours is already built.</span>
       </h2>
-      <div className={cn("flex items-center justify-between gap-3", GUTTER)}>
+      <div className={cn("flex", GUTTER)}>
         <button
           type="button"
           aria-label={`Search for ${words}`}
@@ -235,15 +230,12 @@ export function HomeSearch({ queries, title }: { queries: HomeQuery[]; /** Class
             ))}
           </span>
         </button>
-        <Button variant="ghost" size="icon-md" aria-label={paused ? "Move the screens" : "Stop the screens"} onClick={() => setStopped(!paused)} className="shrink-0 text-ink-3 hover:text-ink motion-reduce:hidden">
-          {paused ? <PlayIcon /> : <PauseIcon />}
-        </Button>
       </div>
       <div
         role="region"
         aria-label="Screens from Plain"
         className="home-row relative left-1/2 mt-7 w-screen -translate-x-1/2"
-        data-paused={paused || !seen || undefined}
+        data-paused={!seen || undefined}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}

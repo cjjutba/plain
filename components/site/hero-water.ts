@@ -28,11 +28,10 @@ const ease = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Plays it on a canvas in `area`, around the lines and links in `words`. `stopped` says if the button stopped the rings. */
-export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: HTMLElement, stopped: () => boolean) {
+/** Plays it on a canvas in `area`, around the lines and links in `words`. */
+export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: HTMLElement) {
   let dots: Dot[] = [];
   let drops: Drop[] = [];
-  /* Its own clock, so the button stops the water and not the rings of the mouse. */
   let clock = START;
   let mouse = { x: 0, y: 0, on: 0, aim: 0, toX: 0, toY: 0 };
   let left = { x: 0, y: 0 };
@@ -69,7 +68,7 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
   };
 
   const draw = ({ pen, step, fresh, ink, brand }: Frame) => {
-    if (!stopped()) clock += step;
+    clock += step;
     const follow = 1 - Math.exp(-step * 9);
     mouse.x += (mouse.toX - mouse.x) * follow;
     mouse.y += (mouse.toY - mouse.y) * follow;
@@ -116,7 +115,7 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
     }
     /* A mouse that rests costs no more than none. */
     if (drops.length || Math.hypot(mouse.toX - mouse.x, mouse.toY - mouse.y) > 0.5 || mouse.on !== mouse.aim) return "fast";
-    return stopped() ? "still" : "slow";
+    return "slow";
   };
 
   const playing = playDots(element, area, {
@@ -146,7 +145,6 @@ export function playWater(element: HTMLCanvasElement, area: HTMLElement, words: 
   const moved = new ResizeObserver(playing.measure);
   moved.observe(words);
   return {
-    wake: playing.wake,
     stop() {
       moved.disconnect();
       playing.stop();

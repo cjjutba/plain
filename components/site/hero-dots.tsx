@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { useStopped } from "./seen";
-
 /** A computer: a wide window and a mouse. The same as `lg:pointer-fine:` on the canvas. */
 const COMPUTER = "(min-width: 64rem) and (pointer: fine)";
 
@@ -20,20 +18,13 @@ type Water = ReturnType<typeof import("./hero-water").playWater>;
  */
 export function HeroDots({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const paused = useStopped();
-  const stopped = useRef(paused);
-  const water = useRef<Water>(undefined);
-
-  useEffect(() => {
-    stopped.current = paused;
-    water.current?.wake();
-  }, [paused]);
 
   useEffect(() => {
     const element = canvas.current;
     const area = element?.parentElement;
     const words = area?.querySelector<HTMLElement>("[data-words]");
     if (!element || !area || !words) return;
+    let water: Water;
     let gone = false;
     let asked = false;
     const computer = window.matchMedia(COMPUTER);
@@ -43,7 +34,7 @@ export function HeroDots({ className }: { className?: string }) {
       /* Only decoration, so a page that can't get it goes on without. */
       const code = await import("./hero-water").catch(() => null);
       if (gone || !code) return;
-      water.current = code.playWater(element, area, words, () => stopped.current);
+      water = code.playWater(element, area, words);
       element.style.opacity = "1";
     };
     load();
@@ -54,7 +45,7 @@ export function HeroDots({ className }: { className?: string }) {
       gone = true;
       window.removeEventListener("load", load);
       computer.removeEventListener("change", load);
-      water.current?.stop();
+      water?.stop();
     };
   }, []);
 

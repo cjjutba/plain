@@ -165,7 +165,7 @@ when a task leaves you a choice.
   fan at the end (`home-fan`). Each tile moves in a way of its own: `home-deck` for the products, `home-icons`, `home-parts`, and
   the `move` of `home-swap` for the others. What they show is picked in `app/(site)/page.tsx`. They show pictures: the
   ones of Pro are in `public/pro/`, and the ones of the free screens in `public/shots/`,
-  read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, for less motion and with the button.
+  read with `lib/shots.ts`. `seen.ts` stops what moves when nobody looks, and for less motion.
 - `public/shots/`: pictures of the free screens. The home page and the
   overviews show these, never a live frame: each frame is a whole page to load. After a change to how one looks, or a new one, run
   `pnpm screen:pictures <name>` with the site running (`pnpm dev` is enough).
