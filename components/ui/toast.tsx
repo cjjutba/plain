@@ -146,13 +146,14 @@ function watched(id: Id, data: ExternalToast): ExternalToast {
  * though it shows three. A hundred in a second would stop the page. So the first few
  * of a frame go straight on, and the rest wait until those are drawn. Then the ones
  * that lie too deep to be seen are left out, or closed if they were on the page.
- * That is only for plain words. A toast with an id, a button or a callback, or one
- * that stays, is always shown.
+ * That is only for plain words. An error or a warning is left out only under enough
+ * others like it, so it is never lost under what went well. A toast with an id, a
+ * button or a callback, or one that stays, is always shown.
  */
 const AT_ONCE = 3
 const UNDER = 9
 
-type Plain = { id: Id; data?: ExternalToast; send?: () => void }
+type Plain = { id: Id; kind?: string; data?: ExternalToast; send?: () => void }
 const toasters = new Set<{ id?: string; visibleToasts: number; duration?: number }>()
 let held: Plain[] = []
 let drawn: Id[] = []
@@ -167,16 +168,17 @@ function isPlain(message: unknown, data: ExternalToast = {}) {
 
 /** The toasts that have too many newer ones on top, which stay at least as long. */
 function buried(all: Plain[]) {
-  const piles = new Map<string, number[]>()
-  return all.toReversed().filter(({ data }) => {
+  const piles = new Map<string, { kind?: string; time: number }[]>()
+  return all.toReversed().filter(({ kind, data }) => {
     const places = [...toasters].filter((one) => (one.id || "") === (data?.toasterId || ""))
     const time = data?.duration || Math.max(...places.map((one) => one.duration || 4000))
     if (!places.length || time === Infinity) return false
     const name = `${data?.toasterId} ${data?.position}`
     const pile = piles.get(name) ?? []
     piles.set(name, pile)
-    if (pile.filter((other) => other >= time).length >= UNDER + Math.max(...places.map((one) => one.visibleToasts))) return true
-    pile.push(time)
+    const over = pile.filter((other) => other.time >= time && ((kind !== "error" && kind !== "warning") || other.kind === kind))
+    if (over.length >= UNDER + Math.max(...places.map((one) => one.visibleToasts))) return true
+    pile.push({ kind, time })
     return false
   })
 }
@@ -186,7 +188,7 @@ function sendHeld() {
   const now = new Map(sonner.getToasts().map((one) => [one.id, one]))
   const open = drawn.flatMap((id): Plain[] => {
     const one = now.get(id)
-    return one && "title" in one && !one.jsx && !one.promise && one.type !== "loading" && isPlain(one.title, one) ? [{ id, data: one }] : []
+    return one && "title" in one && !one.jsx && !one.promise && one.type !== "loading" && isPlain(one.title, one) ? [{ id, kind: one.type, data: one }] : []
   })
   const out = new Set(buried([...open, ...held]))
   const next = held.filter((one) => !out.has(one))
@@ -208,7 +210,7 @@ function inOrder<Run extends (...args: never[]) => unknown>(run: Run) {
   }) as Run
 }
 
-function paced(send: (id?: Id) => Id, data?: ExternalToast) {
+function paced(send: (id?: Id) => Id, kind?: string, data?: ExternalToast) {
   if (!waits) {
     waits = true
     /* Sonner draws from a timer, so a timer after the frame comes when it is done. */
@@ -227,15 +229,15 @@ function paced(send: (id?: Id) => Id, data?: ExternalToast) {
     return id
   }
   const id = `held-${(count += 1)}`
-  held.push({ id, data, send: () => void send(id) })
+  held.push({ id, kind, data, send: () => void send(id) })
   return id
 }
 
-function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id, stays = false) {
+function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id, kind?: string, stays = false) {
   const now = inOrder(show)
   return (message: Message, data?: ExternalToast) => {
     const id = data?.id
-    if (id === undefined && !stays && isPlain(message, data)) return paced((mine) => show(message, mine ? { ...data, id: mine } : data), data)
+    if (id === undefined && !stays && isPlain(message, data)) return paced((mine) => show(message, mine ? { ...data, id: mine } : data), kind, data)
     if (id === undefined) return now(message, data)
     const send = () => void now(message, watched(id, data!))
     const old = leaving.get(id)
@@ -247,13 +249,13 @@ function inTurn<Message>(show: (message: Message, data?: ExternalToast) => Id, s
 
 const toast: typeof sonner = Object.assign(inTurn(sonner), {
   ...sonner,
-  success: inTurn(sonner.success),
-  info: inTurn(sonner.info),
-  warning: inTurn(sonner.warning),
-  error: inTurn(sonner.error),
+  success: inTurn(sonner.success, "success"),
+  info: inTurn(sonner.info, "info"),
+  warning: inTurn(sonner.warning, "warning"),
+  error: inTurn(sonner.error, "error"),
   message: inTurn(sonner.message),
-  loading: inTurn(sonner.loading, true),
-  custom: inTurn(sonner.custom, true),
+  loading: inTurn(sonner.loading, "loading", true),
+  custom: inTurn(sonner.custom, "custom", true),
   promise: inOrder(sonner.promise),
   getToasts: inOrder(sonner.getToasts),
   getHistory: inOrder(sonner.getHistory),

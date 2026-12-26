@@ -334,7 +334,7 @@ export const DETAILS: Record<string, Details> = {
       "Only leaves call onSelectedChange. A click on a branch opens or closes it. Do not build a folder picker with it.",
       "Control selection with selected and onSelectedChange. The branches around it open when it is selected or loaded.",
       "Use defaultExpanded for the branches open at first. Use expanded with onExpandedChange to save them, to open or close them all, or to load a branch when it opens. Then open the branches around the selected item yourself.",
-      "To bring a row into view, select it first. With more than 200 rows open, one that is far from the window is not in the page unless it is selected or focused, so the browser's own find misses it too.",
+      "To bring a row into view, select it first. With more than 200 rows open, one that is far from the window is not in the page unless it is selected or focused. Ctrl or Command with F draws every row first, so the browser's own find sees them all when it is opened with the keys.",
       "Your ref and handlers on TreeView run beside the built-in ones. Call event.preventDefault() in yours to stop a key or a click.",
       "Pass Plain icons as elements on the node, with no size class. TreeView sizes them to 16px. It is a client component, so use it from one when you pass functions.",
     ],

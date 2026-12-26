@@ -134,6 +134,17 @@ describe("a long list", () => {
     expect(options()).toEqual(cities(130))
   })
 
+  test("draws every option where nothing can tell that the end is near", async () => {
+    const stub = IntersectionObserver
+    onTestFinished(() => void vi.stubGlobal("IntersectionObserver", stub))
+    vi.stubGlobal("IntersectionObserver", undefined)
+    render(<Picker items={cities(300)} />)
+    await userEvent.click(screen.getByRole("combobox"))
+    expect(options()).toHaveLength(300)
+    await userEvent.type(screen.getByRole("combobox"), "1")
+    expect(options()).toHaveLength(cities(300).filter((name) => name.includes("1")).length)
+  })
+
   test("a limit of the app's own holds", async () => {
     render(<Picker items={cities(1000)} limit={60} />)
     await userEvent.click(screen.getByRole("combobox"))
