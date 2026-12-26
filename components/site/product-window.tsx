@@ -56,8 +56,11 @@ export function ProductWindow({ home, live, ...stage }: { /** The address of the
         {/* On a phone it is at phone size already. */}
         <SizeSwitch value={size ?? "desktop"} onChange={setSize} className="max-sm:hidden" />
         <ModePair />
-        <Button asChild size="sm">
+        <Button asChild size="sm" className="pro:hidden">
           <Link href="/pricing">Unlock Pro</Link>
+        </Button>
+        <Button asChild size="sm" className="not-pro:hidden">
+          <Link href={`${home}#get-it`}>Get the code</Link>
         </Button>
       </header>
       {open === false ? (

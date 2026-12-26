@@ -43,8 +43,11 @@ A new address goes in `FORWARDED` and in `run_worker_first` in `wrangler.jsonc`.
   them after signing out.
 - A page is a file, the same for everyone. `MEMBER_SCRIPT` in `lib/member-script.ts` puts who is signed
   in on `<html>` before the first paint, from a cookie that opens nothing. Show or hide with the
-  classes `member:hidden`, `visitor:hidden` and `not-free:hidden`, not with `useWho` alone, or the
+  classes `member:hidden`, `visitor:hidden`, `not-free:hidden`, `pro:hidden` and `not-pro:hidden`, not with `useWho` alone, or the
   wrong one shows until the code has loaded. The session is in a cookie no script can read.
+- Nobody who has Pro is asked to buy it. A `ProBadge` hides itself for them, and a price or a button to one
+  takes `pro:hidden`. On the page of something in Pro, `ProInstall` is in its place. The browser asks the account again after half a day, so
+  all of it comes back when a plan ends.
 - After signing in only a page of this site opens (`ownPage` in `components/site/account/api.ts`).
 
 ## Tests

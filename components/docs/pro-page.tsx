@@ -2,17 +2,21 @@ import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
+import { ProInstall } from "@/components/site/pro-install";
 import addresses from "@/content/pro/addresses.json";
 import { ON_SALE, PRICE } from "@/lib/pricing";
 import { flowSlug, partsOfKind, pictureName, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 import { SHOWCASE } from "@/lib/showcase";
 
-/** What a page says in the place where a free one has its install command. */
-export function HowToGet() {
+/** What a page says in the place where a free one has its install command. Someone who has Pro gets the command for `names`. */
+export function HowToGet({ names }: { names?: string[] }) {
   return (
-    <p>
-      It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>.{!ON_SALE && " Pro is not on sale yet."}
-    </p>
+    <>
+      <p className="pro:hidden">
+        It comes with <A href="/pro">Plain Pro</A>, for <A href="/pricing">${PRICE.full} once or ${PRICE.yearly} a year</A>.{!ON_SALE && " Pro is not on sale yet."}
+      </p>
+      {names && <ProInstall names={names} />}
+    </>
   );
 }
 
@@ -66,7 +70,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.summary ?? screen.description}
       top={<ProStage apart title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
-      sections={[{ id: "get-it", title: "How you get it", body: <HowToGet /> }]}
+      sections={[{ id: "get-it", title: "How you get it", body: <HowToGet names={[screen.name]} /> }]}
       prev={step(set.screens[at - 1])}
       next={step(set.screens[at + 1])}
     />
@@ -133,7 +137,7 @@ export function ProPiecePage({ product, piece }: { product: ProProduct; piece: P
               },
             ]
           : []),
-        { id: "get-it", title: "How you get it", body: <HowToGet /> },
+        { id: "get-it", title: "How you get it", body: <HowToGet names={piece.kind === "flow" ? piece.flow.parts : [piece.part.name]} /> },
       ]}
       prev={step(all[at - 1])}
       next={step(all[at + 1])}

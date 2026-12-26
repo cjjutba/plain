@@ -9,6 +9,9 @@
 @custom-variant visitor (html:not([data-member]) &);
 /* Everyone but a member without Pro. */
 @custom-variant not-free (html:not([data-member="free"]) &);
+/* Who has Pro, and everyone else. Nobody who has it is asked to buy it. */
+@custom-variant pro (html[data-member="pro"] &);
+@custom-variant not-pro (html:not([data-member="pro"]) &);
 /* The header knows what to show of someone. */
 @custom-variant faced (html[data-face] &);
 

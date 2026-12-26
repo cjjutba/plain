@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         ["What we send", "The emails you need to sign in or use Pro. News only if you ticked the box, and you can stop it in your account."],
         ["Who helps us", "Polar takes payments, makes license keys and keeps receipts. Google signs you in if you choose it, and your picture loads from there. Resend sends our emails. Vercel and Cloudflare run the site and the server, and see your internet address when you visit."],
         ["Against abuse", "When you ask for a code or sign in, we count the tries from your internet address. The count is deleted within about a day."],
-        ["Cookies", "Only with an account or a purchase. One keeps you signed in, one tells the page that you are, and one lets the browser that paid see its key. None of them follow you to other sites. Your browser also remembers your picture for the header until you sign out."],
+        ["Cookies", "Only with an account or a purchase. One keeps you signed in, one tells our pages that you are and if you have Pro, and one lets the browser that paid see its key. None of them follow you to other sites. Your browser also remembers your picture for the header until you sign out."],
         ["What we don't do", "We don't sell your email or show ads. We never see your card."],
         ["How to leave", "Delete your account in its settings. Your email, your name and what you saved go at once. Polar keeps the receipts of what you bought."],
       ]}

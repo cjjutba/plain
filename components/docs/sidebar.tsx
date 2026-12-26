@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ChevronRightIcon } from "@/components/icons/chevron-right";
+import { useWho } from "@/components/site/account/who";
 import { ProBadge } from "@/components/site/pro-badge";
 import { OPEN_SEARCH } from "@/components/site/search";
 import { Button } from "@/components/ui/button";
@@ -150,6 +151,7 @@ function filter(groups: Group[], query: string, aliases: NavAliases): (Omit<Grou
 type TreeProps = { section: Section; path: string; aliases: NavAliases; /** In the phone menu: taller rows, and the menu scrolls. */ menu: boolean };
 
 function Tree({ section, path, aliases, menu }: TreeProps) {
+  const who = useWho();
   const id = useId();
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -302,7 +304,7 @@ function Tree({ section, path, aliases, menu }: TreeProps) {
                     {g.items.map((i) => (
                       <SidebarMenuItem key={i.href}>
                         <SidebarMenuButton asChild isActive={path === i.href} className={cn(i === best && path !== i.href && "bg-hover text-ink")}>
-                          <Link href={i.href} prefetch={WHOLE_PAGES ? false : undefined} aria-label={i.label === i.title ? undefined : i.pro ? `${i.title} Pro` : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
+                          <Link href={i.href} prefetch={WHOLE_PAGES ? false : undefined} aria-label={i.label === i.title ? undefined : i.pro && who !== "pro" ? `${i.title} Pro` : i.title} {...(i.peek && !menu && path !== i.href ? peek.on(i.peek) : {})}>
                             <span className="min-w-0 flex-1 truncate">{i.label}</span>
                             {i.via && <small className="max-w-24 shrink-0 truncate text-[11.5px] text-ink-2">{i.via}</small>}
                             {i.pro && <ProBadge small />}

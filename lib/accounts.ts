@@ -27,7 +27,7 @@ export const JOIN_BEFORE_BUYING = true;
 /** Where the shadcn CLI gets the parts of Pro, with a license key. */
 export const PRO_REGISTRY_URL = `${SITE_URL}/pro/r/{name}.json`;
 export const KEY_NAME = "PLAIN_LICENSE_KEY";
-export const installOf = (name: string) => `npx shadcn@latest add @plain-pro/${name}`;
+export const installOf = (...names: string[]) => `npx shadcn@latest add ${names.map((name) => `@plain-pro/${name}`).join(" ")}`;
 
 /*
  * The addresses the account server answers, on this site's own address so its cookies are ours. Cloudflare

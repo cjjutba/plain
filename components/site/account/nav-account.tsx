@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNTS_ON } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
-import { faceNow, HeaderFace, keepFace, keepImage, useFace } from "./face";
+import { faceNow, HeaderFace, isFresh, keepFace, keepImage, useFace } from "./face";
 import { showWho, type Who } from "./member";
 import { accountOnce, join, onJoin, useWho, whoNow, type Join } from "./who";
 
@@ -27,8 +27,8 @@ function Me({ who }: { who: Who }) {
   const member = who !== "visitor";
   useEffect(() => {
     if (who === "visitor" || who === "in") return;
-    /* The answer brings the face. Only a browser that hasn't got it yet has to ask. */
-    if (face) void keepImage();
+    /* The answer brings the face. Only a browser that hasn't got it yet, or has an old one, has to ask. */
+    if (face && isFresh(face)) void keepImage();
     else void accountOnce();
   }, [face, who]);
   const button = (

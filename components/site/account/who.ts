@@ -14,7 +14,17 @@ export const useWho = () => useSyncExternalStore(onWho, whoNow, () => "visitor" 
 
 let asked: Promise<Account | undefined> | undefined;
 /** The account, asked for once for each page load. */
-export const accountOnce = () => (asked ??= call<Account>("account").then((answer) => (answer.ok ? (keepFace(answer.data), answer.data) : ((asked = undefined), tellWho(), undefined))));
+export const accountOnce = () =>
+  (asked ??= call<Account>("account").then((answer) => {
+    if (answer.ok) keepFace(answer.data);
+    else asked = undefined;
+    /* The cookie is new too, also when someone has Pro now, or not any more. */
+    tellWho();
+    return answer.ok ? answer.data : undefined;
+  }));
+
+/** After paying: the account says something else now. */
+export const askAgain = () => ((asked = undefined), accountOnce());
 
 /* Another person signed in, in another tab. */
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => e.key === FACE_KEY && (asked = undefined));

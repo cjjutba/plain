@@ -400,6 +400,10 @@
     box-shadow: none;
     font-size: 11px;
   }
+  /* It says what has to be paid for, so someone who has Pro doesn't see it. Where it is a name, it stays. */
+  html[data-member="pro"] .pro-badge:not([data-name]) {
+    display: none;
+  }
   /* The New badge (components/site/new-badge.tsx): as large as the one for Pro beside it, and quiet. */
   .new-badge {
     display: inline-flex;
