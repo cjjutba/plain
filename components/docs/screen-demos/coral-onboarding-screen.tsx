@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { CoralOnboardingScreen, type CoralBank, type CoralOnboardingStep } from "@/components/screens/coral-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -48,7 +49,7 @@ export default function CoralOnboardingScreenPreview() {
     <>
       <CoralOnboardingScreen
         key={picked}
-        logo={<span className="size-[0.8em] rounded-full rounded-ee-none bg-current" />}
+        logo={<PlainMark className="text-ink" />}
         defaultStep={from}
         /* A step in the middle starts with what came before it. */
         defaultAnswers={{

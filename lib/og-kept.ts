@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const DRAWN_BY = ["lib/og.tsx", "lib/mark.ts", "lib/design-tokens.ts", "node_modules/next/package.json"];
+const DRAWN_BY = ["lib/og.tsx", "components/blocks/plain-mark.tsx", "lib/design-tokens.ts", "node_modules/next/package.json"];
 
 const inProject = (path: string) => join(/*turbopackIgnore: true*/ process.cwd(), path);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { NeonOnboardingScreen, type NeonOnboardingStep } from "@/components/screens/neon-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -21,6 +22,7 @@ export default function NeonOnboardingScreenPreview() {
     <>
       <NeonOnboardingScreen
         key={picked}
+        logo={<PlainMark />}
         defaultStep={from}
         /* The username and the name are a first idea from the app. A step in the middle starts with what came before it. */
         defaultAnswers={{

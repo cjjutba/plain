@@ -7,6 +7,7 @@ import * as React from "react"
 import { useBusy, useDrawn, useFlow, useLatest, useOnce, useStepCall } from "@/lib/block-hooks"
 import { attempt, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { BarChartIcon } from "@/components/icons/bar-chart"
 import { CheckIcon } from "@/components/icons/check"
 import { CircleDotIcon } from "@/components/icons/circle-dot"
@@ -151,7 +152,7 @@ const ORDER: FocusOnboardingStep[] = ["workspace", "setting-up", ...DOTS.flatMap
 
 function FocusOnboardingScreen({
   appName = "Plain",
-  logo = <Mark />,
+  logo = <PlainMark small={false} />,
   intro = "The place where your team plans its work and sees it through, from the first idea to the release.",
   email,
   onLogOut,
@@ -1276,15 +1277,6 @@ function ModKey() {
     </Key>
   ) : (
     <Key>Ctrl</Key>
-  )
-}
-
-function Mark() {
-  return (
-    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden>
-      <rect x="5" y="4" width="7" height="24" rx="3.5" />
-      <path d="M15 4h3.5a8.5 8.5 0 0 1 0 17H15Z" />
-    </svg>
   )
 }
 

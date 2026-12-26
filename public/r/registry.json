@@ -1558,6 +1558,23 @@
       ]
     },
     {
+      "name": "plain-mark",
+      "type": "registry:block",
+      "title": "Plain mark",
+      "description": "The Plain logo, alone or on a tile. Some screens show it until you pass a logo of your own.",
+      "registryDependencies": [
+        "utils",
+        "@plain/tokens"
+      ],
+      "files": [
+        {
+          "path": "components/blocks/plain-mark.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/plain-mark.tsx"
+        }
+      ]
+    },
+    {
       "name": "provider-buttons",
       "type": "registry:block",
       "title": "Provider buttons",
@@ -1750,6 +1767,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-hooks",
+        "@plain/plain-mark",
         "@plain/button",
         "@plain/spinner",
         "@plain/icon-arrow-left",
@@ -1815,6 +1833,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-hooks",
+        "@plain/plain-mark",
         "@plain/provider-buttons",
         "@plain/button",
         "@plain/input-otp",
@@ -1846,6 +1865,7 @@
         "utils",
         "@plain/tokens",
         "@plain/block-hooks",
+        "@plain/plain-mark",
         "@plain/button",
         "@plain/checkbox",
         "@plain/select",
@@ -2943,6 +2963,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
+        "@plain/plain-mark",
         "@plain/read-number",
         "@plain/alert-dialog",
         "@plain/calendar",
@@ -3221,6 +3242,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
+        "@plain/plain-mark",
         "@plain/button",
         "@plain/command",
         "@plain/select",
@@ -3376,6 +3398,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
+        "@plain/plain-mark",
         "@plain/button",
         "@plain/dialog",
         "@plain/dropdown-menu",
@@ -3778,6 +3801,7 @@
         "@plain/tokens",
         "@plain/block-hooks",
         "@plain/block-utils",
+        "@plain/plain-mark",
         "@plain/button",
         "@plain/combobox",
         "@plain/copy-button",

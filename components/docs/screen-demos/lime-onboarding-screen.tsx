@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { LimeOnboardingScreen, type LimeOnboardingStep } from "@/components/screens/lime-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -33,7 +34,7 @@ export default function LimeOnboardingScreenPreview() {
     <>
       <LimeOnboardingScreen
         key={picked}
-        logo={<span className="size-[0.85em] rounded-full border-[0.24em] border-current" />}
+        logo={<PlainMark mono />}
         defaultStep={from}
         /* A step in the middle starts with what came before it. */
         defaultAnswers={{

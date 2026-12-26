@@ -7,6 +7,7 @@ import { useLatest } from "@/lib/block-hooks"
 import { attempt, followLink, initials, localDay, newId, type Attempt, type SaveAnswer } from "@/lib/block-utils"
 import { readNumberWithUnit, writeNumber } from "@/lib/read-number"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { AlignLeftIcon } from "@/components/icons/align-left"
 import { AppWindowIcon } from "@/components/icons/app-window"
 import { ArrowDownIcon } from "@/components/icons/arrow-down"
@@ -905,16 +906,6 @@ function Face({ person, size = 26 }: { person?: TablePerson; size?: number }) {
   )
 }
 
-/** A stack of sheets with one corner folded. Not the mark of any product. */
-function Mark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="size-6">
-      <path d="M4 8.5 12 4l8 4.5-8 4.5z" fill="currentColor" />
-      <path d="M4 12.6v3L12 20v-3z M20 12.6v3L12 20v-3z" fill="currentColor" opacity=".55" />
-    </svg>
-  )
-}
-
 type AccountProps = {
   notes: TableNote[]
   accountLinks: TableLink[]
@@ -930,7 +921,7 @@ function Rail({ appName, logo, homeHref, ...account }: AccountProps & { appName:
     <aside aria-label={appName} className="flex w-14 shrink-0 flex-col items-center border-e border-line pt-4 pb-[13px] max-sm:hidden">
       <Tip label="Home" side="right">
         <a href={homeHref} aria-label={`${appName} home`} onClick={(e) => followLink(e, homeHref, account.onNavigate)} className="flex size-7 items-center justify-center rounded-[4px] text-ink focus-ring">
-          {logo ?? <Mark />}
+          {logo ?? <PlainMark className="size-6" />}
         </a>
       </Tip>
       <div className="mt-auto flex flex-col items-center gap-[14px]">

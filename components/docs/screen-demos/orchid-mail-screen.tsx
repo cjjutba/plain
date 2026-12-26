@@ -1,10 +1,11 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { CLEARED, LABELS, ME, NOW, PEOPLE, SNIPPETS, SPLITS, THREADS, ZONE } from "@/components/docs/samples/orchid-mail-screen";
 import { OrchidMailScreen, type OrchidMailScreenProps } from "@/components/screens/orchid-mail-screen";
 import { toast } from "@/components/ui/toast";
 
-import { RingMark, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Inbox" },
@@ -57,7 +58,7 @@ export default function OrchidMailScreenPreview() {
         now={NOW}
         timeZone={ZONE}
         appName="Plain"
-        logo={<RingMark className="size-4" />}
+        logo={<PlainMark className="size-4" />}
         workspace="Acme"
         calendarHref="/calendar"
         onNavigate={(href) => toast(`Your app opens ${href} here`)}

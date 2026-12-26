@@ -1,10 +1,11 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import * as Sample from "@/components/docs/samples/meadow-home-screen";
 import { MeadowHomeScreen, type MeadowHomeScreenProps } from "@/components/screens/meadow-home-screen";
 import { toast } from "@/components/ui/toast";
 
-import { HalfCircleMark, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Home" },
@@ -99,7 +100,7 @@ export default function MeadowHomeScreenPreview() {
         timeZone={Sample.ZONE}
         company="Acme"
         appName="Plain"
-        logo={<HalfCircleMark />}
+        logo={<PlainMark className="size-6" />}
         inviteHref="/invite"
         toolHref={(project, tool) => `/${project}/${tool}`}
         links={[

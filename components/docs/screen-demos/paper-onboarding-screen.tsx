@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { PaperOnboardingScreen, type PaperOnboardingStep } from "@/components/screens/paper-onboarding-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -34,7 +35,7 @@ export default function PaperOnboardingScreenPreview() {
       {/* "Plain" is taken as a workspace name, and the card 4000 0000 0000 0002 is declined. Everything else works. */}
       <PaperOnboardingScreen
         key={picked}
-        logo={<span className="size-[1em] rounded-[0.28em] bg-ink" />}
+        logo={<PlainMark />}
         defaultStep={from}
         defaultAnswers={from === "profile" ? undefined : { name: "Jo Rivera" }}
         domain="plain.dev"

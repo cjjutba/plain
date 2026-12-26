@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { problemIn, useCall, useDrawn, useFlow, useResend, type Answer as Said } from "@/lib/block-hooks"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
 import { EyeIcon } from "@/components/icons/eye"
@@ -435,6 +436,7 @@ function GalleryAuthScreen({
   const back = BACK[view]
   const tall = view === "interests"
 
+  const progress = PROGRESS[step]
   return (
     <div data-density="comfortable" className={cn(look, "grid min-h-dvh bg-page text-base text-ink antialiased lg:grid-cols-2", className)}>
       <div className="relative flex min-w-0 flex-col">
@@ -453,7 +455,7 @@ function GalleryAuthScreen({
           </button>
         )}
         <div className="absolute inset-x-0 top-[43.5px] flex h-10 justify-center">
-          <Mark appName={appName} logo={logo} progress={PROGRESS[step]} />
+          {progress ? <Progress at={progress} /> : <span className="grid size-10 place-items-center">{logo ?? <PlainMark small={false} className="size-10" />}</span>}
         </div>
 
         <main className={cn("flex flex-1 flex-col px-4", tall ? "pt-[116px]" : "justify-center pt-[100px] pb-[116px]")}>
@@ -480,23 +482,17 @@ function GalleryAuthScreen({
         )}
       </div>
 
-      <Pictures set={(PROGRESS[step] ?? 1) - 1} images={images ?? IMAGES} captions={captions ?? (images ? [] : CAPTIONS)} />
+      <Pictures set={(progress ?? 1) - 1} images={images ?? IMAGES} captions={captions ?? (images ? [] : CAPTIONS)} />
     </div>
   )
 }
 
-/* ---- The mark ---- */
+/* ---- The progress ---- */
 
-/** Your mark. In the sign up it is a ring in five parts that fill one by one. */
-function Mark({ appName, logo, progress }: { appName: string; logo?: React.ReactNode; progress?: number }) {
-  if (progress === undefined && logo) return <span className="grid size-10 place-items-center">{logo}</span>
-
+/** How far the sign up is: a ring in five parts that fill one by one. */
+function Progress({ at }: { at: number }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      className={cn("self-center transition-[width,height] duration-[350ms] motion-reduce:transition-none", progress ? "size-8" : "size-10")}
-      {...(progress ? { role: "img", "aria-label": `Step ${progress} of 5` } : { "aria-hidden": true })}
-    >
+    <svg viewBox="0 0 32 32" className="size-8 self-center" role="img" aria-label={`Step ${at} of 5`}>
       {[0, 1, 2, 3, 4].map((n) => (
         <circle
           key={n}
@@ -510,10 +506,9 @@ function Mark({ appName, logo, progress }: { appName: string; logo?: React.React
           strokeDasharray="16 84"
           transform={`rotate(${n * 72 - 90 + 7} 16 16)`}
           className="transition-opacity duration-[350ms] ease-[ease] motion-reduce:transition-none"
-          opacity={progress === undefined || n < progress ? 1 : 0.2}
+          opacity={n < at ? 1 : 0.2}
         />
       ))}
-      <title>{appName}</title>
     </svg>
   )
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { DialogAuthScreen, type DialogAuthStep } from "@/components/screens/dialog-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { checkCode, later, useSteps } from "./shared";
 
