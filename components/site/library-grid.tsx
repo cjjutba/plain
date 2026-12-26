@@ -11,18 +11,21 @@ import { cn } from "@/lib/utils";
 import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
 import { accountOnce, useWho } from "./account/who";
+import { FilterButton } from "./filter-button";
 import { FilterRow } from "./filter-row";
 import { PICTURES } from "./frame";
 import { LibraryCardItem, cardPlaceholders } from "./library-card";
 import { MoreOnScroll } from "./more-on-scroll";
 
+/* On a phone the words sit as close as it takes for the start of the last one to show, so the row looks like it goes on. */
+const CLOSE = "max-sm:px-[clamp(8px,calc((100vw-306px)/9),12px)]";
 type Tab = "latest" | "product" | "screen" | "block" | "saved";
 const TABS: { id: Tab; label: string; className?: string }[] = [
-  { id: "latest", label: "Latest" },
-  { id: "product", label: "Products" },
-  { id: "screen", label: "Screens" },
-  { id: "block", label: "Blocks" },
-  { id: "saved", label: "Saved", className: "visitor:hidden" },
+  { id: "latest", label: "Latest", className: CLOSE },
+  { id: "product", label: "Products", className: CLOSE },
+  { id: "screen", label: "Screens", className: CLOSE },
+  { id: "block", label: "Blocks", className: CLOSE },
+  { id: "saved", label: "Saved", className: `${CLOSE} visitor:hidden` },
 ];
 const PRICES = [
   { id: "all", label: "All" },
@@ -99,6 +102,7 @@ export function LibraryGrid({ first, total }: { first: LibraryCard[]; /** How ma
       <FilterRow
         show={{ label: "Show", choices: TABS, picked: tab, onPick: (id) => pick({ tab: id }) }}
         also={{ label: "Price", choices: PRICES, picked: price, onPick: (id) => pick({ price: id }) }}
+        phone={<FilterButton groups={[{ label: "Price", choices: PRICES, picked: price, usual: "all", onPick: (id) => pick({ price: id as Price }) }]} />}
       />
 
       {cards && cards.length > 0 ? (
