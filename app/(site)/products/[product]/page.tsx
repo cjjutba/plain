@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { HowToGet, liveOf, stageOf } from "@/components/docs/pro-page";
+import { HowToGet, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
@@ -68,15 +68,15 @@ async function Content({ params }: Props) {
         <div className="relative mt-6 lg:mt-4">
           {/* In the row of the tabs where there is room for both. */}
           <div className="mb-5 flex gap-2 lg:absolute lg:top-1 lg:right-0 lg:mb-0">
-            <Button asChild size="md">
+            <PreviewSize />
+            <SaveButton icon name={home.slice(1)} title={product.title} />
+            <Button asChild size="md" className="ms-auto">
               {/* Few people press it, and it brings every page of the product. */}
               <Link href={`/try/${slug}`} prefetch={false}>
                 <EyeIcon />
                 View preview
               </Link>
             </Button>
-            <SaveButton icon name={home.slice(1)} title={product.title} />
-            <PreviewSize />
           </div>
           <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
             <ProductTabs
@@ -112,6 +112,7 @@ function piecesFor(product: ProProduct): Piece[] {
     title: piece.title,
     text: piece.description,
     live: liveOf(piece),
+    exact: isExact(piece),
     pictures: picturesOf(piece.picture),
     goesWith: piece.kind === "flow" ? piece.flow.parts.flatMap((name) => slugs.get(name) ?? []) : product.flows.filter((flow) => flow.parts.includes(piece.part.name)).map(flowSlug),
   }));

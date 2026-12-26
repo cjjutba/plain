@@ -38,8 +38,8 @@ nor hardens a public page as if it held secrets. To report a problem, see
 
 - A name from a request is looked up in the catalog before it picks a file. It
   never becomes part of a path.
-- Nothing from Plain Pro is here but names, descriptions, search words and pictures:
-  no source, props, usage, registry file or compiled code, on any branch.
+- Nothing from Plain Pro is here but names, descriptions, search words, pictures and
+  addresses: no source, props, usage, registry file or compiled code, on any branch.
   `tests/pro.test.ts` checks the files.
 - `/mcp` stays read only and stateless, with its limits on body size, batches
   and time.
@@ -66,3 +66,5 @@ Don't report or fix these without a new reason:
 - The `Content-Security-Policy` covers framing only. The page needs a small
   inline script to set the look before the first paint.
 - Sample names, emails and keys in the demos. They are made up.
+- The built apps of Plain Pro are open to everyone at `PRO_URL`, so people can try them. The
+  built files can be saved. They hold no source maps and only sample data.

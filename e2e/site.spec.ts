@@ -533,9 +533,7 @@ test.describe("desktop", () => {
     await open(page, "/products/ai-assistant-app");
     await page.getByRole("link", { name: "View preview" }).click();
     await page.waitForURL("**/try/ai-assistant-app");
-    /* The live app is locked, so the window says what this is and goes through the pictures. */
-    await expect(page.getByText("These are pictures you can click through.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Try it" })).toHaveCount(0);
+    /* There is no live app next to the tests, so the window goes through the pictures. */
     const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
     await links.getByRole("button", { name: "Open All chats" }).first().click();
     await expect(page.getByRole("button", { name: "Back to the page before" })).toBeVisible();
