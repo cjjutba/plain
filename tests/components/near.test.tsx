@@ -3,7 +3,8 @@ import { readdirSync } from "node:fs";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { LoadFirst, LoadNear, LoadOutline, PAGES } from "@/components/site/near";
+import { LoadFirst, LoadNear, PAGES } from "@/components/site/near";
+import { LoadOutline } from "@/components/site/quiet";
 
 const router = vi.hoisted(() => ({ prefetch: vi.fn(), path: "/" }));
 vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => router.path }));
@@ -87,7 +88,7 @@ test("only pages load ahead: no file, no address of an account, no other site, n
   expect(asked()).toEqual([]);
 });
 
-test("nothing loads ahead for people who save data, have a very slow line or are offline", () => {
+test("nothing loads ahead for people who save data, have a very slow line or are offline", async () => {
   for (const connection of [{ saveData: true }, { effectiveType: "2g" }, { effectiveType: "slow-2g" }, null]) {
     /* Without a connection to speak of, it is offline. */
     vi.stubGlobal("navigator", connection ? { connection } : { onLine: false });
@@ -96,7 +97,7 @@ test("nothing loads ahead for people who save data, have a very slow line or are
     render(<LoadOutline href="/icons/bell" />);
     phone();
     render(<LoadFirst />);
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(1000);
   }
   expect(asked()).toEqual([]);
 });
@@ -129,7 +130,7 @@ test("the outline waits until the page has loaded and has nothing left to do, an
 
 const phone = (hover = false) => vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: none)" && !hover }));
 
-test("a phone loads the first three pages in view where links load nothing, and a computer none", () => {
+test("a phone loads the first three pages in view where links load nothing, and a computer none", async () => {
   const list = ["/api/x", "/", "/docs", "/screens/off", "/docs", "/screens/one", "/blocks/two", "/icons/three"];
   document.body.insertAdjacentHTML("beforeend", `<main>${list.map((href) => `<a href="${href}"></a>`).join("")}</main>`);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -138,18 +139,18 @@ test("a phone loads the first three pages in view where links load nothing, and 
   });
   phone(true);
   render(<LoadFirst />);
-  vi.advanceTimersByTime(1000);
+  await vi.advanceTimersByTimeAsync(1000);
   expect(asked()).toEqual([]);
   phone();
   render(<LoadFirst />);
   expect(asked()).toEqual([]);
-  vi.advanceTimersByTime(1000);
+  await vi.advanceTimersByTimeAsync(1000);
   expect(router.prefetch.mock.calls).toEqual(["/docs", "/screens/one", "/blocks/two"].map((href) => [href, { kind: "full" }]));
   /* On a list, what it lists comes first. */
   router.prefetch.mockClear();
   router.path = "/icons";
   render(<LoadFirst />);
-  vi.advanceTimersByTime(1000);
+  await vi.advanceTimersByTimeAsync(1000);
   expect(asked()).toEqual(["/icons/three", "/docs", "/screens/one"]);
   router.path = "/";
   document.querySelector("main")!.remove();
