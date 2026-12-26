@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
     "/api/source/*": ["./components/screens/**/*"],
     "/icons/*": ["./components/icons/**/*"],
     "/mcp": ["./components/ui/**/*", "./components/blocks/**/*", "./components/screens/**/*", "./components/icons/**/*", "./lib/*.ts", "./registry/plain/tokens.css"],
+    "/api/registry/*": ["./public/r/*.json"],
     "/api/markdown/*": ["./components/ui/**/*"],
     "/api/markdown/screens/*": ["./components/screens/**/*"],
     "/api/markdown/icons/*": ["./components/icons/**/*"],
@@ -70,13 +71,18 @@ const nextConfig: NextConfig = {
   },
   /* /components/button.md is the button page as markdown, for agents. */
   async rewrites() {
-    return [
-      { source: "/components/:name([a-z0-9-]+).md", destination: "/api/markdown/:name" },
-      { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
-      { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
-      /* Accounts and buying are answered by a server of their own. docs/ACCOUNTS.md */
-      ...(process.env.ACCOUNTS_URL ? FORWARDED.map((path) => ({ source: path.replace("*", ":path*"), destination: `${process.env.ACCOUNTS_URL}${forwardedPath(path.replace("*", ":path*"))}` })) : []),
-    ];
+    return {
+      /* A screen comes with all its parts in one file. Before the files, because public/r has one of that name without them. */
+      beforeFiles: [{ source: "/r/:name([a-z0-9-]+-screen).json", destination: "/api/registry/:name" }],
+      afterFiles: [
+        { source: "/components/:name([a-z0-9-]+).md", destination: "/api/markdown/:name" },
+        { source: "/screens/:name([a-z0-9-]+).md", destination: "/api/markdown/screens/:name" },
+        { source: "/icons/:name([a-z0-9-]+).md", destination: "/api/markdown/icons/:name" },
+        /* Accounts and buying are answered by a server of their own. docs/ACCOUNTS.md */
+        ...(process.env.ACCOUNTS_URL ? FORWARDED.map((path) => ({ source: path.replace("*", ":path*"), destination: `${process.env.ACCOUNTS_URL}${forwardedPath(path.replace("*", ":path*"))}` })) : []),
+      ],
+      fallback: [],
+    };
   },
   async redirects() {
     return [

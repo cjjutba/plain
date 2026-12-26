@@ -28,6 +28,8 @@ import { tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
+import { wholeScreen } from "../lib/whole-screen";
+
 type RegistryFile = { path: string; type: string; target?: string; content?: string };
 type RegistryItem = {
   name: string;
@@ -140,7 +142,7 @@ function batches(names: string[]) {
   return all;
 }
 
-/* Serves public/r at /r/ on a free port. */
+/* Serves public/r at /r/ on a free port, with each screen whole, as the site has it. */
 function serveRegistry() {
   const dir = join(root, "public", "r");
   return new Promise<{ server: Server; url: string }>((resolvePromise) => {
@@ -152,7 +154,8 @@ function serveRegistry() {
         return;
       }
       response.writeHead(200, { "content-type": "application/json" });
-      createReadStream(file).pipe(response);
+      if (file.endsWith("-screen.json")) response.end(JSON.stringify(wholeScreen(basename(file, ".json"))));
+      else createReadStream(file).pipe(response);
     });
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
