@@ -542,13 +542,18 @@ test.describe("desktop", () => {
     await expect(icon).toHaveCSS("opacity", "1");
     await page.mouse.move(0, 0);
     await expect(icon).toHaveCSS("opacity", "0");
-    /* A press anywhere on it. The icon says what happened, and goes away by itself. */
+    /* A press anywhere on it. The icon stays while it waits, and goes away by itself once it plays. */
     await button.dispatchEvent("click");
     await expect(button).toHaveAccessibleName("Play the video");
-    await expect(icon).toHaveCSS("opacity", "1");
     await expect.poll(plays).toBe(false);
+    await page.waitForTimeout(1500);
+    await expect(icon).toHaveCSS("opacity", "1");
+    await button.dispatchEvent("click");
+    await expect.poll(plays).toBe(true);
     await expect(icon).toHaveCSS("opacity", "0");
     /* The keyboard. */
+    await button.press("Enter");
+    await expect.poll(plays).toBe(false);
     await button.press("Enter");
     await expect.poll(plays).toBe(true);
     await page.keyboard.press("Shift+Tab");
@@ -565,6 +570,7 @@ test.describe("desktop", () => {
     if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) return;
     const video = preview.locator("video");
     await expect(video).not.toHaveAttribute("src");
+    await expect(preview.getByRole("button", { name: "Play the video" }).locator("span")).toHaveCSS("opacity", "1");
     await preview.getByRole("button", { name: "Play the video" }).click();
     await expect.poll(() => video.evaluate((one: HTMLVideoElement) => !one.paused && one.currentTime > 0)).toBe(true);
   });

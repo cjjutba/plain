@@ -17,8 +17,9 @@ const SHOWS = 1200;
 /**
  * The video of a product, which has no sound and goes round. Its still picture is there first and
  * stays when the video can't play. It loads and runs only while it is in the window. A press anywhere on it pauses it and
- * plays it again. The icon that says so shows only under the mouse, for the keyboard, and for a moment after a press,
- * so a finger sees it too. Someone who asked for less motion sees the still, and a press plays it for them.
+ * plays it again. While it plays the icon shows only under the mouse, for the keyboard, and for a moment after a press. While it
+ * waits the icon stays, or on a phone nobody would know that it is a video. Someone who asked for less motion sees the
+ * still, and a press plays it for them.
  */
 export function ProductVideo({ name, title }: { /** The name of the product in Plain Pro. */ name: string; title: string }) {
   const { mode } = useLook();
@@ -88,7 +89,7 @@ export function ProductVideo({ name, title }: { /** The name of the product in P
             <span
               className={cn(
                 "absolute right-3 bottom-3 grid size-9 place-items-center rounded-full border border-line bg-raised text-ink shadow-float transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none",
-                !pressed && "opacity-0"
+                wanted && !pressed && "opacity-0"
               )}
             >
               {wanted ? <PauseIcon /> : <PlayIcon />}
