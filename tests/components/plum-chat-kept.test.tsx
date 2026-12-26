@@ -271,6 +271,15 @@ test("Home goes to the very first message", () => {
   expect((document.activeElement as HTMLElement).dataset.id).toBe("m299");
 });
 
+test("the browser's own find gets every message, and the focus stays where it was", () => {
+  open(openLong());
+  const last = rows().at(-1)!;
+  last.focus();
+  fireEvent.keyDown(last, { key: "f", ctrlKey: true });
+  expect(rows()).toHaveLength(300);
+  expect(document.activeElement).toBe(last);
+});
+
 test("the menu of a day goes to a day that is not drawn yet", async () => {
   open(openLong());
   const day = screen.getAllByRole("button", { name: "Today" })[0];

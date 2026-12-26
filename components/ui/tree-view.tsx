@@ -5,6 +5,7 @@ import { flushSync } from "react-dom"
 
 import { ChevronRightIcon } from "@/components/icons/chevron-right"
 import { cn } from "@/lib/utils"
+import { useFindInPage } from "@/components/ui/find-in-page"
 
 type TreeNode = {
   id: string
@@ -67,7 +68,7 @@ function scroller(element: Element | null) {
  *
  * With more than 200 rows open, only the ones near the window are in the page.
  * The row that has Tab and the selected one always are, and all of them while
- * the page prints. The browser's own find only sees what is drawn.
+ * the page prints or someone searches it with the browser's own find.
  */
 function TreeView({
   className,
@@ -136,14 +137,18 @@ function TreeView({
   /* The chunks near the window. A page that prints, or can't tell what is near, gets every row. */
   const [near, setNear] = React.useState([0])
   const [printing, setPrinting] = React.useState(false)
-  const all = !React.useSyncExternalStore(never, canWatch, () => true) || printing
+  const [finding, setFinding] = React.useState(false)
+  const watched = React.useSyncExternalStore(never, canWatch, () => true) && !printing
+  const all = !watched || finding
+  /* How high a row is, when CSS of the app's own made it another height than ours. */
+  const [height, setHeight] = React.useState<number>()
   const drawn = (chunk: number) =>
     !long || all || near.includes(chunk) || [stopAt, selectedAt].some((at) => Math.floor(at / CHUNK) === chunk)
   const chunks = Array.from({ length: Math.ceil(rows.length / CHUNK) }, (_, chunk) => chunk)
   const layout = chunks.filter(drawn).join()
 
   React.useEffect(() => {
-    if (!long || all) return
+    if (!long || !watched) return
     /* Which chunk each element is in. A box that stands for a chunk counts for all its rows. */
     const chunkOf = new Map<Element, number>()
     let at = 0
@@ -161,6 +166,13 @@ function TreeView({
         const hit = new Set([...inside].map((element) => chunkOf.get(element)!))
         /* Nothing is near while the tree is hidden, as in a closed tab. Keep what is there. */
         if (!hit.size) return
+        const row = root.current?.querySelector("[role=treeitem]")
+        const gap = root.current?.querySelector<HTMLElement>("[data-rows]")
+        if (row && gap) {
+          const real = parseFloat(getComputedStyle(row).height)
+          const guess = (parseFloat(getComputedStyle(gap).height) + 1) / Number(gap.dataset.rows) - 1
+          if (Math.abs(real - guess) > 0.5) setHeight(real)
+        }
         /* A chunk beside one that is near stays, so it can't come and go at the edge. */
         setNear((was) => {
           const next = [...hit, ...was.filter((chunk) => !hit.has(chunk) && (hit.has(chunk - 1) || hit.has(chunk + 1)))]
@@ -171,7 +183,7 @@ function TreeView({
     )
     for (const element of chunkOf.keys()) io.observe(element)
     return () => io.disconnect()
-  }, [long, all, rows, layout])
+  }, [long, watched, rows, layout])
 
   React.useEffect(() => {
     if (!long) return
@@ -184,6 +196,11 @@ function TreeView({
       window.removeEventListener("afterprint", after)
     }
   }, [long])
+
+  useFindInPage(
+    () => long && flushSync(() => setFinding(true)),
+    () => setFinding(false)
+  )
 
   /* Once a branch has dropped in, rows that scrolling brings back must not drop in again. */
   React.useEffect(() => {
@@ -276,7 +293,7 @@ function TreeView({
       {chunks.flatMap((chunk) => {
         const from = chunk * CHUNK
         const part = rows.slice(from, from + CHUNK)
-        if (!drawn(chunk)) return <Gap key={`\n${chunk}`} rows={part.length} />
+        if (!drawn(chunk)) return <Gap key={`\n${chunk}`} rows={part.length} height={height} />
         return part.map(({ node, level, place, of, fresh }, at) => (
           <TreeRow
             key={node.id}
@@ -296,13 +313,14 @@ function TreeView({
 }
 
 /* As high as the rows it stands for, also where a tree with a height of its own squeezes them to one line of text. */
-function Gap({ rows }: { rows: number }) {
+function Gap({ rows, height }: { rows: number; height?: number }) {
+  const [own, least] = height === undefined ? ["var(--nav)", "1lh"] : [`${height}px`, `${height}px`]
   return (
     <li
       role="presentation"
       data-slot="tree-view-gap"
       data-rows={rows}
-      style={{ height: `calc(${rows} * (var(--nav) + 1px) - 1px)`, minHeight: `calc(${rows} * (1lh + 1px) - 1px)` }}
+      style={{ height: `calc(${rows} * (${own} + 1px) - 1px)`, minHeight: `calc(${rows} * (${least} + 1px) - 1px)` }}
     />
   )
 }
