@@ -53,6 +53,10 @@ server, so `scripts/cloudflare.ts` does those parts:
 and Cloudflare only keeps the files. The address and the other build variables are in that
 file.
 
+The names `staging.plainui.dev` and `demos.plainui.dev` are set in Cloudflare by hand, in the
+Worker's Settings under Domains & Routes, because the key below can't set a domain. Both are under
+one name, or browsers don't send the password of the demos from a frame.
+
 - Each merge builds at once on a machine of its own, so none waits for another. They are
   published one at a time, and one that is older than what is online is left out.
 - The job that builds runs the code of every package, so it has no key. The next job has the
