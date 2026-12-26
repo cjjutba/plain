@@ -38,10 +38,11 @@ export function SizeOfPreview({ video, children }: { /** The preview is a video,
   return <Picked value={{ size, video, pick }}>{children}</Picked>;
 }
 
-export function PreviewSize() {
+/** A phone has no room for it, and there View preview is the app at that size. */
+export function PreviewSize({ className }: { className?: string }) {
   const { size, video, pick } = use(Picked);
   const onPhone = useOnPhone();
-  return <SizeSwitch value={size ?? (onPhone && !video ? "phone" : "desktop")} onChange={pick} />;
+  return <SizeSwitch value={size ?? (onPhone && !video ? "phone" : "desktop")} onChange={pick} className={className} />;
 }
 
 /**

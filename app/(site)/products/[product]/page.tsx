@@ -65,23 +65,24 @@ async function Content({ params }: Props) {
       </header>
 
       <SizeOfPreview video={video}>
-        <div className="relative mt-6 lg:mt-4">
-          {/* In the row of the tabs where there is room for both. */}
-          <div className="mb-5 flex gap-2 lg:absolute lg:top-1 lg:right-0 lg:mb-0">
-            <PreviewSize />
-            <SaveButton icon name={home.slice(1)} title={product.title} />
-            <Button asChild size="md" className="ms-auto">
-              {/* Few people press it, and it brings every page of the product. */}
-              <Link href={`/try/${slug}`} prefetch={false}>
-                <EyeIcon />
-                View preview
-              </Link>
-            </Button>
-          </div>
+        <div className="mt-6 lg:mt-4">
           <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
             <ProductTabs
               home={home}
               label={`What is in the ${product.title}`}
+              end={
+                <>
+                  <PreviewSize className="max-sm:hidden" />
+                  <SaveButton icon name={home.slice(1)} title={product.title} />
+                  <Button asChild size="md" className="@max-[820px]:w-9 @max-[820px]:px-0!">
+                    {/* Few people press it, and it brings every page of the product. */}
+                    <Link href={`/try/${slug}`} prefetch={false} title="View preview">
+                      <EyeIcon />
+                      <span className="@max-[820px]:sr-only">View preview</span>
+                    </Link>
+                  </Button>
+                </>
+              }
               tabs={[
                 { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
                 { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
