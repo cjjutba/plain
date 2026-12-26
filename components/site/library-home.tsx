@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 
 import { WIDTH } from "./frame";
 import { LibraryGrid } from "./library-grid";
-import { LibrarySearch } from "./library-search";
-import { PlainMark } from "./logo";
 import { ProBadge } from "./pro-badge";
 
 /** How many cards the page carries. The rest come when someone asks for them. */
@@ -45,30 +43,21 @@ const COLUMNS: Column[] = [
 ];
 
 /**
- * The library on the home page. For someone who is signed in it is the whole page. A visitor
- * sees the top of it in a window under the headline, and it works there too. It is one
- * element that changes with `member:` and `visitor:`, so the page has it once.
+ * The library on the home page, which is the whole page for someone who is signed in. A visitor
+ * gets the landing page in its place.
  */
-export function LibraryHome({ className }: { className?: string }) {
+export function LibraryHome() {
   const latest = latestCards(library());
   return (
     <section
       aria-label="The library"
-      className={cn(
-        `${WIDTH} member:px-5 member:pt-7 member:pb-24 sm:member:px-8 sm:member:pt-10 lg:member:px-6`,
-        "visitor:w-[calc(100%-24px)] visitor:max-w-[1752px] visitor:overflow-hidden visitor:rounded-[24px] visitor:border visitor:border-line visitor:bg-surface visitor:px-5 visitor:pt-5 visitor:pb-7 sm:visitor:w-[calc(100%-64px)] sm:visitor:px-8 lg:visitor:w-[calc(100%-48px)]",
-        className,
-      )}
+      className={`${WIDTH} px-5 pt-7 pb-24 visitor:hidden sm:px-8 sm:pt-10 lg:px-6`}
     >
-      <h1 className="sr-only visitor:hidden">The library</h1>
-      <div className="relative flex items-center justify-center gap-4 member:hidden">
-        <PlainMark className="absolute left-0 max-sm:hidden" />
-        <LibrarySearch />
-      </div>
-      {/* On a phone the pictures come first for someone who is signed in. The menu of the bar has these too. */}
-      <nav aria-label="The library" className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-[repeat(5,auto)] lg:justify-between max-sm:member:hidden visitor:mt-9 visitor:gap-y-8">
+      <h1 className="sr-only">The library</h1>
+      {/* On a phone the pictures come first. The menu of the bar has these too. */}
+      <nav aria-label="The library" className="grid gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-[repeat(5,auto)] lg:justify-between max-sm:hidden">
         {COLUMNS.map(({ title, href, pro, names }, n) => (
-          <div key={title} className={cn("min-w-0", n === 4 && "max-lg:hidden", n === 3 && "sm:max-lg:hidden")}>
+          <div key={title} className={cn("min-w-0", n > 2 && "max-lg:hidden")}>
             <h2 className="flex items-center gap-2 text-[14px] font-medium">
               <Link href={href} className="rounded-sm transition-colors hover:text-ink-2 focus-ring">
                 {title}
@@ -87,7 +76,7 @@ export function LibraryHome({ className }: { className?: string }) {
           </div>
         ))}
       </nav>
-      <div className="sm:mt-12 visitor:mt-10">
+      <div className="sm:mt-12">
         <LibraryGrid first={latest.slice(0, FIRST)} total={latest.length} />
       </div>
     </section>
