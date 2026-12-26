@@ -58,7 +58,7 @@ export function useMenuButton<T>(load: () => Promise<T>) {
       if (e.timeStamp !== closing.current) closing.current = 0;
     },
     onClick: () => {
-      if (closing.current) {
+      if (closing.current || open) {
         closing.current = 0;
         setOpen(false);
       } else show();
