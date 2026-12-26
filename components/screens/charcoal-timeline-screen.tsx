@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { ArrowUpDownIcon } from "@/components/icons/arrow-up-down"
 import { BellIcon } from "@/components/icons/bell"
@@ -804,6 +805,11 @@ function Screen({
     setPicked(NONE)
     onViewChange?.(next)
   }
+  /* The button is in the list, so the list has to be drawn before anything looks for it. The next frame can come first. */
+  function newSection(toList: boolean) {
+    if (toList) flushSync(() => show("list"))
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("[data-add-section]")?.click())
+  }
   const set = (values: Partial<TimelineSettings>) => setSettings((old) => ({ ...old, ...values }))
   function scale(next: number) {
     const px = Math.min(MAX_DAY, Math.max(MIN_DAY, next))
@@ -974,7 +980,7 @@ function Screen({
             onProject={goTo}
             canOpen={(id) => id === project?.id || !!onProjectOpen}
             onCreate={can.create && project ? (values) => setDraft(values) : undefined}
-            onSection={can.addSection && project ? () => (show("list"), requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("[data-add-section]")?.click())) : undefined}
+            onSection={can.addSection && project ? () => newSection(true) : undefined}
             onKeys={() => setKeysOpen(true)}
             accountHref={accountHref}
             onNavigate={onNavigate}
@@ -1040,7 +1046,7 @@ function Screen({
                         onFilterOpen={setFilterOpen}
                         found={found}
                         onCreate={can.create ? (values) => setDraft(values) : undefined}
-                        onSection={can.addSection ? () => (view !== "list" && show("list"), requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("[data-add-section]")?.click())) : undefined}
+                        onSection={can.addSection ? () => newSection(view !== "list") : undefined}
                         onSave={onViewSave ? () => void saveView() : undefined}
                         changed={JSON.stringify(settings) !== JSON.stringify(kept)}
                         onReset={resetView}

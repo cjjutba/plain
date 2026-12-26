@@ -28,9 +28,13 @@ test("Add section beside Add task tells the app that the view changed", async ()
   show({ defaultView: "timeline", onViewChange, onSectionCreate: vi.fn(), onTaskCreate: vi.fn() });
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Add something else" }));
-  await user.click(await screen.findByRole("menuitem", { name: "Add section" }));
+  const item = await screen.findByRole("menuitem", { name: "Add section" });
+  /* The next frame can come before the list is drawn. Here it always does. */
+  const frames = vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) => (frame(0), 0));
+  await user.click(item);
   expect(onViewChange.mock.calls).toEqual([["list"]]);
   expect(await screen.findByRole("textbox", { name: "Name of the section" })).toBeTruthy();
+  frames.mockRestore();
 });
 
 test("a task picked from the search on the overview tells the app that the view changed", async () => {
