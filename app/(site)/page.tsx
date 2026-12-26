@@ -48,17 +48,18 @@ export const metadata: Metadata = {
 /** Fade up on load, one step after another. Off when the user asks for less motion. */
 const enter = "animate-in fill-mode-both fade-in-0 slide-in-from-bottom-2 duration-700 motion-reduce:animate-none";
 
-/* What the search says in turn, and what it finds. A wide page and a phone take turns, so every search has them in the same places. */
-const SEARCHES: { words: string; finds: string[] }[] = [
-  { words: "Sign in", finds: ["grid-auth", "sky-auth", "panel-auth", "wave-auth", "lilac-auth", "dialog-auth"] },
-  { words: "Checkout", finds: ["glacier-checkout", "till-checkout", "claret-checkout", "brick-checkout", "stitch-checkout", "cinema-cancel"] },
-  { words: "Onboarding", finds: ["tiles-onboarding", "chunky-onboarding", "mosaic-onboarding", "plum-onboarding", "deck-onboarding", "lime-onboarding"] },
-  { words: "Booking", finds: ["fares-booking", "coach-booking", "mirror-booking", "confetti-booking", "cover-booking", "slot-booking"] },
-  { words: "Money", finds: ["harbor-books", "lime-transfer", "cobalt-stocks", "petal-swap", "midnight-business", "dusk-budget"] },
+/* What the search says in turn, how the title over it ends then, and what it finds. A wide page and a phone take turns, so every search has them in the same places. */
+const SEARCHES: { words: string; needs: string; finds: string[] }[] = [
+  { words: "Sign in", needs: "a sign in page.", finds: ["grid-auth", "sky-auth", "panel-auth", "wave-auth", "lilac-auth", "dialog-auth"] },
+  { words: "Checkout", needs: "a checkout.", finds: ["glacier-checkout", "till-checkout", "claret-checkout", "brick-checkout", "stitch-checkout", "cinema-cancel"] },
+  { words: "Onboarding", needs: "onboarding.", finds: ["tiles-onboarding", "chunky-onboarding", "mosaic-onboarding", "plum-onboarding", "deck-onboarding", "lime-onboarding"] },
+  { words: "Booking", needs: "a booking page.", finds: ["fares-booking", "coach-booking", "mirror-booking", "confetti-booking", "cover-booking", "slot-booking"] },
+  { words: "Money", needs: "a money page.", finds: ["harbor-books", "lime-transfer", "cobalt-stocks", "petal-swap", "midnight-business", "dusk-budget"] },
 ];
 const QUERIES = SEARCHES.map(
-  ({ words, finds }): HomeQuery => ({
+  ({ words, needs, finds }): HomeQuery => ({
     words,
+    needs,
     finds: finds.map((short, n) => {
       const id = `${short}-screen`;
       const pro = findProScreen(id)?.screen;
@@ -190,13 +191,9 @@ export default function Home() {
           <HomeFilm />
         </div>
         <Section id="search" className={`${GAP} px-0 sm:px-0 lg:px-0`}>
-          <h2 className={`${BIG} ${GUTTER} pb-12 sm:pb-16`}>
-            Every app needs a sign in page. <br />
-            <span className="text-ink-2">Yours is already built.</span>
-          </h2>
           {/* A browser runs it only in a page that just came. After a click inside the site the row does it by itself. */}
           <script type={typeof window === "undefined" ? undefined : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: findsScript(QUERIES.length) }} />
-          <HomeSearch queries={QUERIES} />
+          <HomeSearch queries={QUERIES} title={`${BIG} ${GUTTER} pb-12 sm:pb-16`} />
         </Section>
         <Kinds />
         <Section id="agent" className={GAP} inner={`${COLUMN} grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-20`}>

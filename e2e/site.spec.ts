@@ -1158,7 +1158,7 @@ test("the search on the home page types its words, the row shows what it finds, 
   await search.getByRole("region").scrollIntoViewIfNeeded();
   await expect(button).toHaveAccessibleName("Search for Sign in");
   await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
-  const shows = search.locator("span[data-find]").filter({ visible: true });
+  const shows = button.locator("span[data-find]").filter({ visible: true });
   let whole = "Sign in";
   const does = async () => {
     const [all, some] = [await words(), await shows.textContent()];
@@ -1175,7 +1175,11 @@ test("the search on the home page types its words, the row shows what it finds, 
   const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => one.checkVisibility() && getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
   await expect.poll(async () => (await drawn()).length).toBe(1);
   const [shown] = await drawn();
-  await expect(search.locator(`span[data-find="${shown}"]`)).toHaveText(found);
+  await expect(button.locator(`[data-find="${shown}"]`)).toHaveText(found);
+  /* The title says it too, and reads as one title that stays. */
+  const ends = { "Sign in": "a sign in page.", Checkout: "a checkout.", Onboarding: "onboarding.", Booking: "a booking page.", Money: "a money page." };
+  await expect(search.locator(`h2 [data-find="${shown}"]`)).toHaveText(ends[found as keyof typeof ends]);
+  await expect(search.getByRole("heading", { level: 2 })).toHaveAccessibleName("Every app needs a sign in page. Yours is already built.");
   const link = (await search.getByRole("link").first().getAttribute("href"))!;
   await standsStill(page);
   const left = await rowAt(page);
@@ -1184,7 +1188,7 @@ test("the search on the home page types its words, the row shows what it finds, 
   await page.addInitScript(() => {
     const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
     const look = () => {
-      const now = [...document.querySelectorAll<HTMLElement>("#search span[data-find]")].find((one) => getComputedStyle(one).display !== "none" && getComputedStyle(one).opacity !== "0")?.dataset.find;
+      const now = [...new Set([...document.querySelectorAll<HTMLElement>("#search span[data-find]")].filter((one) => getComputedStyle(one).display !== "none" && getComputedStyle(one).opacity !== "0").map((one) => one.dataset.find))].join();
       if (now && seen.length < 20) seen.push(now);
       requestAnimationFrame(look);
     };
