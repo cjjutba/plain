@@ -4,7 +4,7 @@
  * components are taken from the components page, so the site has to run for them.
  *
  *   pnpm search:pictures                 the missing ones, from localhost:3000
- *   pnpm search:pictures button          these again, after a change to how they look
+ *   pnpm search:pictures button          these again, after a change to how they look. A screen brings its views
  *   pnpm search:pictures --all           every one again
  *   pnpm search:pictures --url http://localhost:4000
  */
@@ -51,7 +51,7 @@ async function run() {
   });
   /* A set shows the picture of one of its screens, so that one is listed twice. */
   const all = [...new Map(wanted.map((one) => [thumbFile(one.name, one.mode), one])).entries()].map(([src, one]) => ({ ...one, file: join("public", src) }));
-  const queue = all.filter(({ name, file }) => every || (asked.size ? asked.has(name) : !existsSync(file)));
+  const queue = all.filter(({ name, file }) => every || (asked.size ? asked.has(name) || asked.has(name.split("--")[0]) : !existsSync(file)));
   console.log(`${queue.length} of ${all.length} pictures to make`);
 
   const failed: string[] = [];
