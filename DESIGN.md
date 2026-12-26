@@ -247,6 +247,9 @@ tokens in `tokens.css`.
   looks. It is placed from `offsetLeft` and `offsetTop`, never `layoutId`.
 - Menus and selects grow from 95% out of their trigger and close at 98%.
 - Dialogs rise 8px and grow from 95% while the tint fades in.
+- On the website, the preview of a flow or a part grows out of its card in 440ms and goes back into it in 320ms,
+  while the page turns into plain `page` behind it. It is one picture that gets larger, so nothing
+  is stretched. It can turn around halfway, and for less motion it only fades.
 - The copy button trades its icon for a check that draws the way a hand
   does, down the short arm and up the long one. A text label rolls letter by
   letter into "Copied" and back: shared letters stay, the old ending rises

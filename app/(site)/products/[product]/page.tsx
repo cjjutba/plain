@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { HowToGet, inApp, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
+import { inApp, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
@@ -71,7 +71,7 @@ async function Content({ params }: Props) {
       </header>
 
       <div className="mt-6 lg:mt-4">
-        <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
+        <ProductPieces home={home} product={slug} pieces={piecesFor(product)}>
           <ProductTabs
             home={home}
             label={`What is in the ${product.title}`}
@@ -106,19 +106,9 @@ async function Content({ params }: Props) {
   );
 }
 
-/** What the dialogs show, and which other ones each leads to. */
+/** What the dialogs show. */
 function piecesFor(product: ProProduct): Piece[] {
-  const slugs = new Map(product.groups.flatMap((group) => group.parts.map((part) => [part.name, part.slug] as const)));
-  return piecesOf(product).map((piece) => ({
-    slug: piece.slug,
-    kind: piece.kind,
-    title: piece.title,
-    text: piece.description,
-    live: liveOf(piece),
-    exact: isExact(piece),
-    pictures: picturesOf(piece.picture),
-    goesWith: piece.kind === "flow" ? piece.flow.parts.flatMap((name) => slugs.get(name) ?? []) : product.flows.filter((flow) => flow.parts.includes(piece.part.name)).map(flowSlug),
-  }));
+  return piecesOf(product).map((piece) => ({ slug: piece.slug, kind: piece.kind, title: piece.title, text: piece.description, live: liveOf(piece), pictures: picturesOf(piece.picture) }));
 }
 
 /* Three in a row on a computer, and more on a large screen. On a phone two pages fit beside each other, and a part needs the whole row. */

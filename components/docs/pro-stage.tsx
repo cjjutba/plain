@@ -27,8 +27,6 @@ export type ProView = {
   label: string;
   /** Where it runs in Plain Pro. */
   live: string;
-  /** Its picture shows the page at that address. */
-  exact?: boolean;
   pictures?: Pictures;
   /** The name of its picture. Links on other pictures lead to it by this. */
   name?: string;
@@ -76,13 +74,25 @@ function useLinks(product: string | undefined) {
 const PAGE = "relative w-full overflow-hidden bg-page after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-line";
 const WIDE = "rounded-[12px] sm:rounded-card";
 const NARROW = "max-w-[360px] rounded-[28px] sm:w-[max(31.25%,260px)]";
+const PART = "min-h-[min(420px,50dvh)]";
 /* A button on top of a picture. */
 const OVER = "border border-line bg-raised text-ink shadow-float";
 const SIZES = "(min-width: 1200px) 1152px, 100vw";
 
+/** The picture over something that runs, until it is there. */
+const cover = (gone: boolean) => cn("pointer-events-none absolute inset-0 bg-page transition-opacity duration-(--motion-base) motion-reduce:transition-none", gone && "opacity-0");
+
+/** False until it may start. Once it runs it goes on, also behind its picture. */
+function useBegun(waits: boolean) {
+  const [begun, setBegun] = useState(!waits);
+  if (!waits && !begun) setBegun(true);
+  return begun;
+}
+
 /** Something that runs, with its picture over it until it is there. */
-function Live({ src, title, phone, picture }: { src: string; title: string; phone: boolean; picture?: React.ReactNode }) {
+function Live({ src, title, phone, picture, waits = false }: { src: string; title: string; phone: boolean; picture?: React.ReactNode; /** Only its picture shows for now. */ waits?: boolean }) {
   const [there, setThere] = useState(false);
+  const begun = useBegun(waits);
   const loads = useRef(0);
   const soon = useRef<ReturnType<typeof setTimeout>>(undefined);
   /* The frame goes when the page is left, so it starts again from its picture. */
@@ -102,8 +112,8 @@ function Live({ src, title, phone, picture }: { src: string; title: string; phon
   };
   return (
     <div className={cn(PAGE, phone ? NARROW : WIDE)}>
-      <BlockFrame src={src} title={title} width={phone ? 390 : 1280} height={phone ? 780 : 800} onLoad={onLoad} allow={PRO_ALLOWS} />
-      {picture && <div className={cn("pointer-events-none absolute inset-0 bg-page transition-opacity duration-(--motion-base) motion-reduce:transition-none", there && "opacity-0")}>{picture}</div>}
+      {begun ? <BlockFrame src={src} title={title} width={phone ? 390 : 1280} height={phone ? 780 : 800} onLoad={onLoad} allow={PRO_ALLOWS} /> : <div className="aspect-[1280/800]" />}
+      {picture && <div className={cover(there && !waits)}>{picture}</div>}
     </div>
   );
 }
@@ -122,11 +132,12 @@ function useEscapeFrom(running: boolean) {
   }, [running]);
 }
 
-/** A component or a block that runs, at its real size. It says how tall it is. */
-function LivePart({ src, title, phone }: { src: string; title: string; phone: boolean }) {
+/** A component or a block that runs, at its real size. It says how tall it is. With a picture over it until then it has the shape of its card, and grows when it is taller. */
+function LivePart({ src, title, phone, picture, waits = false }: { src: string; title: string; phone: boolean; picture?: React.ReactNode; waits?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(0);
   const here = useHere();
+  const begun = useBegun(waits);
   const silent = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -144,8 +155,9 @@ function LivePart({ src, title, phone }: { src: string; title: string; phone: bo
     silent.current = setTimeout(() => setHeight((said) => said || 800), 1000);
   };
   return (
-    <div className={cn(PAGE, WIDE, phone && "max-w-[390px]")}>
-      {here && <iframe ref={frame} src={src} title={title} loading="lazy" allow={PRO_ALLOWS} onLoad={onLoad} className="block min-h-[min(420px,50dvh)] w-full border-0" style={{ height }} />}
+    <div className={cn(PAGE, WIDE, phone && "max-w-[390px]", /* What runs in it has a box of its own, on the colour of the page. */ picture && "grid aspect-[16/10] after:hidden")}>
+      {here && begun ? <iframe ref={frame} src={src} title={title} loading="lazy" allow={PRO_ALLOWS} onLoad={onLoad} className={cn("block w-full border-0", picture ? "min-h-full" : PART)} style={{ height }} /> : !picture && <div className={PART} />}
+      {picture && <div className={cover(height > 0 && !waits)}>{picture}</div>}
     </div>
   );
 }
@@ -158,6 +170,7 @@ function LivePart({ src, title, phone }: { src: string; title: string; phone: bo
  * itself opens in a tab of its own (components/site/preview-link.tsx).
  * For the rest, where Plain Pro is open (pro-open.ts), the real thing runs in the same place, over
  * its picture until it is there. Full screen opens it in a tab of its own, and so does Try it on a phone.
+ * A dialog (components/site/product-dialog.tsx) has its own buttons and shows it `bare`.
  */
 export function ProStage({
   title,
@@ -170,6 +183,7 @@ export function ProStage({
   at: given,
   size,
   apart,
+  bare,
 }: {
   title: string;
   /** The first one shows first. */
@@ -190,6 +204,8 @@ export function ProStage({
   size?: Size;
   /** A screen that belongs to no product. */
   apart?: boolean;
+  /** Only the preview, for a dialog with buttons of its own. "waits" while the dialog moves, so an app never loads in the middle of that. */
+  bare?: "waits" | "runs";
 }) {
   const open = useProOpen(apart) === true && !product;
   const onPhone = useOnPhone();
@@ -269,11 +285,11 @@ export function ProStage({
       <div ref={stage} className="scroll-mt-20">
         <div className="relative grid justify-items-center">
           {running && part ? (
-            <LivePart key={src} src={src} title={`${title}, ${view.label}`} phone={phone} />
+            <LivePart key={src} src={src} title={bare ? title : `${title}, ${view.label}`} phone={phone} waits={bare === "waits"} picture={bare && <PartPicture pictures={pictures} mode={mode} alt="" eager className="h-full p-4 sm:p-8" imageClassName="max-h-full" />} />
           ) : running ? (
-            <Live key={`${src} ${phone}`} src={src} title={`${title}, ${view.label}`} phone={phone} picture={view.exact && shownNow && <ProPicture pictures={shownNow} mode={mode} alt="" sizes={SIZES} eager />} />
+            <Live key={`${src} ${phone}`} src={src} title={bare ? title : `${title}, ${view.label}`} phone={phone} waits={bare === "waits"} picture={bare && shownNow && <ProPicture pictures={shownNow} mode={mode} alt="" sizes={SIZES} eager />} />
           ) : part ? (
-            <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("min-h-[min(420px,50dvh)] w-full p-4 sm:p-8", WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
+            <PartPicture pictures={pictures} mode={mode} alt={`${title}, ${view.label}`} eager className={cn("w-full p-4 sm:p-8", PART, WIDE)} imageClassName="max-h-[max(260px,calc(100dvh-380px))]" />
           ) : (
             <>
               {(follows || !phone) && (
@@ -304,7 +320,7 @@ export function ProStage({
               )}
             </div>
           )}
-          {open && !running && (
+          {open && !running && !bare && (
             <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
               <Button asChild size="lg" className="pointer-events-auto shadow-pop">
                 <a href={tab} target="_blank" rel="noreferrer">
@@ -321,7 +337,7 @@ export function ProStage({
             {view.label}
           </p>
         )}
-        {!product && (
+        {!product && !bare && (
           <div className="mt-3 flex min-h-9 items-center gap-1.5">
             {before.length > 0 && (
               <Button variant="ghost" size="icon-sm" aria-label="Back to the page before" onClick={back}>
