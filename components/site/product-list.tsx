@@ -22,12 +22,10 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number]["id"];
 
-/** How many the New tab has. A number and not a time, so it is never empty and never all of them. */
-const NEW = 6;
 /** The order a tab has until someone picks one. */
 const FIRST: Record<Tab, Sort> = { all: "picks", new: "newest" };
 
-export type ListedProduct = ShowcaseItem & { screens: number; kinds: string[]; added: string };
+export type ListedProduct = ShowcaseItem & { screens: number; kinds: string[]; added: string; /** It is new, which NEW_SINCE in lib/showcase.ts decides. */ fresh: boolean };
 
 const newest = (a: ListedProduct, b: ListedProduct) => Date.parse(b.added) - Date.parse(a.added);
 const ORDERS: Record<Exclude<Sort, "picks">, (a: ListedProduct, b: ListedProduct) => number> = {
@@ -52,11 +50,18 @@ function FromAddress({ onRead }: { onRead: (kind: string | null, tab: string | n
 /** The products with the row that narrows and sorts them. They come in our own order. */
 export function ProductList({ products, kinds }: { products: ListedProduct[]; kinds: readonly { id: string; label: string }[] }) {
   const [asked, setAsked] = useState<Asked>({ kind: "all", tab: "all", sort: null });
-  const { kind, tab } = asked;
+  const ofKind = (kind: string) => products.filter((product) => kind === "all" || product.kinds.includes(kind));
+  /* Without a new one of this kind there is no New tab, and a link to it brings all of them. */
+  const tabOf = ({ kind, tab }: Asked): Tab => (ofKind(kind).some(({ fresh }) => fresh) ? tab : "all");
+  const { kind } = asked;
+  const tab = tabOf(asked);
+  const tabs = tabOf({ ...asked, tab: "new" }) === "new" ? TABS : undefined;
+  const sorts = products.some(({ fresh }) => fresh) ? SORTS : SORTS.filter(({ id }) => id !== "newest");
   const sort = asked.sort ?? FIRST[tab];
 
   function pick(change: Partial<Asked>) {
     const next = { ...asked, ...change };
+    next.tab = tabOf(next);
     if (next.sort === FIRST[next.tab]) next.sort = null;
     setAsked(next);
     const url = new URL(window.location.href);
@@ -68,10 +73,8 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
     window.history.replaceState(null, "", url);
   }
 
-  let shown = products.filter((product) => kind === "all" || product.kinds.includes(kind));
-  if (tab === "new") shown = shown.sort(newest).slice(0, NEW);
-  if (sort === "picks") shown = products.filter((product) => shown.includes(product));
-  else shown.sort(ORDERS[sort]);
+  const shown = ofKind(kind).filter(({ fresh }) => tab === "all" || fresh);
+  if (sort !== "picks") shown.sort(ORDERS[sort]);
 
   return (
     <>
@@ -81,16 +84,16 @@ export function ProductList({ products, kinds }: { products: ListedProduct[]; ki
             setAsked({
               kind: kinds.find(({ id }) => id === kind)?.id ?? "all",
               tab: TABS.find(({ id }) => id === tab)?.id ?? "all",
-              sort: SORTS.find(({ id }) => id === sort)?.id ?? null,
+              sort: sorts.find(({ id }) => id === sort)?.id ?? null,
             })
           }
         />
       </Suspense>
       <FilterRow
         before={<FilterMenu label="Kind of app" choices={[{ id: "all", label: "All kinds" }, ...kinds]} picked={kind} onPick={(kind) => pick({ kind })} />}
-        show={{ label: "Show", choices: TABS, picked: tab, onPick: (tab) => pick({ tab }) }}
-        after={<FilterMenu label="Sort" align="end" choices={SORTS} picked={sort} onPick={(sort) => pick({ sort })} />}
-        phone={<FilterButton groups={[{ label: "Sort", choices: SORTS, picked: sort, usual: FIRST[tab], onPick: (sort) => pick({ sort: sort as Sort }) }]} />}
+        show={tabs && { label: "Show", choices: tabs, picked: tab, onPick: (tab: Tab) => pick({ tab }) }}
+        after={<FilterMenu label="Sort" align="end" choices={sorts} picked={sort} onPick={(sort) => pick({ sort })} />}
+        phone={<FilterButton groups={[{ label: "Sort", choices: sorts, picked: sort, usual: FIRST[tab], onPick: (sort) => pick({ sort: sort as Sort }) }]} />}
       />
       <p role="status" className="sr-only">
         {shown.length} {shown.length === 1 ? "app" : "apps"}
