@@ -36,6 +36,43 @@ test.describe("desktop", () => {
     await page.waitForURL("**/pricing");
   });
 
+  /* Resting on a card loads its page ahead. The copy on Cloudflare asks for that in a way of its own, so test-site.yml runs this there too. */
+  const LISTS = { "/products": "/products/", "/screens": "/screens/", "/blocks": "/products/", "/components": "/components/", "/icons": "/icons/" };
+  for (const [list, pages] of Object.entries(LISTS)) {
+    test(`a click opens the card that the mouse rested on, on ${list}`, async ({ page }) => {
+      const asked = new Set<string>();
+      page.on("request", (request) => {
+        const { pathname, searchParams } = new URL(request.url());
+        /* The files of a page start with its address. */
+        if (searchParams.has("_rsc")) asked.add(pathname);
+      });
+      /* The copy also asks the live demos if they are open, which is another site and no part of this. */
+      await page.route("**/open.json", (route) => route.fulfill({ json: {}, headers: { "Access-Control-Allow-Origin": "*" } }));
+      await open(page, list);
+      const title = page.getByRole("heading", { level: 1 }).filter({ visible: true });
+      const name = (await title.textContent())!;
+      for (const nth of [1, 2]) {
+        const card = page.getByRole("main").locator(`a[href^="${pages}"]`).filter({ visible: true }).nth(nth);
+        const href = (await card.getAttribute("href"))!;
+        /* A scroll on the way to the card calls it off, and then the mouse has to move again, as a hand does. */
+        let moves = 0;
+        await expect
+          .poll(async () => {
+            const has = [...asked].some((path) => path.startsWith(href));
+            if (!has) await card.hover({ position: { x: 12 + (moves++ % 8), y: 8 } });
+            return has;
+          })
+          .toBe(true);
+        await card.click();
+        await page.waitForURL(`**${href}`);
+        await expect(title).not.toHaveText(name);
+        await page.goBack();
+        /* The address changes before the list is back, and the page that was open has links like these too. */
+        await expect(title).toHaveText(name);
+      }
+    });
+  }
+
   test("the skills page shows a page before and with the skills, by keyboard and by mouse", async ({ page }) => {
     await open(page, "/skills");
     const slider = page.getByRole("slider", { name: "Show more of the page before or after" });
@@ -404,8 +441,9 @@ test.describe("desktop", () => {
     await open(page, "/products");
     await tab.press("Enter");
     await expect(main.getByRole("listitem").filter({ hasText: "Booking app" })).toBeVisible();
-    await expect(badge.first()).toBeVisible();
-    await open(page, "/products/booking-app");
+    /* It lies on the picture, and a press on it opens the product too. */
+    await badge.first().click();
+    await page.waitForURL("**/products/booking-app");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*New$/);
     await page.clock.setFixedTime("2027-01-09T09:25Z");
     await open(page, "/products/booking-app");
@@ -1562,8 +1600,8 @@ test("the rings behind the headline let go of the mouse when less motion is turn
 /** Every dot of the drawing in the footer, as one string. */
 const drawing = (page: Page) => page.locator("[data-footer-art]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-/** Goes to the footer, where the drawing shows. Answers a place on the left hill, for the mouse. */
-async function hill(page: Page) {
+/** Goes to the footer, where the drawing shows. Answers a place on the body of the mark, for the mouse. */
+async function mark(page: Page) {
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/pricing");
   const art = page.locator("[data-footer-art]");
@@ -1572,29 +1610,43 @@ async function hill(page: Page) {
   await art.scrollIntoViewIfNeeded();
   await expect.poll(() => drawing(page)).not.toBe(blank);
   const box = (await art.boundingBox())!;
-  return { x: box.x + box.width / 2 - 200, y: box.y + box.height - 160 };
+  return { x: box.x + box.width / 2 - 100, y: box.y + box.height - 220 };
 }
 
-test("the drawing in the footer is still, turns near the mouse, and settles back", async ({ page }) => {
-  const { x, y } = await hill(page);
+/** If the body of the mark, left of the stone, has blue dots. Without the mouse it has none. */
+const lit = (page: Page) =>
+  page.locator("[data-footer-art]").evaluate((element) => {
+    const canvas = element as HTMLCanvasElement;
+    const sharp = canvas.width / canvas.clientWidth;
+    const [x, y] = [canvas.clientWidth / 2 - 140, canvas.clientHeight - 260].map((side) => Math.round(side * sharp));
+    const { data } = canvas.getContext("2d")!.getImageData(x, y, Math.round(80 * sharp), Math.round(80 * sharp));
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 60 && data[i + 2] - data[i] > 40) return true;
+    return false;
+  });
+
+test("the mark in the footer moves by itself, turns blue near the mouse, and lets go of it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { x, y } = await mark(page);
   const rest = await drawing(page);
+  await expect.poll(() => drawing(page)).not.toBe(rest);
+  expect(await lit(page)).toBe(false);
   /* The page skips a move that comes before it knows that the drawing is in view. */
   let step = 0;
-  await expect.poll(async () => { await page.mouse.move(x + step++, y); return drawing(page); }).not.toBe(rest);
+  await expect.poll(async () => { await page.mouse.move(x + (step++ % 9), y); return lit(page); }).toBe(true);
   await page.mouse.move(x, 10);
-  await expect.poll(() => drawing(page)).toBe(rest);
-  await page.keyboard.press("d");
-  await expect.poll(() => drawing(page)).not.toBe(rest);
+  await expect.poll(() => lit(page)).toBe(false);
 });
 
-test("the drawing in the footer stands still for less motion", async ({ page }) => {
+test("the mark in the footer stands still for less motion, and follows the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const { x, y } = await hill(page);
+  const { x, y } = await mark(page);
   const rest = await drawing(page);
   await page.mouse.move(x, y);
-  /* Two frames later it would have started. */
-  await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(next)))));
+  /* Longer than a slow frame takes. */
+  await page.waitForTimeout(300);
   expect(await drawing(page)).toBe(rest);
+  await page.keyboard.press("d");
+  await expect.poll(() => drawing(page)).not.toBe(rest);
 });
 
 for (const [size, viewport] of Object.entries(SIZES)) {

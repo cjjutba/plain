@@ -11,12 +11,12 @@ const never = () => () => {};
 /** When this page was opened. It is 0 until the page runs, so it starts as the file it came as, with everything new. */
 export const useOpenedAt = () => useSyncExternalStore(never, () => (opened ??= Date.now()), () => 0);
 
-/** Marks a new product, beside its ProBadge. It goes away by itself (lib/new.ts). Its looks are in app/site.css. */
-export function NewBadge({ until, small, className = "" }: { until?: number; small?: boolean; className?: string }) {
+/** Marks a new product, beside its name or `onPicture`, in the corner of the picture on its card. It goes away by itself (lib/new.ts). Its looks are in app/site.css. */
+export function NewBadge({ until, onPicture, className = "" }: { until?: number; onPicture?: boolean; className?: string }) {
   const now = useOpenedAt();
   if (!until || now >= until) return null;
   return (
-    <span data-new={until} data-small={small || undefined} className={`new-badge ${className}`}>
+    <span data-new={until} data-on-picture={onPicture || undefined} className={`new-badge ${className}`}>
       New
     </span>
   );
