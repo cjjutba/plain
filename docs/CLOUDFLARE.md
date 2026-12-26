@@ -88,7 +88,7 @@ Read on 24 December 2026. Check them again before relying on one.
 
 | What | Free | Here |
 | --- | --- | --- |
-| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 12,900: 6,500 in `public/`, mostly pictures, and 4 for each page that is not in a pack. `pnpm check:size` fails above 18,000 |
+| [Files](https://developers.cloudflare.com/workers/platform/limits/) | 20,000, each up to 25 MB | About 14,800: 13,400 in `public/`, mostly pictures, and the rest are pages, their data and the scripts. `pnpm check:size` fails above 18,000 |
 | [Build time](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | 3,000 minutes a month, one build at a time | None. GitHub builds the site, which is free for a public repository |
 | Requests that run code | 100,000 a day | `/mcp`, the pages of single icons and their registry files, the pages of the parts of a product, and what a click inside the site loads of a whole product. A page loads ahead only when someone rests on its link, and `@plain/icons` holds every icon in one file, to keep this low. Other files don't count |
 | Computing time for one request to `/mcp` | 10 ms | Most answers take 4 to 10 ms on a laptop, and the first one more. Watch it in the Worker's metrics |

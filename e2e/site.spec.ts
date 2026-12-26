@@ -461,18 +461,13 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
   });
 
-  test("the size switch of a product brings its preview back from another tab", async ({ page }) => {
+  test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
     await open(page, "/products/payments-app#flows");
+    /* The switch is beside the tabs, and brings the preview back from another one. */
     await page.getByRole("radio", { name: "Desktop" }).click();
     await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("radio", { name: "Phone" }).click();
-    await expect(page.getByRole("tabpanel", { name: "Preview" }).getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
-  });
-
-  test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
-    await open(page, "/try/payments-app");
-    const preview = page.getByRole("main");
-    await page.getByRole("radio", { name: "Phone" }).click();
+    const preview = page.getByRole("tabpanel", { name: "Preview" });
     await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
     await page.getByRole("radio", { name: "Desktop" }).click();
     const links = preview.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
@@ -531,7 +526,7 @@ test.describe("desktop", () => {
     await expect(page.getByText("These are pictures you can click through.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Try it" })).toHaveCount(0);
     const links = page.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
-    await links.getByRole("button", { name: "Open Find it again" }).first().click();
+    await links.getByRole("button", { name: "Open All chats" }).first().click();
     await expect(page.getByRole("button", { name: "Back to the page before" })).toBeVisible();
     await page.getByRole("link", { name: "Back to the page of the AI assistant app" }).click();
     await page.waitForURL("**/products/ai-assistant-app");
