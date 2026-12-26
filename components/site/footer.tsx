@@ -18,6 +18,7 @@ const COLUMNS = [
       ["/blocks", "Blocks"],
       ["/components", "Components"],
       ["/icons", "Icons"],
+      ["/skills", "Skills"],
     ],
   },
   {

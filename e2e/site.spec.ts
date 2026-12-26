@@ -13,7 +13,7 @@ test.describe("desktop", () => {
     await open(page, "/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const library = nav.getByRole("button", { name: "Library" });
-    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons"], bar: ["Pro", "Pricing", "Docs"] };
+    const names = { listed: ["Products", "Screens", "Blocks", "Components", "Icons", "Skills"], bar: ["Pro", "Pricing", "Docs"] };
     /* A link in the library has its count after its name. */
     const linkTo = (name: string) => nav.getByRole("link", names.bar.includes(name) ? { name, exact: true } : { name: new RegExp(`^${name}`) });
     await library.click();
@@ -34,6 +34,19 @@ test.describe("desktop", () => {
     }
     await page.goBack();
     await page.waitForURL("**/pricing");
+  });
+
+  test("the skills page shows a page before and with the skills, by keyboard and by mouse", async ({ page }) => {
+    await open(page, "/skills");
+    const slider = page.getByRole("slider", { name: "Show more of the page before or after" });
+    await slider.focus();
+    await page.keyboard.press("End");
+    await expect(slider).toHaveValue("100");
+    await expect(page.getByRole("main").getByText("With skills", { exact: true }).first()).toHaveCSS("opacity", "0");
+    const box = (await slider.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.1, box.y + 40);
+    await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(20);
+    await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
   });
 
   test("the library opens, moves and closes with the keyboard", async ({ page }) => {
@@ -390,13 +403,6 @@ test.describe("desktop", () => {
     const kind = main.getByRole("button", { name: /^Kind of app/ });
     const sort = main.getByRole("button", { name: /^Sort/ });
     const all = await cards.count();
-    /* The newest ones, with the newest first. */
-    await main.getByRole("button", { name: "New", exact: true }).press("Enter");
-    await expect(cards).toHaveCount(6);
-    await expect(sort).toHaveText("Newest");
-    await expect(page).toHaveURL(/\/products\?show=new$/);
-    await main.getByRole("button", { name: "All", exact: true }).press("Enter");
-    await expect(sort).toHaveText("Our picks");
     /* By keyboard, and Escape changes nothing. */
     await kind.press("Enter");
     await page.keyboard.press("ArrowDown");

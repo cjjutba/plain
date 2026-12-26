@@ -38,7 +38,7 @@ test("what someone needs finds the screen with that state, and opens it there", 
 });
 
 test("the kind of thing beside a name picks it, and a kind alone finds the page with all of them", () => {
-  for (const [query, href] of [["bell icon", "/icons/bell"], ["dialog component", "/components/dialog"], ["code block", "/components/code-block"], ["icons", "/icons"], ["all icons", "/icons"], ["products", "/products"], ["blocks", "/blocks"]]) {
+  for (const [query, href] of [["bell icon", "/icons/bell"], ["dialog component", "/components/dialog"], ["code block", "/components/code-block"], ["icons", "/icons"], ["all icons", "/icons"], ["products", "/products"], ["skills", "/skills"], ["kill slop", "/skills#kill-ai-slop"], ["blocks", "/blocks"]]) {
     const { hits, loose } = find(entries, query);
     expect(hits[0].entry.href, query).toBe(href);
     expect(loose, query).toBe(false);

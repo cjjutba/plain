@@ -194,6 +194,12 @@
   [data-play] .art-check {
     animation-name: art-check;
   }
+  [data-play] .art-tick-a {
+    animation-name: art-tick-a;
+  }
+  [data-play] .art-tick-b {
+    animation-name: art-tick-b;
+  }
   [data-play] .art-bell {
     animation-name: art-bell;
   }
@@ -304,6 +310,22 @@
     stroke-dashoffset: 1;
   }
   72% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-tick-a {
+  14% {
+    stroke-dashoffset: 1;
+  }
+  38% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-tick-b {
+  22% {
+    stroke-dashoffset: 1;
+  }
+  55% {
     stroke-dashoffset: 0;
   }
 }
