@@ -58,9 +58,9 @@ export const SHOWCASE: Record<ProProduct["slug"], Show> = {
   "forms-and-surveys-app": { icon: ListChecksIcon, line: "Make forms people finish, and read the answers.", added: "2026-12-24T18:20Z", kinds: ["business"], cover: "answer", start: "forms", signIn: "panel-auth-screen" },
   "product-analytics-app": { icon: LineChartIcon, line: "See what people do in your app.", added: "2026-12-24T17:52Z", kinds: ["business", "developers"], cover: "home", signIn: "sky-auth-screen" },
   "business-account-app": { icon: WalletIcon, line: "A complete money app for a small business.", added: "2026-12-24T18:31Z", kinds: ["money"], cover: "overview", signIn: "lilac-auth-screen" },
-  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", added: "2026-12-24T16:23Z", kinds: ["developers"], cover: "overview", signIn: "circuit-auth-screen" },
-  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", added: "2026-12-24T16:58Z", kinds: ["creative"], cover: "look-around", signIn: "gallery-auth-screen" },
-  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", added: "2026-12-24T17:16Z", kinds: ["ai", "developers"], cover: "overview", signIn: "lattice-auth-screen" },
+  "user-accounts-app": { icon: KeyIcon, line: "Sign in and user accounts for your app.", added: "2026-12-24T16:23Z", kinds: ["developers"], cover: "overview", signIn: "circuit-auth-screen", video: true },
+  "inspiration-gallery": { icon: ImageIcon, line: "Save, collect and find pictures, alone or together.", added: "2026-12-24T16:58Z", kinds: ["creative"], cover: "look-around", signIn: "gallery-auth-screen", video: true },
+  "code-review-app": { icon: GitPullRequestIcon, line: "Finds problems in code changes and suggests fixes.", added: "2026-12-24T17:16Z", kinds: ["ai", "developers"], cover: "overview", signIn: "lattice-auth-screen", video: true },
   "clinic-notes-app": { icon: ClipboardIcon, line: "Turns a clinic visit into checked notes.", added: "2026-12-24T17:30Z", kinds: ["ai", "business"], cover: "check", signIn: "dialog-auth-screen" },
   "payments-app": { icon: ReceiptIcon, line: "Take payments, send invoices, get paid out.", added: "2026-12-24T19:03Z", kinds: ["money"], cover: "take", signIn: "wave-auth-screen" },
 };

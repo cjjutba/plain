@@ -427,13 +427,18 @@ test.describe("desktop", () => {
     await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
   });
 
-  test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
+  test("the size switch of a product brings its preview back from another tab", async ({ page }) => {
     await open(page, "/products/payments-app#flows");
-    /* The switch is beside the tabs, and brings the preview back from another one. */
     await page.getByRole("radio", { name: "Desktop" }).click();
     await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("radio", { name: "Phone" }).click();
-    const preview = page.getByRole("tabpanel", { name: "Preview" });
+    await expect(page.getByRole("tabpanel", { name: "Preview" }).getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
+  });
+
+  test("the pictures of a product can be clicked through like the app, at both sizes", async ({ page }) => {
+    await open(page, "/try/payments-app");
+    const preview = page.getByRole("main");
+    await page.getByRole("radio", { name: "Phone" }).click();
     await expect(preview.getByRole("img", { name: /^Payments app, .+, on a phone$/ })).toBeVisible();
     await page.getByRole("radio", { name: "Desktop" }).click();
     const links = preview.getByRole("group", { name: "Links on this page" }).filter({ visible: true });
