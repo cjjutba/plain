@@ -806,9 +806,9 @@ function connect(product: ProProduct) {
 /* A demo is a small window with a frame and room around it. This makes it fill the page, at its real size. */
 const FILL = `
   .min-h-dvh.p-6 { padding: 0; }
-  .min-h-dvh.p-6 > *, .min-h-dvh.p-6 > * > *, [inert].overflow-hidden { height: 100dvh !important; }
+  .min-h-dvh.p-6 > *, .min-h-dvh.p-6 > * > *, .min-h-dvh.p-6 [inert].overflow-hidden { height: 100dvh !important; }
   .min-h-dvh.p-6 > * > * { border: 0; border-radius: 0; padding: 0; margin: 0; max-width: none; background: var(--page); }
-  [inert].overflow-hidden > .absolute { inset: 0; width: 100%; height: 100%; scale: 1; }
+  .min-h-dvh.p-6 [inert].overflow-hidden > .absolute { inset: 0; width: 100%; height: 100%; scale: 1; }
 `;
 
 async function take(browser: Browser, shot: Shot) {

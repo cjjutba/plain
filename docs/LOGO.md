@@ -12,6 +12,6 @@ Pictures can't follow by themselves. With the site running:
 
 1. `pnpm screen:pictures` with the names of the screens takes the pictures of the free screens again.
 2. `pnpm search:pictures` with the same names takes the small ones in the search again.
-3. The pictures and films of Pro come from Plain Pro, which has steps of its own.
+3. The pictures and films of Pro come from Plain Pro. The `docs/LOGO.md` there has the steps.
 
 `pnpm check:consistency` fails when a preview draws a logo of its own, or when step 2 of the first list was forgotten.
