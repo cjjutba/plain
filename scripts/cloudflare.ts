@@ -156,7 +156,7 @@ export async function packIcons(out: string, everywhere: Header[]) {
 }
 
 /* The headers of next.config.ts that have no pattern are for every path. The rest are said again here, in Cloudflare's words. */
-function headers(files: string[], everywhere: Header[]) {
+export function headers(files: string[], everywhere: Header[]) {
   const lines = (path: string, values: Header[]) => [path, ...values.map(({ key, value }) => `  ${key}: ${value}`)].join("\n");
   const type = (value: string) => [{ key: "Content-Type", value }];
   /* Nothing else says what the pictures of shared links are. */
@@ -164,7 +164,7 @@ function headers(files: string[], everywhere: Header[]) {
   return [
     lines("/*", everywhere),
     lines("/_next/static/*", [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]),
-    ...["pro", "shots", "people"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
+    ...["pro", "shots", "people", "skills", "thumbs"].map((folder) => lines(`/${folder}/*`, [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }])),
     ...["components", "screens"].map((section) => lines(`/${section}/:name.md`, [...type(TYPES.md), canonical(section, ":name")])),
     lines("/api/library", type("application/json")),
     lines("/api/cards/*", type("application/json")),

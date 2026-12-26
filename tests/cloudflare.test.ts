@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 import { FORWARDED, forwardedPath } from "@/lib/accounts";
 import nextConfig from "@/next.config";
 import { answerFromPack, packOf } from "@/lib/icon-packs";
-import { packIcons, redirectLines, shareParts } from "@/scripts/cloudflare";
+import { headers, packIcons, redirectLines, shareParts } from "@/scripts/cloudflare";
 
 test("a choice in a redirect is one line each, and a rest of a path is a splat", () => {
   expect(
@@ -96,4 +96,16 @@ test("the account server gets its own addresses, and the site keeps the rest", (
   expect(forwardedPath("/api/account/saved/blocks/board")).toBe("/api/account/saved/blocks/board");
   expect(forwardedPath("/pro/r/some-app.json")).toBe("/r/some-app.json");
   for (const ours of ["/api/library", "/api/markdown/button", "/pro", "/pro/picture.avif", "/api/accounts"]) expect(forwardedPath(ours)).toBeUndefined();
+});
+
+test("a browser keeps every folder of pictures for a day, on both hosts", async () => {
+  const folders = readdirSync("public", { withFileTypes: true }).filter((entry) => entry.isDirectory() && readdirSync(join("public", entry.name)).some((name) => /\.(avif|webp|jpg|png)$/.test(name)));
+  const rule = (await nextConfig.headers!()).find(({ headers }) => headers.some(({ key }) => key === "Cache-Control"))!;
+  const kept = new RegExp(`^${rule.source.replace(/:\w+\(/g, "(")}$`);
+  const cloudflare = headers([], []);
+  expect(folders.map(({ name }) => name)).toContain("thumbs");
+  for (const { name } of folders) {
+    expect(`/${name}/some-page-dark.avif`).toMatch(kept);
+    expect(cloudflare).toContain(`/${name}/*\n  Cache-Control: ${rule.headers[0].value}`);
+  }
 });
