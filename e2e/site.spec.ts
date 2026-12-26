@@ -387,13 +387,34 @@ test.describe("desktop", () => {
     const { products }: { products: { title: string }[] } = JSON.parse(readFileSync("content/pro/catalogue.json", "utf8"));
     /* The page has an order of its own, so the pictures beside each other differ. */
     await expect(cards).toHaveCount(products.length);
-    /* Each one says that it is Pro. */
-    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
+    /* Each one says that it is Pro, and some that they are new. */
+    expect((await cards.allInnerTexts()).map((text) => text.split(/\s+/).join(" ").replace(/ New$/, "")).sort()).toEqual(products.map((product) => `${product.title} Pro`).sort());
     await expect(page.getByRole("main").getByText(`Explore ${products.length} apps`)).toBeVisible();
     await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" })).toHaveAttribute("href", "/pricing");
     await cards.first().press("Enter");
     await page.waitForURL("**/products/ai-assistant-app");
     await expect(page.getByRole("heading", { level: 1, name: /AI assistant app/ })).toBeVisible();
+  });
+
+  test("a product is new for 14 days, and nothing says so after that", async ({ page }) => {
+    const main = page.getByRole("main");
+    const tab = main.getByRole("button", { name: "New", exact: true });
+    const badge = main.locator(".new-badge");
+    await page.clock.setFixedTime("2027-01-09T09:23Z");
+    await open(page, "/products");
+    await tab.press("Enter");
+    await expect(main.getByRole("listitem").filter({ hasText: "Booking app" })).toBeVisible();
+    await expect(badge.first()).toBeVisible();
+    await open(page, "/products/booking-app");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*New$/);
+    await page.clock.setFixedTime("2027-01-09T09:25Z");
+    await open(page, "/products/booking-app");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Pro\s*$/);
+    /* An old link to the tab brings all of them. */
+    await open(page, "/products?show=new");
+    await expect(main.getByRole("link", { name: /^AI assistant app/ })).toBeVisible();
+    await expect(tab).toHaveCount(0);
+    await expect(badge).toHaveCount(0);
   });
 
   test("the products page narrows and sorts, and Back brings the same list", async ({ page }) => {

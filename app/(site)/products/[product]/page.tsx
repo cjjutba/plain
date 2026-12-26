@@ -7,6 +7,7 @@ import { HowToGet, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
+import { NewBadge, NewScript } from "@/components/site/new-badge";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
@@ -16,6 +17,7 @@ import { ProductPieces } from "@/components/site/product-pieces";
 import { ProductTabs } from "@/components/site/product-tabs";
 import { Showcase } from "@/components/site/showcase";
 import { Button } from "@/components/ui/button";
+import { newUntil } from "@/lib/new";
 import { PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProGroup, type ProProduct } from "@/lib/pro";
 import { SHOWCASE, moreLike } from "@/lib/showcase";
@@ -48,13 +50,15 @@ async function Content({ params }: Props) {
   const product = findProduct(slug);
   if (!product) notFound();
   const home = `/products/${slug}`;
-  const { line, video } = SHOWCASE[slug];
+  const { line, video, added } = SHOWCASE[slug];
+  const until = newUntil(added);
 
   return (
     <>
+      <NewScript untils={[until]} />
       <header>
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
-          {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" />
+          {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" /> <NewBadge until={until} className="relative -top-0.5 align-middle" />
         </h1>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
           <p className="text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
