@@ -1438,11 +1438,11 @@ for (const by of ["mouse", "keyboard"])
     await open(page, "/screens");
     const href = "/screens/feed-images-screen";
     const link = page.getByRole("main").locator(`a[href="${href}"]`).first();
-    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && answer.url().includes("_rsc="));
+    /* The first answer only says what the page is made of. The page itself is asked for after that. */
+    const loaded = page.waitForResponse((answer) => answer.url().includes(href) && !!answer.request().headers()["next-router-segment-prefetch"]?.endsWith("__PAGE__"));
     if (by === "mouse") await link.hover();
     else await link.focus();
-    await loaded;
-    await page.waitForLoadState("networkidle");
+    await (await loaded).finished();
     /* From here the server says nothing more about it. */
     await page.route((url) => url.pathname.startsWith(href) && url.searchParams.has("_rsc"), () => {});
     if (by === "mouse") await link.click();
