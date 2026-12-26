@@ -1,3 +1,4 @@
+import { newUntil } from "@/lib/new";
 import { PRO_PRODUCTS, partsOfKind, picturesOf, type ProFlow, type ProProduct } from "@/lib/pro";
 import { PRODUCT_LOGOS } from "@/lib/product-logos";
 import type { Screen } from "@/lib/screens";
@@ -7,9 +8,10 @@ import type { Screen } from "@/lib/screens";
  *
  * 1. Finish it in Plain Pro, and add it to lib/products.ts there.
  * 2. Here, run pnpm pro:sync and pnpm pro:pictures. They write its names and pictures.
- * 3. Add its line below, and draw its logo in lib/product-logos.ts.
+ * 3. Add its line below, with the time it was finished as `added`, and draw its logo in lib/product-logos.ts.
  *
- * Only a finished product is added. Its card and its page need nothing else.
+ * Only a finished product is added. Its card and its page need nothing else. It has a New badge that
+ * goes away by itself after 14 days.
  */
 /** The kinds to pick from on the products page: what someone is making. Each has more than one product. */
 export const KINDS = [
@@ -20,13 +22,10 @@ export const KINDS = [
   { id: "creative", label: "Creative" },
 ] as const;
 
-/** A product finished after this is new: the products page has a tab and a sort for those, and neither while there is none. The first ten are not. */
-const NEW_SINCE = "2026-12-26T06:00Z";
-
 type Show = {
   /** What it does, in at most eight words. */
   line: string;
-  /** When it was finished in Plain Pro. After NEW_SINCE it is new. */
+  /** When it was finished in Plain Pro. It is new for NEW_DAYS after that (lib/new.ts). */
   added: string;
   /** The kinds it is listed under on the products page. "More products" on a page shows the ones that share the most of these first. */
   kinds: (typeof KINDS)[number]["id"][];
@@ -92,7 +91,7 @@ export const PRODUCT_CARDS = [...PRO_PRODUCTS]
     screens: partsOfKind(product, "screen").length,
     kinds: SHOWCASE[product.slug].kinds,
     added: SHOWCASE[product.slug].added,
-    fresh: Date.parse(SHOWCASE[product.slug].added) > Date.parse(NEW_SINCE),
+    newUntil: newUntil(SHOWCASE[product.slug].added),
     pictures: picturesOf(`${product.name}-flow-${flowOf(product)}`),
   }));
 

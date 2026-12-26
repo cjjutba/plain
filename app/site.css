@@ -400,4 +400,26 @@
     box-shadow: none;
     font-size: 11px;
   }
+  /* The New badge (components/site/new-badge.tsx): as large as the one for Pro beside it, and quiet. */
+  .new-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 22px;
+    margin-block: -4px;
+    padding-inline: 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .new-badge[data-small] {
+    height: 18px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
 }
