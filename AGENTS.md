@@ -104,6 +104,9 @@ when a task leaves you a choice.
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
   product are, so its preview can be clicked through.
+- `lib/skills.ts`: the agent skills of Plain Pro, for `/skills`, the menu, the search and the counts, and what
+  our test of them measured. The skills are paid, so only their names and our own words about them are here.
+  `components/site/skill-art.tsx` has a picture for each one, and `compare.tsx` the slider over two pictures.
 - `components/site/frame.tsx`: how wide the site is. `WIDTH` is where it stops growing, `GUTTER` the same with the room at the sides,
   `COLUMN` the column in the middle for prices and text, and `PICTURES` the grid of whole pages. Use
   these and never a width of your own on a page.

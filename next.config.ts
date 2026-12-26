@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
        * names stay the same when they are taken again, so it is a day and not for good.
        */
       {
-        source: "/:folder(pro|shots|people|skills|thumbs)/:file(.+\\.(?:avif|webp|jpg|png|svg|mp4))",
+        source: "/:folder(pro|shots|people|skill-pictures|thumbs)/:file(.+\\.(?:avif|webp|jpg|png|svg|mp4))",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       /* The page is the one to index, not its markdown copy. */

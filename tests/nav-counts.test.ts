@@ -6,6 +6,7 @@ import { blockGroups, newest, screenGroups } from "@/lib/list-groups";
 import { navCounts } from "@/lib/nav-counts";
 import { proNav } from "@/lib/pro-nav";
 import { SHOWCASE } from "@/lib/showcase";
+import { SKILLS } from "@/lib/skills";
 
 test("the library counts what its pages list", () => {
   const cards = (groups: { cards: unknown[] }[]) => groups.reduce((sum, group) => sum + group.cards.length, 0);
@@ -16,6 +17,7 @@ test("the library counts what its pages list", () => {
     "/blocks": cards(blockGroups()),
     "/components": navIndex().count + pro.components.reduce((sum, group) => sum + group.items.length, 0),
     "/icons": navIndex().icons,
+    "/skills": SKILLS.length,
   });
 });
 

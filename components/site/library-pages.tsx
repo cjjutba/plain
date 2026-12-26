@@ -1,6 +1,6 @@
 import { navCounts } from "@/lib/nav-counts";
 
-import { BlocksArt, ComponentsArt, IconsArt, ProductsArt, ScreensArt } from "./library-art";
+import { BlocksArt, ComponentsArt, IconsArt, ProductsArt, ScreensArt, SkillsArt } from "./library-art";
 import type { LibraryPage } from "./main-nav";
 import { ProBadge } from "./pro-badge";
 
@@ -13,5 +13,6 @@ export function libraryPages(): LibraryPage[] {
     { href: "/blocks", label: "Blocks", count: count["/blocks"], art: <BlocksArt />, badge: <ProBadge small /> },
     { href: "/components", label: "Components", count: count["/components"], art: <ComponentsArt /> },
     { href: "/icons", label: "Icons", count: count["/icons"], art: <IconsArt /> },
+    { href: "/skills", label: "Skills", count: count["/skills"], art: <SkillsArt />, badge: <ProBadge small /> },
   ];
 }

@@ -596,6 +596,7 @@ function Result({ hit: { entry, view }, layout }: { hit: Hit; layout: Look }) {
       <span className="flex min-h-11 items-center gap-3 px-2 py-1.5">
         <BookOpenIcon className="size-4 shrink-0 text-ink-2" />
         <span className="shrink-0 font-medium">{entry.title}</span>
+        {entry.pro && <ProBadge small />}
         <span aria-hidden className="truncate text-[13px] text-ink-2">
           {entry.text}
         </span>
