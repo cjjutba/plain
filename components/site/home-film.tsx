@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { PauseIcon } from "@/components/icons/pause";
-import { PlayIcon } from "@/components/icons/play";
-import { Button } from "@/components/ui/button";
 import type { Mode } from "@/lib/look";
 import { cn } from "@/lib/utils";
 
 import { useLook } from "./look";
-import { setStopped, useLessMotion, useLetGo, useSeen, useStopped } from "./seen";
+import { useLessMotion, useLetGo, useSeen } from "./seen";
 
 /* A phone gets a smaller copy of the film, which is as sharp there and half as heavy. */
 const PHONE = "(max-width: 639px)";
@@ -33,7 +30,7 @@ const savesData = () => (navigator as Navigator & { connection?: { saveData?: bo
  * The film under the headline of the home page: products of Pro in use, with no sound, going round.
  * Its first picture is part of the page, and the film goes on from there once the page has loaded.
  * It plays only while it is in the window. Someone who asked for less motion or saves data
- * keeps the picture, and the button plays the film for them too.
+ * keeps the picture.
  */
 export function HomeFilm() {
   const { mode } = useLook();
@@ -41,39 +38,25 @@ export function HomeFilm() {
   const loaded = useSyncExternalStore(onLoad, () => document.readyState === "complete", () => false);
   const saves = useSyncExternalStore(never, savesData, () => false);
   const less = useLessMotion();
-  const stopped = useStopped();
   const [box, seen] = useSeen<HTMLDivElement>();
   const video = useRef<HTMLVideoElement>(null);
   const times = useLetGo(video);
   /* A phone that saves power says no to a film that starts by itself. */
   const [refused, setRefused] = useState(false);
-  const [asked, setAsked] = useState(false);
   /* The film that shows now, and the one that could not play. */
   const [shows, setShows] = useState<string>();
   const [broken, setBroken] = useState<string>();
-  const waits = less || saves || refused;
-  const plays = !stopped && (!waits || asked);
   const file = (small: boolean, mode: Mode) => `/home/film-${small ? "small" : "wide"}-${mode}`;
   const src = `${file(phone, mode)}.mp4`;
-  const runs = loaded && seen && plays;
+  const runs = loaded && seen && !less && !saves && !refused;
   /* The film gets its file when it first plays. Safari reads a part of the file before that, also of the one for the other size. */
   const [begun, setBegun] = useState(false);
   if (runs && !begun) setBegun(true);
-  /* The same button as the one of the screens further down: it stops everything that moves. */
-  function press() {
-    setAsked(!plays);
-    setStopped(plays);
-  }
 
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    if (runs)
-      el.play().catch((why: DOMException) => {
-        if (why.name !== "NotAllowedError") return;
-        setRefused(true);
-        setAsked(false);
-      });
+    if (runs) el.play().catch((why: DOMException) => why.name === "NotAllowedError" && setRefused(true));
     else el.pause();
     /* Next keeps a page you left, hidden, and it would play on there. */
     return () => el.pause();
@@ -92,31 +75,20 @@ export function HomeFilm() {
         </picture>
       ))}
       {broken !== src && (
-        <>
-          <video
-            key={`${src} ${times}`}
-            ref={video}
-            src={begun ? src : undefined}
-            {...(phone ? SMALL_SIZE : WIDE_SIZE)}
-            muted
-            loop
-            playsInline
-            preload="none"
-            aria-hidden="true"
-            onPlaying={() => setShows(`${src} ${times}`)}
-            onError={() => setBroken(src)}
-            className={cn("absolute inset-0 size-full", shows !== `${src} ${times}` && "invisible")}
-          />
-          <Button
-            variant="secondary"
-            size="icon-md"
-            aria-label={plays ? "Pause the film" : "Play the film"}
-            onClick={press}
-            className="absolute right-3 bottom-3 border border-line bg-raised text-ink shadow-float sm:right-4 sm:bottom-4"
-          >
-            {plays ? <PauseIcon /> : <PlayIcon />}
-          </Button>
-        </>
+        <video
+          key={`${src} ${times}`}
+          ref={video}
+          src={begun ? src : undefined}
+          {...(phone ? SMALL_SIZE : WIDE_SIZE)}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          onPlaying={() => setShows(`${src} ${times}`)}
+          onError={() => setBroken(src)}
+          className={cn("absolute inset-0 size-full", shows !== `${src} ${times}` && "invisible")}
+        />
       )}
     </div>
   );

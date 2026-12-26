@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { useSeen, useStill } from "./seen";
+import { useLessMotion, useSeen } from "./seen";
 
-/** Counts the turns of something that moves by itself, while it is in view and nothing asks it to stand still. */
+/** Counts the turns of something that moves by itself, while it is in view and for nobody who asked for less motion. */
 export function useTurns<T extends Element>(every: number, delay = 0) {
   const [ref, seen] = useSeen<T>();
-  const still = useStill();
+  const still = useLessMotion();
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     if (!seen || still) return;

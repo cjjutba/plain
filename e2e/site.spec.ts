@@ -525,7 +525,8 @@ test.describe("desktop", () => {
     }
   });
 
-  test("the video of a product plays, and stops with its button", async ({ page }) => {
+  test("the video of a product plays, and its icon shows only for the mouse, the keyboard and a press", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, "/products/ai-assistant-app");
     const preview = page.getByRole("tabpanel", { name: "Preview" });
     const video = preview.locator("video");
@@ -533,12 +534,39 @@ test.describe("desktop", () => {
     await expect(preview.getByRole("img", { name: "A look around the AI assistant app" })).toBeVisible();
     /* Not every browser that runs the tests can play this kind of file. The still stays there. */
     if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) return;
-    /* Someone who asked for less motion starts it. */
-    const play = preview.getByRole("button", { name: "Play the video" });
-    if (await play.isVisible()) await play.click();
+    const button = preview.getByRole("button", { name: /^(Pause|Play) the video$/ });
+    const icon = button.locator("span");
     await expect.poll(plays).toBe(true);
-    await preview.getByRole("button", { name: "Pause the video" }).press("Enter");
+    await expect(icon).toHaveCSS("opacity", "0");
+    await button.hover();
+    await expect(icon).toHaveCSS("opacity", "1");
+    await page.mouse.move(0, 0);
+    await expect(icon).toHaveCSS("opacity", "0");
+    /* A press anywhere on it. The icon says what happened, and goes away by itself. */
+    await button.dispatchEvent("click");
+    await expect(button).toHaveAccessibleName("Play the video");
+    await expect(icon).toHaveCSS("opacity", "1");
     await expect.poll(plays).toBe(false);
+    await expect(icon).toHaveCSS("opacity", "0");
+    /* The keyboard. */
+    await button.press("Enter");
+    await expect.poll(plays).toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await page.waitForTimeout(1500);
+    await expect(icon).toHaveCSS("opacity", "1");
+  });
+
+  test("the video of a product waits for a press for less motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/products/ai-assistant-app");
+    const preview = page.getByRole("tabpanel", { name: "Preview" });
+    if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) return;
+    const video = preview.locator("video");
+    await expect(video).not.toHaveAttribute("src");
+    await preview.getByRole("button", { name: "Play the video" }).click();
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => !one.paused && one.currentTime > 0)).toBe(true);
   });
 
   test("a page of a product with no links on it has a button to the next one", async ({ page }) => {
@@ -1145,15 +1173,9 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     const start = await rowAt(page);
     await expect.poll(() => rowAt(page)).toBeGreaterThan(start + 5);
 
-    /* Nothing to scroll by hand, and no arrows or dots: one button, which stops the row and starts it again. */
-    const search = page.locator("#search");
+    /* Nothing to scroll by hand, and no arrows, dots or button to stop it. */
     await expect(row.getByRole("button")).toHaveCount(0);
-    await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
-    await expect(search.getByRole("button", { name: "Move the screens" })).toBeFocused();
-    await standsStill(page);
-    const stopped = await rowAt(page);
-    await search.getByRole("button", { name: "Move the screens" }).press("Enter");
-    await expect.poll(() => rowAt(page)).toBeGreaterThan(stopped);
+    await expect(page.getByRole("button", { name: /^(Stop|Pause|Play|Move) / })).toHaveCount(0);
 
     /* The keyboard gets to every one. The row brings it into the window and waits there. */
     const links = row.getByRole("link");
@@ -1188,9 +1210,9 @@ test("the search on the home page types its words, the row shows what it finds, 
   };
   /* It takes them away a letter at a time, slow enough to see, and types the next ones the same way. */
   await expect.poll(does, { intervals: [15], timeout: 20_000 }).toBe("deletes");
-  /* This stops it right then, so the reload has these words for a while. */
+  /* The keyboard on the row stops it right then, so the reload has these words for a while. */
   await expect.poll(does, { intervals: [15], timeout: 20_000 }).toBe("types");
-  await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await search.getByRole("link").nth(3).focus();
   const found = await words();
   /* What someone sees is the words and the pictures of this search, whole. */
   const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => one.checkVisibility() && getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
@@ -1224,7 +1246,7 @@ test("the search on the home page types its words, the row shows what it finds, 
   expect(Math.abs((await rowAt(page)) - left)).toBeLessThan(400);
 
   /* The words are a button that opens the search with them. */
-  await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await search.getByRole("region").hover();
   const last = await words();
   await button.press("Enter");
   await expect(page.getByRole("dialog").getByRole("combobox")).toHaveValue(last);
@@ -1237,7 +1259,6 @@ test("the screens on the home page stay still for less motion, and the keyboard 
   const start = await rowAt(page);
   await page.waitForTimeout(300);
   expect(await rowAt(page)).toBe(start);
-  await expect(page.getByRole("button", { name: "Stop the screens" })).toBeHidden();
   await row.getByRole("link").first().focus();
   await page.keyboard.press("Tab");
   await expect(row.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.8 });
@@ -1250,7 +1271,7 @@ test("the screens on the home page stay still for less motion, and the keyboard 
   }).toPass();
 });
 
-test("the tiles on the home page move by themselves, and stand still for less motion and for the button", async ({ page }) => {
+test("the tiles on the home page move by themselves, and stand still for less motion", async ({ page }) => {
   /* Everything that can move in the tiles: where each part is and how much of it shows. */
   const looks = () => page.locator("#library ul").evaluate((list) => [...list.querySelectorAll("span, [role=switch]")].map((one) => [getComputedStyle(one).translate, getComputedStyle(one).opacity, one.getAttribute("aria-checked")].join()).join(";"));
   const stands = () =>
@@ -1271,30 +1292,22 @@ test("the tiles on the home page move by themselves, and stand still for less mo
   /* An icon plays its own motion, one at a time. */
   await page.locator("#library").getByRole("link", { name: "Icons", exact: true }).scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator("#library svg").evaluateAll((all) => all.some((svg) => svg.getAnimations({ subtree: true }).length > 0)), { intervals: [50] }).toBe(true);
-  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
-  await page.locator("#library ul").scrollIntoViewIfNeeded();
-  await stands();
 });
 
-test("the film on the home page plays by itself, and one button stops it", async ({ page }) => {
+test("the film on the home page plays by itself, with no button on it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
   const film = page.locator("main video");
   const at = () => film.evaluate((el: HTMLVideoElement) => el.currentTime);
   await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
-  /* The Chromium of the tests has no H.264. There the picture stays, without a button that does nothing. */
+  /* The Chromium of the tests has no H.264. There the picture stays. */
   if (!(await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"')))) {
     await expect(film).toHaveCount(0);
     await expect(page.getByRole("img", { name: /^Products from Plain Pro/ })).toBeVisible();
     return;
   }
   await expect.poll(at).toBeGreaterThan(0.1);
-  await page.getByRole("button", { name: "Pause the film" }).press("Enter");
-  await expect.poll(() => film.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
-  /* The row of screens stands still with it. */
-  await expect(page.getByRole("button", { name: "Move the screens" })).toBeVisible();
-  await page.getByRole("button", { name: "Play the film" }).press("Enter");
-  await expect.poll(() => film.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+  await expect(page.getByRole("button", { name: /^(Pause|Play) / })).toHaveCount(0);
 });
 
 test("the film on the home page waits for less motion, and a phone gets the small copy", async ({ page }) => {
@@ -1304,7 +1317,6 @@ test("the film on the home page waits for less motion, and a phone gets the smal
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/");
   await page.getByRole("img", { name: /^Products from Plain Pro/ }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("button", { name: "Play the film" })).toBeVisible();
   await expect.poll(() => films).toEqual(["/home/film-small-dark.avif"]);
 });
 
@@ -1318,7 +1330,7 @@ test("someone can leave the home page just as its film starts", async ({ page })
   }
   /* The film plays again for someone who goes back. */
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Pause the film" })).toBeVisible();
+  if (await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.640032"'))) await expect(page.locator("main video")).toBeVisible();
 });
 
 test("the landing page leads on, by keyboard", async ({ page }) => {
@@ -1452,39 +1464,44 @@ for (const width of [1024, 768, 320])
 /** Every dot behind the headline of the home page, as one string. */
 const rings = (page: Page) => page.locator("[data-hero-dots]").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-/** The same, once it has stopped changing. */
-async function settledRings(page: Page) {
-  let last = "";
-  await expect.poll(async () => { const before = last; last = await rings(page); return last === before; }, { intervals: [300] }).toBe(true);
-  return last;
-}
+/** What the dots look like: if any are blue, as the ones near the mouse are, and if the others are light, as in dark mode. */
+const dots = (page: Page) =>
+  page.locator("[data-hero-dots]").evaluate((canvas) => {
+    const { width, height } = canvas as HTMLCanvasElement;
+    const { data } = (canvas as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, width, height);
+    let [blue, light] = [false, false];
+    for (let n = 0; n < data.length; n += 4) {
+      if (data[n + 3] < 60) continue;
+      if (data[n + 2] - data[n] > 60) blue = true;
+      else if (data[n] > 128) light = true;
+    }
+    return { blue, light };
+  });
 
-/** Moves the mouse beside the headline until the rings follow it. The press on the button can scroll the page late in Safari's engine, and the page skips a move that comes before the rings are back in view. */
-async function stir(page: Page, before: string) {
+/** Moves the mouse beside the headline until the dots under it turn blue. The page skips a move that comes before the rings are in view. */
+async function stir(page: Page) {
   let x = 20;
   await expect.poll(async () => {
-    await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(x++, (await page.locator("[data-words]").boundingBox())!.y + 80);
-    return rings(page);
-  }).not.toBe(before);
+    return (await dots(page)).blue;
+  }).toBe(true);
 }
 
-test("the rings behind the headline move, stop with the button of the row, and follow the mouse and the mode", async ({ page }) => {
+test("the rings behind the headline move, and follow the mouse and the mode", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/");
   await expect(page.locator("[data-hero-dots]")).toHaveAttribute("aria-hidden", "true");
   const first = await rings(page);
   await expect.poll(() => rings(page)).not.toBe(first);
+  expect(await dots(page)).toEqual({ blue: false, light: true });
 
-  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
-  const stopped = await settledRings(page);
-  /* The mouse still lifts the dots around it, and they come to rest when it leaves. */
-  await stir(page, stopped);
+  /* The mouse lifts the dots around it, and they come to rest when it leaves. */
+  await stir(page);
   await page.mouse.move(120, SIZES.desktop.height - 20);
-  const rested = await settledRings(page);
+  await expect.poll(() => dots(page)).toEqual({ blue: false, light: true });
   await page.keyboard.press("d");
-  await expect.poll(() => rings(page)).not.toBe(rested);
+  await expect.poll(() => dots(page)).toEqual({ blue: false, light: false });
 });
 
 test("the rings behind the headline are one still picture for less motion", async ({ page }) => {
@@ -1518,16 +1535,12 @@ test("the rings behind the headline let go of the mouse when less motion is turn
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(SIZES.desktop);
   await open(page, "/");
-  const first = await rings(page);
-  await expect.poll(() => rings(page)).not.toBe(first);
-  /* Stopped, so only the mouse can change the picture. */
-  await page.getByRole("button", { name: "Stop the screens" }).press("Enter");
+  await stir(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const still = await settledRings(page);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await stir(page, still);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => rings(page)).toBe(still);
+  await expect.poll(async () => (await dots(page)).blue).toBe(false);
+  const still = await rings(page);
+  await page.waitForTimeout(300);
+  expect(await rings(page)).toBe(still);
 });
 
 /** Every dot of the drawing in the footer, as one string. */
