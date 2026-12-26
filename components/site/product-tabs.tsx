@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -58,10 +58,10 @@ export function ProductTabs({ home, label, tabs }: { /** The address of the prod
           ))}
         </TabsPrimitive.List>
       </div>
-      {/* All of them stay on the page, so a preview keeps the view someone picked. Pictures in a closed one don't load. */}
+      {/* All of them stay on the page, so a preview keeps the view someone picked. Pictures in a closed one don't load. The large lists have a boundary each, so the page sends them last and the top of it shows before they are here. */}
       {tabs.map((tab) => (
         <TabsContent key={tab.id} value={tab.id} forceMount className="min-w-0 data-[state=inactive]:hidden">
-          {tab.content}
+          <Suspense fallback={<div aria-busy className="min-h-dvh" />}>{tab.content}</Suspense>
         </TabsContent>
       ))}
     </Tabs>
