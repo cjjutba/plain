@@ -1129,7 +1129,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test("the search on the home page changes its words, the row shows what it finds, and a reload goes on from there", async ({ page }) => {
+test("the search on the home page types its words, the row shows what it finds, and a reload goes on from there", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/");
   const search = page.locator("#search");
@@ -1138,10 +1138,20 @@ test("the search on the home page changes its words, the row shows what it finds
   await search.getByRole("region").scrollIntoViewIfNeeded();
   await expect(button).toHaveAccessibleName("Search for Sign in");
   await expect(button).not.toHaveAccessibleName("Search for Sign in", { timeout: 15_000 });
+  /* It types them a letter at a time. This stops it right then, so the reload has these words for a while. */
+  const shows = search.locator("span[data-find]").filter({ visible: true });
+  let whole = "Sign in";
+  await expect
+    .poll(async () => {
+      const [all, some] = [await words(), await shows.textContent()];
+      if (some === all) whole = all;
+      return all !== whole && some !== all && all.startsWith(some!);
+    }, { intervals: [30], timeout: 20_000 })
+    .toBe(true);
   await search.getByRole("button", { name: "Stop the screens" }).press("Enter");
   const found = await words();
   /* What someone sees is the words and the pictures of this search, whole. */
-  const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
+  const drawn = () => search.locator("[data-show]:not([data-show=old])").evaluateAll((all) => [...new Set(all.filter((one) => one.checkVisibility() && getComputedStyle(one).opacity === "1").map((one) => (one as HTMLElement).dataset.find))]);
   await expect.poll(async () => (await drawn()).length).toBe(1);
   const [shown] = await drawn();
   await expect(search.locator(`span[data-find="${shown}"]`)).toHaveText(found);
