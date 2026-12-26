@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
 import { PauseIcon } from "@/components/icons/pause";
@@ -17,7 +17,7 @@ import { setStopped, useLessMotion, useSeen, useStopped } from "./seen";
 
 export type Find = { id: string; title: string; picture: Picture };
 /** A search and what it finds: a wide page and a phone in turn, as many for each search. */
-export type HomeQuery = { words: string; finds: Find[] };
+export type HomeQuery = { words: string; /** How the title ends while it is there. */ needs: string; finds: Find[] };
 
 /* In milliseconds: from one search to the next, and how long the change takes. globals.css has the moves. */
 const EVERY = 4000;
@@ -74,6 +74,21 @@ const count = (to: number, { beat, uneven }: typeof TYPE, over: () => boolean, e
 type Turn = { at: number; next?: number; old?: number };
 const showOf = (n: number, { at, next, old }: Turn) => (n === at ? (old === undefined ? "now" : "come") : n === old ? "old" : n === next ? "next" : undefined);
 
+/** The end of the title. Its letters are apart, so they can rise one after the other (.home-need in globals.css). */
+function Need({ text }: { text: string }) {
+  let n = 0;
+  return text.split(" ").map((word, at) => (
+    <Fragment key={at}>
+      {at > 0 && " "}
+      {[...word].map((letter) => (
+        <span key={n} style={{ "--n": n++ } as CSSProperties} className="inline-block">
+          {letter}
+        </span>
+      ))}
+    </Fragment>
+  ));
+}
+
 /**
  * A search that types something, takes it away a letter at a time and types something else every few seconds, over a row of screens that moves all the time and
  * turns into what the words find. The words are a button that opens the search
@@ -83,12 +98,15 @@ const showOf = (n: number, { at, next, old }: Turn) => (n === at ? (old === unde
  * the first letter. Words that are stopped halfway are there whole. The order is
  * random, and a reload goes on where the page was (lib/finds-script.ts).
  *
+ * The title over it says what an app needs, in step with the search: it turns with the first letter. A
+ * screen reader gets one title that stays.
+ *
  * There are three copies of the row, so the end meets the start and two of them always cover a
  * wide window (.home-row in globals.css). It all waits for the button, which stops the rest of the page too, for the mouse, for the keyboard
  * and when it is out of view.
  * For people who ask for less motion it stands still, and they scroll the row.
  */
-export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
+export function HomeSearch({ queries, title }: { queries: HomeQuery[]; /** Classes of the title. */ title?: string }) {
   const [ref, seen] = useSeen<HTMLDivElement>(0.15);
   const still = useLessMotion();
   const track = useRef<HTMLDivElement>(null);
@@ -188,6 +206,18 @@ export function HomeSearch({ queries }: { queries: HomeQuery[] }) {
   const { words, finds } = queries[turn.at];
   return (
     <div ref={ref}>
+      <h2 className={title}>
+        Every app needs <span className="sr-only">{queries[0].needs}</span>
+        {/* On a phone it has a line of its own, so the title is as high for each of them. */}
+        <span aria-hidden className="grid sm:inline-grid">
+          {queries.map((one, n) => (
+            <span key={one.words} data-find={n} data-show={showOf(n, turn)} className="home-need col-start-1 row-start-1 whitespace-nowrap">
+              <Need text={one.needs} />
+            </span>
+          ))}
+        </span>{" "}
+        <span className="block text-ink-2">Yours is already built.</span>
+      </h2>
       <div className={cn("flex items-center justify-between gap-3", GUTTER)}>
         <button
           type="button"
