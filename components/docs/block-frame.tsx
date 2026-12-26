@@ -17,6 +17,8 @@ export function BlockFrame({
   height,
   still,
   onDrawn,
+  onLoad,
+  allow,
   className,
 }: {
   src: string;
@@ -28,6 +30,10 @@ export function BlockFrame({
   still?: StillPictures;
   /** Called once what is in the frame is drawn. */
   onDrawn?: () => void;
+  /** Called each time a page has loaded in it. */
+  onLoad?: () => void;
+  /** What the page in it may use. */
+  allow?: string;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -64,6 +70,8 @@ export function BlockFrame({
           src={src}
           title={title}
           loading="lazy"
+          onLoad={onLoad}
+          allow={allow}
           className="mx-auto block origin-top-left border-0"
           style={{ width: wide, height, scale, marginLeft: Math.max(0, (room - wide * scale) / 2) }}
         />

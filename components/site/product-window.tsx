@@ -1,32 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
-import { useProOpen } from "@/components/docs/pro-open";
+import { PRO_ALLOWS, useHere, useProOpen } from "@/components/docs/pro-open";
 import { ProStage, type Size } from "@/components/docs/pro-stage";
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
 import { Button } from "@/components/ui/button";
-import { ON_SALE } from "@/lib/pricing";
+import { Spinner } from "@/components/ui/spinner";
 import { PRO_URL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 import { ModeHotkey, ModePair, useFrameMode } from "./look";
 import { SizeSwitch } from "./product-preview";
 
+const Waiting = () => <Spinner className="absolute inset-0 m-auto size-5 text-ink-3" />;
+
+/** The app comes second, after the page that signs a sample person in. */
+function App({ src, title, narrow }: { src: string; title: string; narrow: boolean }) {
+  const [loads, setLoads] = useState(0);
+  return (
+    <>
+      {loads < 2 && <Waiting />}
+      <iframe src={src} title={title} allow={PRO_ALLOWS} onLoad={() => setLoads((n) => n + 1)} className={cn("relative mx-auto block size-full", narrow && "max-w-[390px] min-[392px]:border-x min-[392px]:border-line")} />
+    </>
+  );
+}
+
 /**
- * A whole product in the whole window, with a thin bar over it. Where Plain Pro is open for this
- * browser (pro-open.ts) the app runs in it. Everyone else goes through its pictures.
+ * A whole product in the whole window, with a thin bar over it. The app runs in it. Where Plain Pro
+ * isn't open (pro-open.ts) its pictures are there, to click through.
  */
 export function ProductWindow({ home, live, ...stage }: { /** The address of the product. */ home: string; /** Where the app starts in Plain Pro. */ live: string } & React.ComponentProps<typeof ProStage>) {
   const open = useProOpen();
   const [size, setSize] = useState<Size>();
-  /* Next keeps a page you left, hidden. The app goes with it, or it would run there. */
-  const [here, setHere] = useState(false);
-  useEffect(() => {
-    queueMicrotask(() => setHere(true));
-    return () => setHere(false);
-  }, []);
-  const mode = useFrameMode(open && here);
+  const here = useHere();
+  const mode = useFrameMode(open === true && here);
   const src = `${PRO_URL}${live}&mode=${mode}`;
 
   return (
@@ -46,18 +55,17 @@ export function ProductWindow({ home, live, ...stage }: { /** The address of the
           <Link href="/pricing">Unlock Pro</Link>
         </Button>
       </header>
-      {open ? (
-        <main className="min-h-0 flex-1">
-          {/* A new mode is a new frame, because the app is on another address and a new step in it would be one for the Back button. */}
-          {here && <iframe key={src} src={src} title={`${stage.title}, live`} className="mx-auto block size-full border-0 bg-page" style={{ maxWidth: size === "phone" ? 390 : undefined }} />}
-        </main>
-      ) : (
-        <main className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8">
-          {/* As wide as a page that fits in the window with what is under it, and no wider than its picture is sharp. */}
-          <div className="mx-auto max-w-[clamp(560px,calc((100dvh-130px)*1.6),1152px)]">
-            <p className="mb-4 text-center text-[13.5px] text-balance text-ink-2">These are pictures you can click through.{!ON_SALE && " The live app opens when Pro goes on sale."}</p>
+      {open === false ? (
+        <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+          {/* As wide as a page that fits in the window, and no wider than its picture is sharp. */}
+          <div className="mx-auto max-w-[clamp(560px,calc((100dvh-94px)*1.6),1152px)]">
             <ProStage {...stage} size={size} />
           </div>
+        </main>
+      ) : (
+        <main className="relative min-h-0 flex-1">
+          {/* A new mode is a new frame, because the app is on another address and a new step in it would be one for the Back button. */}
+          {open && here ? <App key={src} src={src} title={`${stage.title}, live`} narrow={size === "phone"} /> : <Waiting />}
         </main>
       )}
     </div>

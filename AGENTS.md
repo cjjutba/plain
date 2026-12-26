@@ -44,7 +44,7 @@ when a task leaves you a choice.
 - `app/view/[name]/` shows a screen alone for the preview frames. `app/try/[name]/` is
   where people use one: that frame as large as the window, under a thin bar
   (`components/site/try-window.tsx`). `/try/<product>` does the same for a product, and "View preview"
-  on its page opens it (`components/site/product-window.tsx`): the live app where Pro is open, and
+  on its page opens it (`components/site/product-window.tsx`): the live app where Plain Pro runs, and
   its pictures to click through everywhere else.
 - `components/site/product-video.tsx`: the video in the Preview tab of a product. `video` in
   `lib/showcase.ts` turns it on and says which files it needs.
@@ -99,7 +99,7 @@ when a task leaves you a choice.
   dots needs besides its dots is in `dot-canvas.ts`.
 - `content/pro/` and `public/pro/`: what the site says and shows about Plain Pro.
   `pnpm pro:sync` and `pnpm pro:pictures` write them from the private
-  repository, so never edit them by hand. `lib/pro.ts` reads them, and every page,
+  repository, so never edit them by hand. `content/pro/addresses.json` has where each screen is in its app. `lib/pro.ts` reads them, and every page,
   the sidebar, the search and the counts read that. A new screen or product in
   Plain Pro shows up with no page to edit, but a product needs its line in
   `lib/showcase.ts`. `content/pro/links/` says where the links on the pictures of a
@@ -117,7 +117,7 @@ when a task leaves you a choice.
   the products page and for the flows and screens of a product. `PartPicture` in
   `pro-picture.tsx` is the one for a block or a component.
 - `components/docs/pro-stage.tsx`: the preview of anything in Pro. `pro-open.ts` is the
-  one place that decides between a picture and the real app with "Try it".
+  one place that decides between a picture and the real thing, which runs there by itself.
 - `components/site/page-top.tsx`, `filter-row.tsx`, `filter-menu.tsx` and `unlock-pro.tsx`: the top of a page that lists
   things, the row over its pictures with tabs, a menu for either end of that row, and the button to the prices. With
   `stays` the row stays under the bar while the list scrolls. On a phone the row is one line, and
@@ -320,14 +320,15 @@ when a task leaves you a choice.
 - Every component and screen in this repository is free. Every block on the site is a part of a Pro product. Don't put one
   behind Pro.
 - Never put anything from Plain Pro here but its names, descriptions, search
-  words, pictures and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
+  words, pictures, addresses and where the links on a picture lead: no source, props, usage, registry file or compiled code, on
   any branch. This repository is public. `tests/pro.test.ts` checks the files.
 - Everything from Pro has `ProBadge` wherever it is listed or shown, `small` where it repeats: each row
   of the sidebar and the search, each card and each name in a list, also when the whole list is Pro. Only the
   names at the top of the signed in home have it once, beside the title of their column. The title of the products page has none: its line says that the code comes with Pro. What is free has no badge and no
   "Free" label. Only the filter on Screens says Free. A list that is all Pro, such as Blocks, has no filter.
-- A Pro preview is a picture on the public site. "Try it" is there only when Plain Pro
-  runs on the same computer (`pnpm dev:pro`) or says it is open for this browser.
+- A Pro preview runs the real app for every visitor, from a site of its own that is built in Plain Pro.
+  Where that is not set (`NEXT_PUBLIC_PRO_URL`) or closed, it is a picture. Screens that belong
+  to no product are always pictures online. No text explains which one it is.
 - A new docs or design system page is a folder under `app/(docs)/` plus one
   line in `DOC_PAGES` or `DESIGN_PAGES`. Its title, sidebar link, search
   result and previous and next links come from that line.

@@ -2,6 +2,7 @@ import { A, DocShell, List } from "@/components/docs/page";
 import { ProStage, type ProView } from "@/components/docs/pro-stage";
 import { SaveButton } from "@/components/site/account/save-button";
 import { ProBadge } from "@/components/site/pro-badge";
+import addresses from "@/content/pro/addresses.json";
 import { ON_SALE, PRICE } from "@/lib/pricing";
 import { flowSlug, partsOfKind, pictureName, picturesOf, piecesOf, viewPictures, type ProPiece, type ProProduct, type ProScreen, type ProSet } from "@/lib/pro";
 import { SHOWCASE } from "@/lib/showcase";
@@ -15,10 +16,19 @@ export function HowToGet() {
   );
 }
 
+const ADDRESSES = addresses as Record<string, string>;
+
 /** A page of a product in Plain Pro, opened with a sample person signed in. */
 export const inApp = (href: string) => `/preview?to=${encodeURIComponent(href)}`;
 
-export const liveOf = (piece: ProPiece) => (piece.kind === "flow" ? inApp(piece.flow.href) : `/view/${piece.part.name}`);
+/** A flow and a screen run in their app. A block, a component and a screen without an address run alone. */
+export function liveOf(piece: ProPiece) {
+  const href = ADDRESSES[piece.picture] ?? (piece.kind === "flow" ? piece.flow.href : undefined);
+  return href ? inApp(href) : `/view/${(piece as Exclude<ProPiece, { kind: "flow" }>).part.name}`;
+}
+
+/** Whether its picture shows the page it opens on. Some pictures show what a few presses later is there. */
+export const isExact = (piece: ProPiece) => piece.picture in ADDRESSES;
 
 /** The preview of a whole product: its first page, where each flow starts, and the screens only a link leads to. */
 export function stageOf(product: ProProduct) {
@@ -55,7 +65,7 @@ export function ProScreenPage({ set, screen }: { set: ProSet; screen: ProScreen 
       badge={<ProBadge />}
       above={<A href={`/screens/${set.id}`}>{set.label}</A>}
       text={screen.summary ?? screen.description}
-      top={<ProStage title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
+      top={<ProStage apart title={screen.title} views={viewsOf(screen)} mode={screen.mode} list="Pages and states" />}
       sections={[{ id: "get-it", title: "How you get it", body: <HowToGet /> }]}
       prev={step(set.screens[at - 1])}
       next={step(set.screens[at + 1])}

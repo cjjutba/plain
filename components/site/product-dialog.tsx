@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import type { Pictures, ProPiece } from "@/lib/pro";
 
 /** A flow, a screen, a block or a component of a product, as its dialog needs it. */
-export type Piece = { slug: string; kind: ProPiece["kind"]; title: string; text: string; live: string; pictures: Pictures; /** The parts of a flow, or the flows that use a part. */ goesWith: string[] };
+export type Piece = { slug: string; kind: ProPiece["kind"]; title: string; text: string; live: string; /** Its picture shows the page at that address. */ exact: boolean; pictures: Pictures; /** The parts of a flow, or the flows that use a part. */ goesWith: string[] };
 
 const NAMES = { flow: "Flow", screen: "Screen", block: "Block", component: "Component" };
 
@@ -99,7 +99,7 @@ export function ProductDialog({
           </div>
         </div>
 
-        <ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} at={piece.slug} views={same.map((one) => ({ id: one.slug, label: one.title, live: one.live, pictures: one.pictures }))} />
+        <ProStage title={piece.title} part={piece.kind === "block" || piece.kind === "component"} at={piece.slug} views={same.map((one) => ({ id: one.slug, label: one.title, live: one.live, exact: one.exact, pictures: one.pictures }))} />
 
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4 px-1 pb-1">
           <div className="min-w-0 flex-1 basis-[320px]">

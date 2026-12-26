@@ -4,33 +4,57 @@ import { useEffect, useState } from "react";
 
 import { PRO_URL } from "@/lib/site";
 
-const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/;
+/** Plain Pro next to the site on one computer (pnpm dev:pro). */
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(PRO_URL ?? "");
 
-/* Next to the site on one computer (pnpm dev:pro) it has no lock, and that it answers is enough. */
+/* On one computer it is enough that it answers. */
 const answers = () => fetch(`${PRO_URL}/robots.txt`, { mode: "no-cors", cache: "no-store" }).then(() => true);
-/* Online it has a lock. A locked one answers too, so it has to say that it is open for this browser. */
+/* Online it can be closed for a while. */
 const isOpen = () =>
-  fetch(`${PRO_URL}/open`, { credentials: "include", cache: "no-store" })
+  fetch(`${PRO_URL}/open.json`, { cache: "no-store", signal: AbortSignal.timeout(4000) })
     .then((answer) => answer.json())
     .then((said: { open?: boolean }) => said.open === true);
 
-/** True when this browser may use Plain Pro live, at PRO_URL. Always false where PRO_URL is not set. This is the one place that decides between a picture and the real thing. */
-export function useProOpen() {
-  const [open, setOpen] = useState(false);
+/* Online it is asked once for each page load. A question that failed is asked again. */
+let asked: Promise<boolean> | undefined;
+let known: boolean | undefined = PRO_URL ? undefined : false;
+const ask = () =>
+  (asked = LOCAL ? answers() : (asked ?? isOpen())).then(
+    (yes) => (known = yes),
+    () => ((asked = undefined), (known = false)),
+  );
+
+/**
+ * True when Plain Pro runs live at PRO_URL, false when there are only pictures, and undefined until
+ * that is known. This is the one place that decides between the two. `apart` is for the screens that
+ * belong to no product: online there are only the products.
+ */
+export function useProOpen(apart = false) {
+  const [open, setOpen] = useState(known);
   useEffect(() => {
     if (!PRO_URL) return;
     let here = true;
-    const local = LOCAL.test(PRO_URL);
-    const ask = () => void (local ? answers() : isOpen()).then((yes) => here && setOpen(yes), () => here && setOpen(false));
-    ask();
-    /* It may start, or be unlocked in another tab, after the page did. */
-    const again = local ? window.setInterval(ask, 5000) : undefined;
-    if (!local) window.addEventListener("focus", ask);
+    const look = () => void ask().then((yes) => here && setOpen(yes));
+    look();
+    /* It may start after the page did. */
+    const again = LOCAL ? window.setInterval(look, 5000) : undefined;
     return () => {
       here = false;
       window.clearInterval(again);
-      window.removeEventListener("focus", ask);
     };
   }, []);
-  return open;
+  return apart && !LOCAL ? false : open;
+}
+
+/** What an app in a frame may use: its own Copy buttons and its own full screen. */
+export const PRO_ALLOWS = "clipboard-write; fullscreen";
+
+/** True while the page is on the screen. Next keeps a page you left, hidden, and an app would run on in it. */
+export function useHere() {
+  const [here, setHere] = useState(false);
+  useEffect(() => {
+    queueMicrotask(() => setHere(true));
+    return () => setHere(false);
+  }, []);
+  return here;
 }
