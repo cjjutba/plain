@@ -6,13 +6,29 @@ import Link from "next/link";
 import { PRO_ALLOWS, useHere, useProOpen } from "@/components/docs/pro-open";
 import { ProStage, type Size } from "@/components/docs/pro-stage";
 import { ArrowLeftIcon } from "@/components/icons/arrow-left";
+import { MonitorIcon } from "@/components/icons/monitor";
+import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PRO_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import { ModeHotkey, ModePair, useFrameMode } from "./look";
-import { SizeSwitch } from "./product-preview";
+
+/** The switch between a computer and a phone. A press on the one that is picked asks for it again. */
+function SizeSwitch({ value, onChange, className }: { value: Size; onChange: (size: Size) => void; className?: string }) {
+  return (
+    <ToggleGroup type="single" aria-label="Preview width" value={value} onValueChange={(to) => onChange((to || value) as Size)} className={cn("h-9 items-center rounded-pill *:rounded-pill", className)}>
+      <ToggleGroupItem value="desktop" aria-label="Desktop" title="Desktop" className="px-2">
+        <MonitorIcon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="phone" aria-label="Phone" title="Phone" className="px-2">
+        <SmartphoneIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
 
 const Waiting = () => <Spinner className="absolute inset-0 m-auto size-5 text-ink-3" />;
 
