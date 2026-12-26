@@ -1,7 +1,7 @@
 "use client";
 
 import { CircuitAuthScreen, type CircuitAuthStep } from "@/components/screens/circuit-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { checkCode, later, useSteps } from "./shared";
 

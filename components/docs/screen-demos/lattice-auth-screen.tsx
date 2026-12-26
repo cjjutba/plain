@@ -1,7 +1,7 @@
 "use client";
 
 import { LatticeAuthScreen, type LatticeAuthStep } from "@/components/screens/lattice-auth-screen";
-import { PlainMark } from "@/components/site/logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 
 import { checkCode, later, useSteps } from "./shared";
 
@@ -22,7 +22,7 @@ export default function LatticeAuthScreenPreview() {
     <>
       <LatticeAuthScreen
         key={picked}
-        logo={<PlainMark small={false} className="size-[1em]" />}
+        logo={<PlainMark small={false} className="text-ink" />}
         defaultStep={from}
         defaultEmail={from === "verify" || from === "sent" || from === "new-password" ? "jo@plain.dev" : ""}
         onStepChange={setAt}

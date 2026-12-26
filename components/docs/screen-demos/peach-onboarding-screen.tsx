@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { PeachOnboardingScreen, type PeachOnboardingAnswers, type PeachOnboardingStep } from "@/components/screens/peach-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -34,7 +35,7 @@ export default function PeachOnboardingScreenPreview() {
     <>
       <PeachOnboardingScreen
         key={picked}
-        logo={<span className="size-2.5 rotate-45 rounded-[2px] bg-current" />}
+        logo={<PlainMark mono />}
         email="jo@plain.dev"
         defaultStep={from}
         defaultAnswers={answered(from)}

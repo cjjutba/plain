@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import type { Picture } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
-import { PlainMark } from "./logo";
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { useLessMotion, useSeen } from "./seen";
 
 const LOGOS: Record<string, React.ComponentType<React.ComponentProps<"svg">>> = { "claude-code": ClaudeCodeIcon, codex: CodexIcon, "grok-build": CursorIcon, gemini: GeminiIcon, vscode: VSCodeIcon };
@@ -63,7 +63,7 @@ export function AgentTalk({ ask, found, line, file }: { ask: string; found: Pict
     <div ref={ref} aria-hidden className="flex aspect-[1/1.02] flex-col overflow-hidden rounded-card bg-fill p-5 text-[14px] max-sm:aspect-auto sm:p-8 sm:text-[15px]">
       <p className={cn("ml-auto w-fit max-w-[80%] rounded-[18px] bg-raised px-4 py-2.5", part(1))}>{ask}</p>
       <div className={cn("mt-7 flex items-center gap-2.5 text-ink-2", part(2))}>
-        <PlainMark className="size-[18px]" />
+        <PlainMark className="size-[18px] text-ink" />
         <span className={cn(step === 2 && "home-look")}>{step < 3 ? "Looking in Plain" : `Found ${found.length} screens`}</span>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3.5">

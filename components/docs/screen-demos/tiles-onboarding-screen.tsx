@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { TilesOnboardingScreen, type TilesOnboardingAnswers, type TilesOnboardingStep } from "@/components/screens/tiles-onboarding-screen";
 
 import { later, useSteps } from "./shared";
@@ -38,7 +39,7 @@ export default function TilesOnboardingScreenPreview() {
     <>
       <TilesOnboardingScreen
         key={picked}
-        logo={<span className="size-[0.9em] rounded-[0.3em] border-[0.22em] border-current" />}
+        logo={<PlainMark />}
         defaultStep={from}
         defaultAnswers={answered(from)}
         onStepChange={setAt}

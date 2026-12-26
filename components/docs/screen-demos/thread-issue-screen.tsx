@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { ThreadIssueScreen, type ThreadIssuePanel, type ThreadIssueView } from "@/components/screens/thread-issue-screen";
 import { toast } from "@/components/ui/toast";
 
@@ -40,16 +41,6 @@ await port.write(label)
 
 Thanks @linhdao for the twenty labels on every printer :tada:`;
 
-function Stamp() {
-  return (
-    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden>
-      <rect width="32" height="32" rx="16" className="fill-ink" />
-      <path d="M10 9h12v14l-3-2-3 2-3-2-3 2Z" className="fill-page" />
-      <path d="M13 13h6M13 16.5h6" className="stroke-ink" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export default function ThreadIssueScreenPreview() {
   const { view, picked, picker } = useViews(VIEWS, "bottom-right");
   const [tries, setTries] = useState(0);
@@ -77,7 +68,7 @@ export default function ThreadIssueScreenPreview() {
         shortcuts={SHORTCUTS}
         links={LINKS}
         accountLinks={ACCOUNT}
-        logo={<Stamp />}
+        logo={<PlainMark small={false} className="size-8" />}
         now={NOW}
         loading={view === "loading"}
         error={failed ? "The server took too long to answer." : undefined}

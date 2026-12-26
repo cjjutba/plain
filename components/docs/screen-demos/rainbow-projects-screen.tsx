@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { BellIcon } from "@/components/icons/bell";
 import { CalendarIcon } from "@/components/icons/calendar";
 import { CircleHelpIcon } from "@/components/icons/circle-help";
@@ -46,14 +47,6 @@ const STARTS: Record<string, RainbowStart> = {
   none: { search: "unicycle" },
 };
 
-/* A plain mark, so nobody takes it for a real one. */
-const mark = (
-  <svg aria-hidden viewBox="0 0 24 24" className="size-6">
-    <rect x="2" y="2" width="9" height="20" rx="3" fill="#5559df" />
-    <rect x="13" y="2" width="9" height="9" rx="3" fill="#00c875" />
-    <rect x="13" y="13" width="9" height="9" rx="3" fill="#fdab3d" />
-  </svg>
-);
 const save = async () => {
   await later(500);
 };
@@ -81,7 +74,7 @@ export default function RainbowProjectsScreenPreview() {
         error={view === "error" && !tries ? "We could not reach the server. Your work is safe, and nothing you wrote is lost." : undefined}
         onRetry={() => setTries((n) => n + 1)}
         appKind="projects"
-        logo={mark}
+        logo={<PlainMark className="size-6" />}
         offer={{ label: "See plans", href: "/plans" }}
         tools={[
           { id: "bell", label: "Notifications", href: "/inbox", icon: <BellIcon />, count: 2 },

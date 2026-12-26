@@ -27,8 +27,8 @@ const tabOf = (home: string) => {
   return kept.get(home) ?? "";
 };
 
-/** Opens a tab of the product whose page is open. The first one has the bare address. */
-export function openTab(id?: string) {
+/** The first tab has the bare address. */
+function openTab(id?: string) {
   window.history.replaceState(null, "", `${location.pathname}${location.search}${id ? `#${id}` : ""}`);
   window.dispatchEvent(new Event(CHANGED));
 }

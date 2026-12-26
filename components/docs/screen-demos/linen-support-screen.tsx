@@ -1,5 +1,6 @@
 "use client";
 
+import { PlainMark } from "@/components/blocks/plain-mark";
 import { answer, ATTRIBUTES, CONVERSATIONS, CUSTOMERS, MACROS, ME, NOW, PEOPLE, TAGS, TEAMS, VIEWS as SAVED_VIEWS, ZONE } from "@/components/docs/samples/linen-support-screen";
 import { BookOpenIcon } from "@/components/icons/book-open";
 import { InboxIcon } from "@/components/icons/inbox";
@@ -10,7 +11,7 @@ import { UsersIcon } from "@/components/icons/users";
 import { LinenSupportScreen, type LinenSupportScreenProps } from "@/components/screens/linen-support-screen";
 import { toast } from "@/components/ui/toast";
 
-import { HalfCircleMark, later, useViews, useWide } from "./shared";
+import { later, useViews, useWide } from "./shared";
 
 const VIEWS = [
   { value: "main", label: "Inbox" },
@@ -76,7 +77,7 @@ export default function LinenSupportScreenPreview() {
         timeZone={ZONE}
         apps={APPS}
         appName="Plain"
-        logo={<HalfCircleMark />}
+        logo={<PlainMark className="size-5" />}
         settingsHref="/settings"
         onNavigate={(href) => toast(`Your app opens ${href} here`)}
         onRetry={() => toast("Load the conversations again here")}

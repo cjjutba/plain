@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { GUTTER } from "@/components/site/frame";
+import { NewScript } from "@/components/site/new-badge";
 import { PageTop } from "@/components/site/page-top";
 import { ProductList } from "@/components/site/product-list";
 import { UnlockPro } from "@/components/site/unlock-pro";
@@ -21,6 +22,7 @@ export default function ProductsPage() {
         <UnlockPro />
       </PageTop>
       <div className={cn(GUTTER, "mt-10 sm:mt-14")}>
+        <NewScript untils={PRODUCT_CARDS.map(({ newUntil }) => newUntil)} />
         <ProductList products={PRODUCT_CARDS} kinds={KINDS} />
       </div>
     </section>

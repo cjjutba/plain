@@ -7,15 +7,17 @@ import { HowToGet, isExact, liveOf, stageOf } from "@/components/docs/pro-page";
 import { EyeIcon } from "@/components/icons/eye";
 import { SaveButton } from "@/components/site/account/save-button";
 import { GUTTER } from "@/components/site/frame";
+import { NewBadge, NewScript } from "@/components/site/new-badge";
 import { ProBadge } from "@/components/site/pro-badge";
 import { PieceCard } from "@/components/site/piece-card";
 import type { Piece } from "@/components/site/product-dialog";
-import { PreviewSize, ProductPreview, SizeOfPreview } from "@/components/site/product-preview";
+import { ProductPreview } from "@/components/site/product-preview";
 import { ProductIcon } from "@/components/site/product-icon";
 import { ProductPieces } from "@/components/site/product-pieces";
 import { ProductTabs } from "@/components/site/product-tabs";
 import { Showcase } from "@/components/site/showcase";
 import { Button } from "@/components/ui/button";
+import { newUntil } from "@/lib/new";
 import { PRICE } from "@/lib/pricing";
 import { PRO_PRODUCTS, findProduct, flowSlug, partsOfKind, picturesOf, piecesOf, type ProGroup, type ProProduct } from "@/lib/pro";
 import { SHOWCASE, moreLike } from "@/lib/showcase";
@@ -48,13 +50,15 @@ async function Content({ params }: Props) {
   const product = findProduct(slug);
   if (!product) notFound();
   const home = `/products/${slug}`;
-  const { line, video } = SHOWCASE[slug];
+  const { line, video, added } = SHOWCASE[slug];
+  const until = newUntil(added);
 
   return (
     <>
+      <NewScript untils={[until]} />
       <header>
         <h1 className="text-[min(8vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
-          {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" />
+          {product.title} <ProBadge className="relative -top-0.5 ms-1.5 align-middle" /> <NewBadge until={until} className="relative -top-0.5 align-middle" />
         </h1>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
           <p className="text-[16px] text-balance text-ink-2 sm:text-[17px]">{line}</p>
@@ -64,34 +68,31 @@ async function Content({ params }: Props) {
         </div>
       </header>
 
-      <SizeOfPreview video={video}>
-        <div className="mt-6 lg:mt-4">
-          <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
-            <ProductTabs
-              home={home}
-              label={`What is in the ${product.title}`}
-              end={
-                <>
-                  <PreviewSize className="max-sm:hidden" />
-                  <SaveButton icon name={home.slice(1)} title={product.title} />
-                  <Button asChild size="md" className="@max-[820px]:w-9 @max-[820px]:px-0!">
-                    {/* Few people press it, and it brings every page of the product. */}
-                    <Link href={`/try/${slug}`} prefetch={false} title="View preview">
-                      <EyeIcon />
-                      <span className="@max-[820px]:sr-only">View preview</span>
-                    </Link>
-                  </Button>
-                </>
-              }
-              tabs={[
-                { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
-                { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
-                ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
-              ]}
-            />
-          </ProductPieces>
-        </div>
-      </SizeOfPreview>
+      <div className="mt-6 lg:mt-4">
+        <ProductPieces home={home} pieces={piecesFor(product)} product={product.title} icon={<ProductIcon slug={slug} />} getIt={<HowToGet />}>
+          <ProductTabs
+            home={home}
+            label={`What is in the ${product.title}`}
+            end={
+              <>
+                <SaveButton icon name={home.slice(1)} title={product.title} />
+                <Button asChild size="md" className="@max-[700px]:w-9 @max-[700px]:px-0!">
+                  {/* Few people press it, and it brings every page of the product. */}
+                  <Link href={`/try/${slug}`} prefetch={false} title="View preview">
+                    <EyeIcon />
+                    <span className="@max-[700px]:sr-only">View preview</span>
+                  </Link>
+                </Button>
+              </>
+            }
+            tabs={[
+              { id: "preview", label: "Preview", content: <ProductPreview {...stageOf(product)} video={video} /> },
+              { id: "flows", label: "Flows", count: product.flows.length, content: <Flows product={product} /> },
+              ...(["screen", "block", "component"] as const).map((kind) => ({ id: `${kind}s`, label: { screen: "Screens", block: "Blocks", component: "Components" }[kind], count: partsOfKind(product, kind).length, content: <Parts product={product} kind={kind} /> })),
+            ]}
+          />
+        </ProductPieces>
+      </div>
 
       <section aria-labelledby="more" className="mt-20 sm:mt-28">
         <h2 id="more" className="mb-5 text-[22px] font-medium tracking-[-0.025em] sm:mb-6">

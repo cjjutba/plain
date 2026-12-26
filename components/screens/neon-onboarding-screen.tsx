@@ -7,6 +7,7 @@ import "@fontsource-variable/noto-serif-display/wdth.css"
 import { useDrawn, useFileUrl, useFlow, useHandOver, useLatest, useStepCall, useVisit } from "@/lib/block-hooks"
 import { attempt, money, type SaveAnswer } from "@/lib/block-utils"
 import { cn } from "@/lib/utils"
+import { PlainMark } from "@/components/blocks/plain-mark"
 import { ArrowLeftIcon } from "@/components/icons/arrow-left"
 import { CheckIcon } from "@/components/icons/check"
 import { PauseIcon } from "@/components/icons/pause"
@@ -155,7 +156,7 @@ function toBirth(birthday: string): Birth {
 
 function NeonOnboardingScreen({
   appName = "Plain",
-  logo = <Mark />,
+  logo = <PlainMark />,
   roles = ROLES,
   genres = GENRES,
   plans = PLANS,
@@ -1401,17 +1402,6 @@ function ReadyStep({ focus, appName, answers, photoUrl, onDone }: { focus: boole
         Open {appName}
       </Aura>
     </div>
-  )
-}
-
-function Mark() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2a10 10 0 0 1 10 10H12Z" />
-      <path d="M2 12a10 10 0 0 0 10 10V12Z" />
-      <circle cx="17" cy="17" r="3.4" />
-      <circle cx="7" cy="7" r="3.4" />
-    </svg>
   )
 }
 
