@@ -1,4 +1,4 @@
-import { Icon, blink, hop, shift, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, blink, hop, nudge, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "light", as: "line", d: "M8 5.5V3.25" },
@@ -12,8 +12,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   eyes: blink("8px 9.8px"),
   lamp: hop(1, "8px 3.4px"),
-  face: shift(0, 1.1),
-  light: shift(0, 0.8),
+  face: nudge(0, 1.1),
+  light: nudge(0, 0.8),
   ears: stretch(0.92),
 }
 

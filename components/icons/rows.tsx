@@ -1,4 +1,4 @@
-import { Icon, pop, shift, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, pop, stretchY, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "frame", as: "body", d: "M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 
 /* The dividers squeeze together and spring apart. */
 const motion: IconMotion = {
-  top: shift(0, 0.9),
-  bottom: shift(0, -0.9),
+  top: nudge(0, 0.9),
+  bottom: nudge(0, -0.9),
   frame: pop(0.96),
   middle: stretchY(0.62),
 }

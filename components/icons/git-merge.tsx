@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   tip: pop(0.6, "11.6px 10.9px"),
   branch: draw(),
-  root: pop(0.85, "4.25px 4.1px", { delay: 160 }),
-  trunk: settle(0.25, { delay: 200 }),
+  root: pop(0.85, "4.25px 4.1px", { delay: 210 }),
+  trunk: settle(0.25, { delay: 260 }),
 }
 
 function GitMergeIcon(props: IconProps) {

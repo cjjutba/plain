@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* It finds a pattern. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   line: draw(),
   mark: turn(90, "8px 3.6px"),
 }

@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "cabin", as: "line", d: "M4 7.4V5c0-.65.35-1 1-1h6c.65 0 1 .35 1 1v2.4M6.75 4V1.5h2.5V4" },
@@ -12,7 +12,7 @@ const motion: IconMotion = {
   cabin: nudge(0, -0.7),
   hull: nudge(0, -0.7),
   seam: nudge(0, -0.7),
-  sea: shift(0.8, 0),
+  sea: nudge(0.8, 0),
 }
 
 function ShipIcon(props: IconProps) {

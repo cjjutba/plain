@@ -15,7 +15,7 @@ const motion: IconMotion = {
   one: pop(0.86, "4px 4px"),
   two: pop(0.86, "12px 4px", { delay: 60 }),
   three: pop(0.86, "4px 12px", { delay: 120 }),
-  bits: pop(0.8, "12px 12px", { delay: 180 }),
+  bits: pop(0.8, "12px 12px", { delay: 230 }),
 }
 
 function QrCodeIcon(props: IconProps) {

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/flag.tsx",
-      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pole\", as: \"line\", d: \"M3.5 1.5v13\", low: true, stone: true },\n  { part: \"cloth\", as: \"body\", d: \"M3.5 2.9c1.6-.9 3.2-.85 4.8-.1 1.35.65 2.5.7 3.6.3.85-.3 1.6.2 1.6 1.1v4.2c0 .65-.3 1.1-.95 1.35-1.6.6-3.05.45-4.65-.25-1.5-.65-2.9-.65-4.4 0Z\" },\n]\n\n/* The cloth waves from the pole and dies down. */\nconst motion: IconMotion = {\n  cloth: swing(-9, \"3px 6px\"),\n  pole: settle(0.3, { delay: 260 }),\n}\n\nfunction FlagIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlagIcon }\n",
+      "content": "import { Icon, settle, swing, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"pole\", as: \"line\", d: \"M3.5 1.5v13\", low: true, stone: true },\n  { part: \"cloth\", as: \"body\", d: \"M3.5 2.9c1.6-.9 3.2-.85 4.8-.1 1.35.65 2.5.7 3.6.3.85-.3 1.6.2 1.6 1.1v4.2c0 .65-.3 1.1-.95 1.35-1.6.6-3.05.45-4.65-.25-1.5-.65-2.9-.65-4.4 0Z\" },\n]\n\n/* The cloth waves from the pole and dies down. */\nconst motion: IconMotion = {\n  cloth: swing(-9, \"3px 6px\"),\n  pole: settle(0.3, { delay: 340 }),\n}\n\nfunction FlagIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { FlagIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/flag.tsx"
     }

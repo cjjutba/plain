@@ -1,4 +1,4 @@
-import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "body", as: "body", d: "M4 3.5h4c1.55 0 2.5 .95 2.5 2.5v4c0 1.55-.95 2.5-2.5 2.5h-4c-1.55 0-2.5-.95-2.5-2.5v-4c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* The lens slides out to focus as the body gives, and both spring back. */
 const motion: IconMotion = {
-  lens: shift(0.9, 0),
-  body: shift(-0.5, 0),
+  lens: nudge(0.9, 0),
+  body: nudge(-0.5, 0),
   rec: pop(0.3, "4.7px 6.5px"),
 }
 

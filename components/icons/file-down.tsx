@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 
 /* The arrow drops down the page. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: nudge(0, 1.1),
 }
 

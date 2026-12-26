@@ -179,16 +179,25 @@ uses another one. Provider logos are the only exception.
 - Outline is the default. Solid marks the selected item. The others are for larger icons:
   one style for the whole page, never in a menu or a button. Every icon has every style
   in `ICON_STYLES`, so a style is never offered for only some of them.
-- Each icon acts out its own job, once, in less than a second. It starts at rest
+- Each icon acts out its own job, once, and is at rest again after about a second. The
+  main move is over in half of that. It starts at rest
   and ends at rest, so nothing jumps on the first frame. It plays when its
   control is hovered, tapped or focused with the keyboard. A play that has
   started always finishes.
-- A motion is made of the moves in `icon-motion.ts`: `nudge`, `hop`, `swing`, `pop`
-  and so on. They have the weight in them: a part that darts draws back first, one
-  that is let go comes home on `SPRING`, one that falls lands a little flat, and a
-  swing dies down. Small dots that go in turn use `wave`, because a knock on a dot looks like jitter. Use one before you write frames by hand.
-- The body leads and the stone follows: it starts 40 to 80ms later or goes a little
-  further. So do parts that take turns. What something lands on gives with `settle`.
+- A motion is made of the moves in `icon-motion.ts`: `act`, `nudge`, `hop`, `swing`, `pop`
+  and so on. A move is a few numbers: how far, the point it turns on, and the curve that takes
+  it there and home. The curves have the weight in them: a wind-up before it goes, a little too
+  far on the way home, a slow turn at the top of a jump. The frame works out one step for each
+  1/60 of a second from the curve, so nothing starts, turns or stops hard. Use a move before
+  you write frames by hand. Small dots that go in turn use `wave`, because a knock on a dot
+  looks like jitter.
+- Tell one small story, from what the thing does. The body leads and the stone follows: it
+  starts 40 to 80ms later or goes a little further. So do parts that take turns. What something
+  lands on gives with `settle`, and what hangs on another part is late with `trail`.
+- A part can have a list of moves. The first carries the ones after it, the way an arm carries
+  a hand. So a part that is joined to another gets the moves of that one, and then its own.
+- A part that grows evenly keeps its line as thin as it was. A squash stays under a tenth.
+- A tick is drawn with `draw`, and does nothing else.
 - A move is at least 1 on the grid, so it shows at 16px, and at most about 2.5.
 - A part that turns ends where it looks the same as at the start, with its stone in the
   same place. So a cross makes half a turn and not a quarter, and a

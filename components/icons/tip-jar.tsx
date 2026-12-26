@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* A coin drops in. */
 const motion: IconMotion = {
   coin: nudge(0, 1),
-  jar: settle(0.4, { delay: 200 }),
-  label: settle(0.4, { delay: 200 }),
+  jar: settle(0.4, { delay: 260 }),
+  label: settle(0.4, { delay: 260 }),
 }
 
 function TipJarIcon(props: IconProps) {

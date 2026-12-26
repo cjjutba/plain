@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "pie", as: "body", d: "M6.75 2.6A5.95 5.95 0 1 0 13.4 9.25H8.25c-1 0-1.5-.5-1.5-1.5Z", low: true },
@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* The slice is pulled out and springs back. */
 const motion: IconMotion = {
-  slice: shift(0.9, -0.9),
-  pie: shift(-0.4, 0.4),
+  slice: nudge(0.9, -0.9),
+  pie: nudge(-0.4, 0.4),
 }
 
 function PieChartIcon(props: IconProps) {

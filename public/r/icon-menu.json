@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/menu.tsx",
-      "content": "import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M2 5.5h12\" },\n  { part: \"bottom\", as: \"line\", d: \"M2 10.5h8\", stone: true },\n]\n\n/* The lines come together and spring apart. */\nconst motion: IconMotion = {\n  top: shift(0, 1.4),\n  bottom: shift(0, -1.4),\n}\n\nfunction MenuIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MenuIcon }\n",
+      "content": "import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"top\", as: \"line\", d: \"M2 5.5h12\" },\n  { part: \"bottom\", as: \"line\", d: \"M2 10.5h8\", stone: true },\n]\n\n/* The lines come together and spring apart. */\nconst motion: IconMotion = {\n  top: nudge(0, 1.4),\n  bottom: nudge(0, -1.4),\n}\n\nfunction MenuIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { MenuIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/menu.tsx"
     }

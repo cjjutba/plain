@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 
 /* The clapper opens and snaps shut. */
 const motion: IconMotion = {
-  board: settle(0.4, { delay: 320 }),
-  line: settle(0.4, { delay: 320 }),
+  board: settle(0.4, { delay: 420 }),
+  line: settle(0.4, { delay: 420 }),
   clap: tip(-13, "2px 6.5px"),
 }
 

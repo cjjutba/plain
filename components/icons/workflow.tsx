@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   one: settle(0.5),
   line: draw({ delay: 60 }),
-  two: settle(0.6, { delay: 180 }),
+  two: settle(0.6, { delay: 230 }),
 }
 
 function WorkflowIcon(props: IconProps) {

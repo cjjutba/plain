@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "left", as: "line", d: "M5.5 2.5H4c-.65 0-1 .35-1 1v9c0 .65.35 1 1 1h1.5", stone: true },
@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* They open and close. */
 const motion: IconMotion = {
-  left: shift(-1, 0),
-  right: shift(1, 0),
+  left: nudge(-1, 0),
+  right: nudge(1, 0),
 }
 
 function BracketsIcon(props: IconProps) {

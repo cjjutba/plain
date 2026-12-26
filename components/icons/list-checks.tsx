@@ -1,4 +1,4 @@
-import { Icon, draw, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, draw, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "rows", as: "line", d: "M8.5 4.5h6M8.5 11.5h6" },
@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   one: draw(),
   two: draw({ delay: 110 }),
-  rows: shift(0.6, 0),
+  rows: nudge(0.6, 0),
 }
 
 function ListChecksIcon(props: IconProps) {

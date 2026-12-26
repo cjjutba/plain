@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The line is drawn. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   mark: draw(),
 }
 

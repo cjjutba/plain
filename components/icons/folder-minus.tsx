@@ -7,7 +7,7 @@ const drawing: IconDrawing = [
 
 /* The minus draws in and springs back. */
 const motion: IconMotion = {
-  folder: settle(0.4, { delay: 160 }),
+  folder: settle(0.4, { delay: 210 }),
   mark: stretch(0.4, "8px 9.25px"),
 }
 

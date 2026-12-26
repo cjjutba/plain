@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "one", as: "line", d: "M2 2.5h12" },
@@ -10,11 +10,11 @@ const drawing: IconDrawing = [
 
 /* It whirls from side to side. */
 const motion: IconMotion = {
-  one: shift(0.7, 0),
-  two: shift(-0.9, 0, { delay: 40 }),
-  three: shift(1, 0, { delay: 80 }),
-  four: shift(-1, 0, { delay: 120 }),
-  five: shift(1, 0, { delay: 160 }),
+  one: nudge(0.7, 0),
+  two: nudge(-0.9, 0, { delay: 40 }),
+  three: nudge(1, 0, { delay: 80 }),
+  four: nudge(-1, 0, { delay: 120 }),
+  five: nudge(1, 0, { delay: 210 }),
 }
 
 function TornadoIcon(props: IconProps) {

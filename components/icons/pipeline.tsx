@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   one: pop(1.15, "3.25px 8px"),
   two: pop(1.15, "8px 8px", { delay: 90 }),
-  three: pop(1.15, "12.75px 8px", { delay: 180 }),
+  three: pop(1.15, "12.75px 8px", { delay: 230 }),
   links: settle(0.1),
 }
 

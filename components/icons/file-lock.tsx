@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 
 /* The lock on the page snaps shut. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: settle(0.5, { delay: 90 }),
   shackle: settle(0.9),
 }

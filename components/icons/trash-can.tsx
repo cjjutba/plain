@@ -11,8 +11,8 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   knob: tip(16, "13px 5px"),
   lid: tip(16, "13px 5px"),
-  bin: settle(0.3, { delay: 300 }),
-  ribs: settle(0.3, { delay: 300 }),
+  bin: settle(0.3, { delay: 390 }),
+  ribs: settle(0.3, { delay: 390 }),
 }
 
 function TrashCanIcon(props: IconProps) {

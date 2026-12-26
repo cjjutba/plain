@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The print is lifted off and stamped on the front again, and the shirt gives. */
 const motion: IconMotion = {
   print: pop(1.5, "8px 8.4px"),
-  shirt: settle(0.5, { delay: 160 }),
+  shirt: settle(0.5, { delay: 210 }),
 }
 
 function ShirtIcon(props: IconProps) {

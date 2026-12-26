@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   dot: hop(1, "8px 13.75px"),
   inner: nudge(0, -0.9, { delay: 80 }),
-  outer: nudge(0, -0.9, { delay: 160 }),
+  outer: nudge(0, -0.9, { delay: 210 }),
 }
 
 function WifiIcon(props: IconProps) {

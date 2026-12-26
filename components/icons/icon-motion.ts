@@ -1,231 +1,184 @@
-import type { IconMove } from "@/components/icons/icon"
+import type { IconMove, IconPose } from "@/components/icons/icon"
 
 /*
- * The moves every Plain icon is animated with. Each one starts and ends at
- * rest, has some weight, and answers plain data, so an icon can be a server
- * component. Lengths are in units of the 16 grid. An origin is a point on it.
+ * The moves every Plain icon is made of. A move says how far a part goes and
+ * which curve takes it there and home, and icon-frame.tsx works out every frame
+ * from that. So a move is a few numbers, and an icon can be a server component.
+ *
+ * A curve is a list of turning points: when, and how far, where 1 is all the way
+ * and less than 0 is the wind-up before it. A part slows down into each point and
+ * out of it again, so nothing starts, turns or stops hard. "up" and "down" are a
+ * throw and a fall instead, the way weight pulls on a thing.
  */
 
-/* Quick start, soft landing. The same curve as --motion-out. */
-const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
-/* Slow start, for a wind up or a fall. */
-const EASE_IN = "cubic-bezier(0.5, 0, 0.9, 0.5)"
-/* Slow at both ends, for a swing or a full turn. The same curve as --motion-in-out. */
-const EASE_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)"
-/* Up in the air and down again, slowest at the top, the way weight pulls on it. */
-const RISE = "cubic-bezier(0.33, 1, 0.68, 1)"
-const FALL = "cubic-bezier(0.32, 0, 0.67, 0)"
-/* Soft at both ends with no rush between them, for a small part that floats. */
-const FLOAT = "cubic-bezier(0.37, 0, 0.63, 1)"
-/* A spring. It passes its mark by a sixth, comes back and settles. */
-const SPRING =
-  "linear(0, 0.049, 0.172, 0.337, 0.517, 0.691, 0.844, 0.969, 1.061, 1.122, 1.154, 1.163, 1.154, 1.134, 1.107, 1.077, 1.049, 1.024, 1.004, 0.989, 0.98, 0.975, 0.973, 0.975, 0.978, 0.983, 0.988, 0.992, 0.996, 0.999, 1.002, 1.003, 1)"
+type Point = readonly [at: number, value: number, how?: "up" | "down"]
+
+const CURVES = {
+  /** Winds up, goes, passes home a little and comes to rest. */
+  act: [[0, 0], [0.2, -0.24], [0.48, 1], [0.7, -0.14], [0.86, 0.04], [1, 0]],
+  /** Winds up, goes, stays there for a moment without standing still, and comes home. */
+  hold: [[0, 0], [0.17, -0.22], [0.42, 1], [0.6, 0.92], [0.84, -0.09], [1, 0]],
+  /** Winds up and swings until it has died down. */
+  swing: [[0, 0], [0.13, -0.32], [0.33, 1], [0.53, -0.6], [0.71, 0.3], [0.87, -0.11], [1, 0]],
+  /** Leaves the ground, hangs at the top, lands and gives one small bounce. */
+  hop: [[0, 0], [0.2, 0], [0.44, 1, "up"], [0.66, 0, "down"], [0.76, 0.1, "up"], [0.86, 0, "down"], [1, 0]],
+  /** What the weight does to a thing that hops: it ducks, stretches, lands flat and gives. */
+  squash: [[0, 0], [0.18, 1], [0.32, -0.6], [0.46, 0], [0.62, -0.35], [0.73, 0.85], [0.86, -0.18], [1, 0]],
+  /** It is knocked, so there is no wind-up: it gives, comes back a little too far and rests. */
+  give: [[0, 0], [0.32, 1], [0.6, -0.2], [0.8, 0.06], [1, 0]],
+  /** A fast shake that gets smaller. */
+  shake: [[0, 0], [0.09, -0.28], [0.23, 1], [0.38, -0.85], [0.53, 0.6], [0.68, -0.32], [0.84, 0.13], [1, 0]],
+  /** One soft swell. For small dots, where more than that looks like jitter. */
+  float: [[0, 0], [0.5, 1], [1, 0]],
+  /** A lid: it opens, hangs, drops shut and bounces once. It never goes below shut. */
+  lid: [[0, 0], [0.36, 1], [0.48, 0.96], [0.7, 0, "down"], [0.82, 0.22, "up"], [0.94, 0, "down"], [1, 0]],
+  /** Two beats of a heart, the second one softer. */
+  beat: [[0, 0], [0.17, -1], [0.38, 1], [0.58, -0.4], [0.78, 0.45], [1, 0]],
+  /** Two blinks. */
+  blink: [[0, 0], [0.2, 1], [0.42, 0], [0.54, 0], [0.76, 1], [1, 0]],
+  /** A coin that turns over twice in the air. */
+  coin: [[0, 0], [0.14, 0], [0.29, 1], [0.44, 0], [0.59, 1], [0.76, 0], [1, 0]],
+  /** Winds back, goes all the way, runs a little past and stays there. */
+  turn: [[0, 0], [0.18, -0.06], [0.74, 1.04], [0.9, 0.992], [1, 1]],
+  /** Once round, for a small loop. */
+  round: [],
+  across: [],
+} satisfies Record<string, readonly Point[]>
+
+type IconCurve = keyof typeof CURVES
+
+const TAU = 2 * Math.PI
+
+/* A throw and a landing are sudden. This is the time, on each side, that softens them. */
+const GIVE = 0.035
+
+/** How far along its curve a part is. Time goes from 0 to 1. */
+function valueAt(curve: IconCurve, at: number): number {
+  if (curve !== "hop") return pointAt(curve, at)
+  return [-1, -0.5, 0, 0.5, 1].reduce((sum, step) => sum + pointAt(curve, at + step * GIVE), 0) / 5
+}
+
+function pointAt(curve: IconCurve, at: number): number {
+  if (at <= 0) return 0
+  if (at >= 1) return CURVES[curve].at(-1)?.[1] ?? 0
+  if (curve === "round" || curve === "across") {
+    /* It speeds up and slows down along the loop, and never on the way. */
+    const angle = TAU * at - 0.85 * Math.sin(TAU * at)
+    return curve === "round" ? (1 - Math.cos(angle)) / 2 : Math.sin(angle)
+  }
+  const points: readonly Point[] = CURVES[curve]
+  const next = points.findIndex(([time]) => time >= at)
+  const [from, a] = points[next - 1]
+  const [to, b, how] = points[next]
+  const t = (at - from) / (to - from)
+  const eased = how === "up" ? t * (2 - t) : how === "down" ? t * t : (1 - Math.cos(Math.PI * t)) / 2
+  return a + (b - a) * eased
+}
 
 type Timing = Pick<IconMove, "delay" | "duration">
 
 const CENTRE = "8px 8px"
 
-/* Out to one pose and home on the spring. */
-const there = (rest: string, pose: string, at: number, move: IconMove): IconMove => ({
-  frames: [
-    { transform: rest, easing: EASE_OUT },
-    { transform: pose, offset: at, easing: SPRING },
-    { transform: rest },
-  ],
-  ...move,
-})
+/** The general move: it winds up, goes to a pose and settles at home. */
+const act = (to: IconPose, origin = CENTRE, timing?: Timing): IconMove => ({ to, curve: "act", origin, duration: 900, ...timing })
 
-/* Through a list of angles, slow at each end. */
-const rock = (angles: number[], offsets: number[], move: IconMove): IconMove => ({
-  frames: [
-    { transform: "rotate(0deg)" },
-    ...angles.map((angle, i) => ({ transform: `rotate(${angle}deg)`, offset: offsets[i] })),
-    { transform: "rotate(0deg)" },
-  ],
-  ...move,
-})
+/** The same, but it stays there for a moment. For what tips over, bends or looks. */
+const hold = (to: IconPose, origin = CENTRE, timing?: Timing): IconMove => ({ to, curve: "hold", origin, duration: 1000, ...timing })
 
-/** A line is wiped away and drawn again. */
-const draw = (timing?: Timing): IconMove => ({ draw: true, duration: 560, ...timing })
-
-/** It draws back, darts to a point and springs home. */
-const nudge = (x: number, y: number, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translate(0px, 0px)", easing: EASE_OUT },
-    { transform: `translate(${-0.35 * x}px, ${-0.35 * y}px)`, offset: 0.22, easing: EASE_IN_OUT },
-    { transform: `translate(${x}px, ${y}px)`, offset: 0.5, easing: SPRING },
-    { transform: "translate(0px, 0px)" },
-  ],
-  duration: 640,
-  ...timing,
-})
-
-/** It slides to a point and springs home. */
-const shift = (x: number, y: number, timing?: Timing): IconMove =>
-  there("translate(0px, 0px)", `translate(${x}px, ${y}px)`, 0.34, { duration: 620, ...timing })
+/** It draws back, goes to a point and comes home. */
+const nudge = (x: number, y: number, timing?: Timing): IconMove => act({ x, y }, CENTRE, timing)
 
 /** It sinks under a knock and comes back up. For what another part lands on. */
-const settle = (y: number, timing?: Timing): IconMove => shift(0, y, { duration: 460, ...timing })
+const settle = (y: number, timing?: Timing): IconMove => ({ to: { y }, curve: "give", duration: 680, ...timing })
 
-/** It shrinks or grows and springs back to size. */
-const pop = (scale: number, origin = CENTRE, timing?: Timing): IconMove =>
-  there("scale(1)", `scale(${scale})`, 0.32, { origin, duration: 600, ...timing })
+/** It shrinks or grows and comes back to size. */
+const pop = (scale: number, origin = CENTRE, timing?: Timing): IconMove => act({ scaleX: scale - 1, scaleY: scale - 1 }, origin, timing)
 
 /** The same, from side to side only. */
-const stretch = (scale: number, origin = CENTRE, timing?: Timing): IconMove =>
-  there("scaleX(1)", `scaleX(${scale})`, 0.34, { origin, duration: 600, ...timing })
+const stretch = (scale: number, origin = CENTRE, timing?: Timing): IconMove => act({ scaleX: scale - 1 }, origin, timing)
 
 /** The same, up and down only. */
-const stretchY = (scale: number, origin = CENTRE, timing?: Timing): IconMove =>
-  there("scaleY(1)", `scaleY(${scale})`, 0.34, { origin, duration: 600, ...timing })
+const stretchY = (scale: number, origin = CENTRE, timing?: Timing): IconMove => act({ scaleY: scale - 1 }, origin, timing)
 
-/** It leans over from its foot and springs upright. */
-const lean = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
-  there("skewX(0deg)", `skewX(${angle}deg)`, 0.36, { origin, duration: 640, ...timing })
+/** It leans over from its foot and stands up again. */
+const lean = (skew: number, origin = CENTRE, timing?: Timing): IconMove => act({ skew }, origin, timing)
 
-/** It is wound up by an angle and springs back. */
-const twist = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
-  there("rotate(0deg)", `rotate(${angle}deg)`, 0.4, { origin, duration: 700, ...timing })
+/** It is wound up by an angle and comes back. */
+const twist = (rotate: number, origin = CENTRE, timing?: Timing): IconMove => act({ rotate }, origin, timing)
 
-/** It ducks, jumps, lands a little flat and springs back into shape. The origin is what it stands on. */
-const hop = (height: number, origin = CENTRE, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translateY(0px) scale(1, 1)", easing: FLOAT },
-    { transform: "translateY(0px) scale(1.05, 0.9)", offset: 0.18, easing: RISE },
-    { transform: `translateY(${-height}px) scale(0.98, 1.04)`, offset: 0.46, easing: FALL },
-    { transform: "translateY(0px) scale(1.05, 0.92)", offset: 0.68, easing: SPRING },
-    { transform: "translateY(0px) scale(1, 1)" },
-  ],
-  origin,
-  duration: 700,
-  ...timing,
-})
+/** It swings on a point and dies down. */
+const swing = (rotate: number, origin = CENTRE, timing?: Timing): IconMove => sway({ rotate }, origin, timing)
 
-/** It floats up and sinks back, with no knock. For small dots that go one after another. */
-const wave = (height: number, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translateY(0px)", easing: FLOAT },
-    { transform: `translateY(${-height}px)`, offset: 0.45, easing: FLOAT },
-    { transform: "translateY(0px)" },
-  ],
-  duration: 560,
-  ...timing,
-})
-
-/** It swings from a point and dies down. */
-const swing = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
-  rock([angle, -0.72 * angle, 0.44 * angle, -0.2 * angle], [0.16, 0.4, 0.64, 0.84], { origin, duration: 850, ...timing })
-
-/** It shakes fast, less each time. */
-const jiggle = (angle: number, origin = CENTRE, timing?: Timing): IconMove =>
-  rock([angle, -0.85 * angle, 0.6 * angle, -0.35 * angle, 0.15 * angle], [0.13, 0.32, 0.51, 0.7, 0.87], { origin, duration: 620, ...timing })
-
-/** It winds back, turns, runs a little past and rocks into place. Use an angle that leaves the part looking the same. */
-const turn = (angle: number, origin = CENTRE, timing?: Timing): IconMove => {
-  const past = Math.sign(angle) * Math.min(12, Math.abs(angle) / 9)
-  /* A whole round is a long way, so it keeps an even pace. */
-  const round = Math.abs(angle) >= 360 ? FLOAT : EASE_IN_OUT
-  return {
-    frames: [
-      { transform: "rotate(0deg)", easing: EASE_OUT },
-      { transform: `rotate(${-past}deg)`, offset: 0.16, easing: round },
-      { transform: `rotate(${angle + past}deg)`, offset: 0.74, easing: EASE_IN_OUT },
-      { transform: `rotate(${angle}deg)` },
-    ],
-    origin,
-    duration: 640,
-    ...timing,
-  }
-}
-
-/** A lid tips open on its corner, hangs, drops shut and bounces once. */
-const tip = (angle: number, origin = CENTRE, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translateY(0px) rotate(0deg)", easing: EASE_OUT },
-    { transform: `translateY(-0.9px) rotate(${angle}deg)`, offset: 0.3 },
-    { transform: `translateY(-0.9px) rotate(${angle}deg)`, offset: 0.42, easing: EASE_IN },
-    { transform: "translateY(0px) rotate(0deg)", offset: 0.66, easing: EASE_OUT },
-    { transform: `translateY(-0.15px) rotate(${0.25 * angle}deg)`, offset: 0.82, easing: EASE_IN },
-    { transform: "translateY(0px) rotate(0deg)" },
-  ],
-  origin,
-  duration: 720,
-  ...timing,
-})
-
-/** Two beats, the second one softer. */
-const beat = (origin = CENTRE, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "scale(1)" },
-    { transform: "scale(0.88)", offset: 0.16 },
-    { transform: "scale(1.1)", offset: 0.36 },
-    { transform: "scale(0.95)", offset: 0.56 },
-    { transform: "scale(1.05)", offset: 0.76 },
-    { transform: "scale(1)" },
-  ],
-  origin,
-  duration: 800,
-  ...timing,
-})
-
-/** Two quick blinks. */
-const blink = (origin = CENTRE, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "scaleY(1)" },
-    { transform: "scaleY(0.1)", offset: 0.16 },
-    { transform: "scaleY(1)", offset: 0.36 },
-    { transform: "scaleY(1)", offset: 0.5 },
-    { transform: "scaleY(0.1)", offset: 0.66 },
-    { transform: "scaleY(1)" },
-  ],
-  origin,
-  duration: 680,
-  ...timing,
-})
+/** The swing for something that is not turned: it goes from side to side. */
+const sway = (to: IconPose, origin = CENTRE, timing?: Timing): IconMove => ({ to, curve: "swing", origin, duration: 1000, ...timing })
 
 /** It floats to one side, then to the other, and comes to rest. */
-const drift = (x: number, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translateX(0px)" },
-    { transform: `translateX(${x}px)`, offset: 0.32 },
-    { transform: `translateX(${-0.6 * x}px)`, offset: 0.7 },
-    { transform: "translateX(0px)" },
-  ],
+const drift = (x: number, timing?: Timing): IconMove => sway({ x }, CENTRE, timing)
+
+/** It shakes fast, less each time. */
+const jiggle = (rotate: number, origin = CENTRE, timing?: Timing): IconMove => ({ to: { rotate }, curve: "shake", origin, duration: 800, ...timing })
+
+/** Quick strokes back and forth, the way a pen fills in a line. */
+const scribble = (timing?: Timing): IconMove => ({ to: { x: -0.9, y: 0.6 }, curve: "shake", duration: 900, ...timing })
+
+/** It gets flat under its weight and wider by nearly as much. The origin is what it stands on. */
+const squash = (amount: number, origin: string, timing?: Timing): IconMove => ({
+  to: { scaleX: 0.7 * amount, scaleY: -amount },
+  curve: "squash",
+  origin,
   duration: 900,
   ...timing,
 })
 
-/** It goes round in a small loop, like something that looks for something. */
-const look = (radius: number, timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translate(0px, 0px)", easing: "ease-in" },
-    ...[1, 2, 3, 4, 5, 6, 7].map((step) => {
-      const angle = (step / 8) * 2 * Math.PI
-      const x = Math.round(-radius * Math.sin(angle) * 100) / 100
-      const y = Math.round(-radius * (1 - Math.cos(angle)) * 100) / 100
-      return { transform: `translate(${x}px, ${y}px)`, easing: step === 7 ? "ease-out" : "linear" }
-    }),
-    { transform: "translate(0px, 0px)" },
-  ],
-  duration: 780,
-  ...timing,
-})
+/** It ducks, jumps, hangs, and lands with its weight. The origin is what it stands on. */
+const hop = (height: number, origin = CENTRE, timing?: Timing): IconMove[] => [
+  { to: { y: -height }, curve: "hop", duration: 900, ...timing },
+  squash(0.07, origin, timing),
+]
 
-/** Quick strokes back and forth, the way a pen fills in a line. */
-const scribble = (timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translate(0px, 0px)" },
-    { transform: "translate(-0.9px, 0.9px)", offset: 0.2 },
-    { transform: "translate(0.8px, -0.2px)", offset: 0.4 },
-    { transform: "translate(-0.5px, 0.7px)", offset: 0.6 },
-    { transform: "translate(0.5px, -0.1px)", offset: 0.8 },
-    { transform: "translate(0px, 0px)" },
-  ],
-  duration: 720,
-  ...timing,
-})
+/** It floats up and sinks back, with no knock. For small dots that go one after another. */
+const wave = (height: number, timing?: Timing): IconMove => ({ to: { y: -height }, curve: "float", duration: 700, ...timing })
 
-/** It draws back, leaves the icon and comes in again from behind. */
+/** It goes round once in a small loop, like something that looks for something. */
+const look = (radius: number, timing?: Timing): IconMove[] => [
+  { to: { x: -radius }, curve: "across", duration: 900, ...timing },
+  { to: { y: -2 * radius }, curve: "round", duration: 900, ...timing },
+]
+
+/** It winds back, turns and stays there. Use an angle that leaves the part looking the same. */
+const turn = (rotate: number, origin = CENTRE, timing?: Timing): IconMove => ({ to: { rotate }, curve: "turn", origin, duration: 900, ...timing })
+
+/** A lid tips open on its corner, hangs, drops shut and bounces once. */
+const tip = (rotate: number, origin = CENTRE, timing?: Timing): IconMove => ({ to: { y: -0.9, rotate }, curve: "lid", origin, duration: 900, ...timing })
+
+/** Two beats, the second one softer. */
+const beat = (origin = CENTRE, timing?: Timing): IconMove => ({ to: { scaleX: 0.11, scaleY: 0.11 }, curve: "beat", origin, duration: 950, ...timing })
+
+/** Two quick blinks. */
+const blink = (origin = CENTRE, timing?: Timing): IconMove => ({ to: { scaleY: -0.9 }, curve: "blink", origin, duration: 760, ...timing })
+
+/** Tossed like a coin: it turns over in the air and lands. A sign on it is never seen back to front. */
+const flip = (timing?: Timing): IconMove[] => [
+  { to: { y: -1.6 }, curve: "hop", duration: 950, ...timing },
+  { to: { scaleX: -0.94 }, curve: "coin", duration: 950, ...timing },
+]
+
+/**
+ * What hangs on another part and is late: it leans back when that part sets off,
+ * runs on when it stops, and is the last to rest. Give it the move of the part
+ * that carries it, and the point where the two are joined.
+ */
+const trail = (move: IconMove, rotate: number, origin: string, lag = 70): IconMove => ({ ...move, to: { rotate }, origin, lag })
+
+/** A line is wiped away and drawn again. */
+const draw = (timing?: Timing): IconMove => ({ draw: true, duration: 560, ...timing })
+
+/* Quick start, soft landing. The same curve as --motion-out. */
+const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
+/* Slow start, for a line that is wiped away. */
+const EASE_IN = "cubic-bezier(0.5, 0, 0.9, 0.5)"
+
+/** It draws back, leaves the icon and comes in again from behind. It fades, so its frames are its own. */
 const fly = (x: number, y: number, timing?: Timing): IconMove => ({
   frames: [
     { transform: "translate(0px, 0px)", opacity: 1, easing: EASE_OUT },
@@ -238,20 +191,8 @@ const fly = (x: number, y: number, timing?: Timing): IconMove => ({
   ...timing,
 })
 
-/** Tossed like a coin: it turns over in the air and bounces as it lands. A sign on it is never seen back to front. */
-const flip = (timing?: Timing): IconMove => ({
-  frames: [
-    { transform: "translateY(0px) scaleX(1)", easing: "ease-in" },
-    { transform: "translateY(-1.2px) scaleX(0.06)", offset: 0.2, easing: "ease-out" },
-    { transform: "translateY(-1.6px) scaleX(1)", offset: 0.38, easing: "ease-in" },
-    { transform: "translateY(-1px) scaleX(0.06)", offset: 0.56, easing: "ease-out" },
-    { transform: "translateY(0px) scaleX(1)", offset: 0.72, easing: EASE_OUT },
-    { transform: "translateY(-0.4px) scaleX(1)", offset: 0.86, easing: EASE_IN },
-    { transform: "translateY(0px) scaleX(1)" },
-  ],
-  duration: 760,
-  ...timing,
-})
-
-export { EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING }
-export { beat, blink, draw, drift, flip, fly, hop, jiggle, lean, look, nudge, pop, scribble, settle, shift, stretch, stretchY, swing, tip, turn, twist, wave }
+export { EASE_IN, EASE_OUT, valueAt }
+export {
+  act, beat, blink, draw, drift, flip, fly, hold, hop, jiggle, lean, look, nudge, pop, scribble, settle, squash, stretch, stretchY, sway, swing, tip, trail, turn, twist, wave,
+}
+export type { IconCurve }

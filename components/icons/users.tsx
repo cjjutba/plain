@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "second", as: "line", d: "M10.75 1.95a2.75 2.75 0 0 1 0 5.1M12.25 9.9c1.4.5 2.25 1.5 2.25 2.85 0 1.15-.6 1.75-1.75 1.75", low: true, stone: true },
@@ -8,8 +8,8 @@ const drawing: IconDrawing = [
 
 /* The second person steps out from behind and the first makes room. */
 const motion: IconMotion = {
-  second: shift(1, 0),
-  first: shift(-0.5, 0, { delay: 50 }),
+  second: nudge(1, 0),
+  first: nudge(-0.5, 0, { delay: 50 }),
 }
 
 function UsersIcon(props: IconProps) {

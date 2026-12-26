@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The cloth waves from the pole and dies down. */
 const motion: IconMotion = {
   cloth: swing(-9, "3px 6px"),
-  pole: settle(0.3, { delay: 260 }),
+  pole: settle(0.3, { delay: 340 }),
 }
 
 function FlagIcon(props: IconProps) {

@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "door", as: "line", d: "M7 2.5H5.75C3.65 2.5 2.5 3.65 2.5 5.75v4.5c0 2.1 1.15 3.25 3.25 3.25H7" },
@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The arrow draws back, darts out of the door and springs home. */
 const motion: IconMotion = {
   arrow: nudge(1.6, 0),
-  door: shift(-0.4, 0, { delay: 100 }),
+  door: nudge(-0.4, 0, { delay: 100 }),
 }
 
 function LogOutIcon(props: IconProps) {

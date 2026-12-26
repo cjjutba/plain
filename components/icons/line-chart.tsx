@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The line is drawn again from left to right. */
 const motion: IconMotion = {
   line: draw(),
-  axis: settle(0.25, { delay: 240 }),
+  axis: settle(0.25, { delay: 310 }),
 }
 
 function LineChartIcon(props: IconProps) {

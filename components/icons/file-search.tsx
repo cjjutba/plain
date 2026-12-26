@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 
 /* The glass goes round over the page. */
 const motion: IconMotion = {
-  page: settle(0.3, { delay: 160 }),
+  page: settle(0.3, { delay: 210 }),
   lens: look(0.9),
 }
 

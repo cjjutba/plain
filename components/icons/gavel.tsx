@@ -12,7 +12,7 @@ const motion: IconMotion = {
   head: swing(-13, "14px 14px"),
   bands: swing(-13, "14px 14px"),
   handle: swing(-13, "14px 14px"),
-  block: settle(0.4, { delay: 160 }),
+  block: settle(0.4, { delay: 210 }),
 }
 
 function GavelIcon(props: IconProps) {

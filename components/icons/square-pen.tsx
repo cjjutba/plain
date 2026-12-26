@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The pen makes a short stroke on the page and lifts off. */
 const motion: IconMotion = {
   pen: nudge(-1.4, 1.4),
-  page: settle(0.35, { delay: 200 }),
+  page: settle(0.35, { delay: 260 }),
 }
 
 function SquarePenIcon(props: IconProps) {

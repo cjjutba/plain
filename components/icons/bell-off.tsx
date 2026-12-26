@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   slash: draw(),
   bell: swing(5, "8px 1.75px", { delay: 120 }),
-  clapper: swing(8, "8px 1.75px", { delay: 150 }),
+  clapper: swing(8, "8px 1.75px", { delay: 200 }),
 }
 
 function BellOffIcon(props: IconProps) {

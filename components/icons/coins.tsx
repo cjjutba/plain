@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The coin in front is tossed and lands. */
 const motion: IconMotion = {
-  back: settle(0.4, { delay: 240 }),
+  back: settle(0.4, { delay: 310 }),
   front: flip(),
   mark: flip(),
 }

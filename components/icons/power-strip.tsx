@@ -12,7 +12,7 @@ const motion: IconMotion = {
   strip: settle(0.2),
   one: nudge(0, -0.6),
   two: nudge(0, -0.6, { delay: 80 }),
-  three: nudge(0, -0.6, { delay: 160 }),
+  three: nudge(0, -0.6, { delay: 210 }),
 }
 
 function PowerStripIcon(props: IconProps) {

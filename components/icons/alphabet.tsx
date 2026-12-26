@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   a: hop(0.9, "3.5px 7.5px"),
   b: hop(0.9, "11px 7.5px", { delay: 80 }),
-  c: hop(0.9, "8px 14.5px", { delay: 160 }),
+  c: hop(0.9, "8px 14.5px", { delay: 210 }),
 }
 
 function AlphabetIcon(props: IconProps) {

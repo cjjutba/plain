@@ -12,7 +12,7 @@ const motion: IconMotion = {
   one: pop(0.75, "4.4px 4.4px"),
   two: pop(0.75, "11.6px 4.4px", { delay: 60 }),
   three: pop(0.75, "11.6px 11.6px", { delay: 120 }),
-  four: pop(0.75, "4.4px 11.6px", { delay: 180 }),
+  four: pop(0.75, "4.4px 11.6px", { delay: 230 }),
 }
 
 function GridIcon(props: IconProps) {

@@ -12,7 +12,7 @@ const motion: IconMotion = {
   case: settle(0.3),
   stop: pop(0.5, "8px 4.75px"),
   wait: pop(0.5, "8px 8px", { delay: 130 }),
-  go: pop(0.5, "8px 11.25px", { delay: 260 }),
+  go: pop(0.5, "8px 11.25px", { delay: 340 }),
 }
 
 function TrafficLightIcon(props: IconProps) {

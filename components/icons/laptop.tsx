@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 /* The lid opens a little wider. */
 const motion: IconMotion = {
   screen: stretchY(0.86, "8px 11px"),
-  base: settle(0.3, { delay: 160 }),
+  base: settle(0.3, { delay: 210 }),
 }
 
 function LaptopIcon(props: IconProps) {

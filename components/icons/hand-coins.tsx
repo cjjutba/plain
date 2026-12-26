@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The coin drops into the hand, and the hand gives. */
 const motion: IconMotion = {
   coin: nudge(0, 1.2),
-  cuff: settle(0.5, { delay: 180 }),
-  hand: settle(0.5, { delay: 180 }),
+  cuff: settle(0.5, { delay: 230 }),
+  hand: settle(0.5, { delay: 230 }),
 }
 
 function HandCoinsIcon(props: IconProps) {

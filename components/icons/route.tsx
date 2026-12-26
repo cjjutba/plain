@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   start: pop(0.85, "3.5px 12.25px"),
   path: draw(),
-  end: pop(1.25, "12.5px 3.75px", { delay: 260 }),
+  end: pop(1.25, "12.5px 3.75px", { delay: 340 }),
 }
 
 function RouteIcon(props: IconProps) {

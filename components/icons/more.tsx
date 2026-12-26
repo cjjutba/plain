@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   first: wave(2),
   second: wave(2, { delay: 90 }),
-  third: wave(2, { delay: 180 }),
+  third: wave(2, { delay: 230 }),
 }
 
 function MoreIcon(props: IconProps) {

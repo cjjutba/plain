@@ -9,8 +9,8 @@ const drawing: IconDrawing = [
 /* The dot squats, hops off the stem and lands on it. */
 const motion: IconMotion = {
   dot: hop(1.6, "8px 6px"),
-  stem: settle(0.35, { delay: 260 }),
-  ring: settle(0.3, { delay: 260 }),
+  stem: settle(0.35, { delay: 340 }),
+  ring: settle(0.3, { delay: 340 }),
 }
 
 function InfoIcon(props: IconProps) {

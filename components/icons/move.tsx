@@ -1,4 +1,4 @@
-import { Icon, pop, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, pop, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "cross", as: "line", d: "M8 2v12M2 8h12" },
@@ -11,10 +11,10 @@ const drawing: IconDrawing = [
 /* All four heads push out from the middle. */
 const motion: IconMotion = {
   cross: pop(1.05),
-  up: shift(0, -1),
-  down: shift(0, 1),
-  left: shift(-1, 0),
-  right: shift(1, 0),
+  up: nudge(0, -1),
+  down: nudge(0, 1),
+  left: nudge(-1, 0),
+  right: nudge(1, 0),
 }
 
 function MoveIcon(props: IconProps) {

@@ -1,4 +1,4 @@
-import { Icon, settle, shift, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, settle, stretch, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "head", as: "body", d: "M8.75 4.5a2.75 2.75 0 1 1 -5.5 0a2.75 2.75 0 1 1 5.5 0Z" },
@@ -8,7 +8,7 @@ const drawing: IconDrawing = [
 
 /* The person nods as the minus draws in and springs back out. */
 const motion: IconMotion = {
-  head: shift(0, 1.1),
+  head: nudge(0, 1.1),
   minus: stretch(0.4, "12.75px 5px"),
   shoulders: settle(0.5, { delay: 80 }),
 }

@@ -12,7 +12,7 @@ const motion: IconMotion = {
   branch: draw(),
   tip: pop(0.3, "11.75px 3.9px", { delay: 140 }),
   root: pop(0.85, "4.25px 11.75px"),
-  trunk: settle(0.25, { delay: 200 }),
+  trunk: settle(0.25, { delay: 260 }),
 }
 
 function GitBranchIcon(props: IconProps) {

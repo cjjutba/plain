@@ -1,4 +1,4 @@
-import { Icon, hop, settle, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, hop, nudge, settle, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "book", as: "body", d: "M5 1.5h5c1.55 0 2.5 .95 2.5 2.5v8c0 1.55-.95 2.5-2.5 2.5h-5c-1.55 0-2.5-.95-2.5-2.5v-8c0-1.55 .95-2.5 2.5-2.5Z", low: true },
@@ -12,7 +12,7 @@ const motion: IconMotion = {
   book: settle(0.3, { delay: 140 }),
   head: hop(0.8, "7.5px 7.85px"),
   body: settle(0.4, { delay: 80 }),
-  tabs: shift(0, 0.7, { delay: 60 }),
+  tabs: nudge(0, 0.7, { delay: 60 }),
 }
 
 function ContactIcon(props: IconProps) {

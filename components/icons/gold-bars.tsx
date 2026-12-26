@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The top bar drops into place. */
 const motion: IconMotion = {
   top: hop(0.9, "8px 7.5px"),
-  bars: settle(0.3, { delay: 180 }),
+  bars: settle(0.3, { delay: 230 }),
 }
 
 function GoldBarsIcon(props: IconProps) {

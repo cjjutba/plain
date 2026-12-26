@@ -10,7 +10,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   cup: hop(1.3, "8px 10px"),
   ears: hop(1.3, "8px 10px"),
-  foot: settle(0.35, { delay: 330 }),
+  foot: settle(0.35, { delay: 430 }),
 }
 
 function TrophyIcon(props: IconProps) {

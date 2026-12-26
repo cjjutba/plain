@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "back", as: "body", d: "M4.25 1.5h3.5c1.71 0 2.75 1.05 2.75 2.75v3.5c0 1.71-1.04 2.75-2.75 2.75h-3.5c-1.7 0-2.75-1.04-2.75-2.75v-3.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
@@ -7,8 +7,8 @@ const drawing: IconDrawing = [
 
 /* The copy peels off the sheet behind it and they clap back together. */
 const motion: IconMotion = {
-  back: shift(-0.8, -0.8),
-  front: shift(1, 1),
+  back: nudge(-0.8, -0.8),
+  front: nudge(1, 1),
 }
 
 function CopyIcon(props: IconProps) {

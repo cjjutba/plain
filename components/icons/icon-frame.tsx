@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import type { IconDrawing, IconHandle, IconMotion, IconProps } from "@/components/icons/icon"
-import { EASE_IN, EASE_OUT, SPRING } from "@/components/icons/icon-motion"
+import type { IconDrawing, IconHandle, IconMotion, IconMove, IconProps } from "@/components/icons/icon"
+import { EASE_IN, EASE_OUT, valueAt } from "@/components/icons/icon-motion"
 import { paintIcon } from "@/components/icons/icon-styles"
 
 /*
@@ -20,17 +20,7 @@ import { paintIcon } from "@/components/icons/icon-styles"
 const TRIGGER =
   "[data-icon-trigger],button,a[href],label,summary,[role=button],[role^=menuitem],[role=option],[role=tab],[role=treeitem]"
 
-/* One overshoot, for a browser that does not know linear(). An easing it cannot read would stop the whole play. */
-const SPRING_OLD = "cubic-bezier(0.34, 1.56, 0.64, 1)"
 const DURATION = 500
-
-let springs: boolean | undefined
-function curve(easing: unknown) {
-  if (easing !== SPRING) return easing as string
-  /* A test runner's page may have no CSS object at all. */
-  springs ??= typeof CSS !== "undefined" && CSS.supports("animation-timing-function", SPRING)
-  return springs ? SPRING : SPRING_OLD
-}
 
 /* Longer than any line on the grid, for a browser that can't measure one. */
 const LONGEST = 60
@@ -56,15 +46,63 @@ function line(length: number, appeared: boolean): Keyframe[] {
   ]
 }
 
+/* One frame for each time the screen is drawn, so the motion is the curve itself and never a line between a few points of it. */
+const FRAME = 1000 / 60
+
+/* How far a move is at each of its frames. */
+function values({ curve = "act", duration = DURATION, lag = 0 }: IconMove): number[] {
+  const all = duration + lag
+  const count = Math.ceil(all / FRAME)
+  return Array.from({ length: count + 1 }, (_, step) => {
+    const time = (step / count) * all
+    const own = valueAt(curve, time / duration)
+    return lag ? valueAt(curve, (time - lag) / duration) - own : own
+  })
+}
+
+/* The frames of a move. The point it turns on is part of the transform, so moves can stand on each other. */
+const known = new WeakMap<IconMove, Keyframe[]>()
+function follow(move: IconMove): Keyframe[] {
+  /* A style may draw a part several times, in its masks. They share their frames. */
+  const before = known.get(move)
+  if (before) return before
+  const { to = {}, origin = "8px 8px" } = move
+  const [x, y] = origin.split(" ")
+  const frames = values(move).map((value) => {
+    const by = (amount = 0) => +(amount * value).toFixed(4)
+    return {
+      transform: `translate(${x}, ${y}) translate(${by(to.x)}px, ${by(to.y)}px) rotate(${by(to.rotate)}deg) skewX(${by(to.skew)}deg) scale(${1 + by(to.scaleX)}, ${1 + by(to.scaleY)}) translate(-${x}, -${y})`,
+    }
+  })
+  known.set(move, frames)
+  return frames
+}
+
+/* Whether a part gets larger or smaller as a whole, and not flatter. */
+const grows = ({ to }: IconMove) => Boolean(to?.scaleX) && to!.scaleX === to!.scaleY
+
+/* A part that grows keeps its line as thin as it was. One that shrinks away takes its line with it. */
+const thin = (move: IconMove, width: number): Keyframe[] =>
+  values(move).map((value) => ({ strokeWidth: `${(width / Math.max(0.7, 1 + move.to!.scaleX! * value)).toFixed(4)}px` }))
+
 /* Moves every part of the svg that has a motion. */
 function animate(svg: SVGSVGElement, motion: IconMotion, appeared: boolean) {
-  return Array.from(svg.querySelectorAll<SVGElement>("[data-part]")).flatMap((part) => {
-    const move = motion[part.dataset.part!]
-    if (!move) return []
+  const parts = Array.from(svg.querySelectorAll<SVGElement>("[data-part]")).flatMap((part) => {
+    const moves = [motion[part.dataset.part!] ?? []].flat() as IconMove[]
+    /* A class may set the line, so ask the browser. All are read before the first one moves, or each would be worked out again. */
+    const width = part.getAttribute("stroke") !== "none" && moves.some(grows) ? Number.parseFloat(getComputedStyle(part).strokeWidth) : NaN
+    return moves.map((move) => ({ part, move, width }))
+  })
+  return parts.flatMap(({ part, move, width }) => {
     const { origin = "8px 8px", duration = DURATION, delay = 0, easing = "ease-in-out" } = move
+    if (move.to) {
+      const timing = { duration: duration + (move.lag ?? 0), delay, fill: "backwards" } as const
+      const played = part.animate(follow(move), { ...timing, composite: "add" })
+      return grows(move) && width ? [played, part.animate(thin(move, width), timing)] : [played]
+    }
     const frames = move.draw ? line(move.draw === true ? lengthOf(part) : move.draw, appeared) : (move.frames ?? [])
     return part.animate(
-      frames.map((frame) => ({ transformOrigin: origin, ...frame, easing: curve(frame.easing ?? easing) })),
+      frames.map((frame) => ({ transformOrigin: origin, ...frame, easing: frame.easing ?? easing })),
       { duration, delay, fill: "backwards" }
     )
   })

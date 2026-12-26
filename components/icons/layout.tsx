@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "top", as: "body", d: "M3 1.5h10c.93 0 1.5 .57 1.5 1.5v1c0 .93-.57 1.5-1.5 1.5h-10c-.93 0-1.5-.57-1.5-1.5v-1c0-.93 .57-1.5 1.5-1.5Z", stone: true },
@@ -8,9 +8,9 @@ const drawing: IconDrawing = [
 
 /* The parts of the page come apart and spring back into place, one after the other. */
 const motion: IconMotion = {
-  top: shift(0, -0.8),
-  left: shift(-0.7, 0.6, { delay: 50 }),
-  right: shift(0.7, 0.6, { delay: 100 }),
+  top: nudge(0, -0.8),
+  left: nudge(-0.7, 0.6, { delay: 50 }),
+  right: nudge(0.7, 0.6, { delay: 100 }),
 }
 
 function LayoutIcon(props: IconProps) {

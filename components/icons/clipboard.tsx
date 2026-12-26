@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The clip lifts, bites down again and the board takes the knock. */
 const motion: IconMotion = {
   clip: hop(1.2, "8px 4.5px"),
-  board: settle(0.5, { delay: 260 }),
+  board: settle(0.5, { delay: 340 }),
 }
 
 function ClipboardIcon(props: IconProps) {

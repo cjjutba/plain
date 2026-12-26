@@ -12,7 +12,7 @@ const motion: IconMotion = {
   bubble: settle(0.4),
   first: wave(1.2),
   second: wave(1.2, { delay: 90 }),
-  third: wave(1.2, { delay: 180 }),
+  third: wave(1.2, { delay: 230 }),
 }
 
 function MessageDotsIcon(props: IconProps) {

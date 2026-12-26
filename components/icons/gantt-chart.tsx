@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The bars slide along the time line. */
 const motion: IconMotion = {
-  axis: settle(0.25, { delay: 200 }),
+  axis: settle(0.25, { delay: 260 }),
   one: nudge(1.2, 0),
   two: nudge(1.2, 0, { delay: 60 }),
   three: nudge(-1.2, 0, { delay: 120 }),

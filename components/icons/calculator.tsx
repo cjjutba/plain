@@ -14,7 +14,7 @@ const drawing: IconDrawing = [
 /* The keys are pressed one after the other. */
 const motion: IconMotion = {
   case: settle(0.4, { delay: 120 }),
-  screen: stretch(0.85, "5px 5px", { delay: 160 }),
+  screen: stretch(0.85, "5px 5px", { delay: 210 }),
   one: settle(0.6),
   two: settle(0.6, { delay: 70 }),
   three: settle(0.6, { delay: 140 }),

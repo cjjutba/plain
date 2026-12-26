@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/icons/wifi.tsx",
-      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\" },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c2.3-2.2 5.7-2.2 8 0\" },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n]\n\n/* The signal climbs from the dot to the outer line. */\nconst motion: IconMotion = {\n  dot: hop(1, \"8px 13.75px\"),\n  inner: nudge(0, -0.9, { delay: 80 }),\n  outer: nudge(0, -0.9, { delay: 160 }),\n}\n\nfunction WifiIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiIcon }\n",
+      "content": "import { Icon, hop, nudge, type IconDrawing, type IconMotion, type IconProps } from \"@/components/icons/icon\"\n\nconst drawing: IconDrawing = [\n  { part: \"outer\", as: \"line\", d: \"M1.5 6.25c3.7-3.65 9.3-3.65 13 0\" },\n  { part: \"inner\", as: \"line\", d: \"M4 9.1c2.3-2.2 5.7-2.2 8 0\" },\n  { part: \"dot\", as: \"dot\", d: \"M9 12.25a1 1 0 1 1 -2 0a1 1 0 1 1 2 0Z\", stone: true },\n]\n\n/* The signal climbs from the dot to the outer line. */\nconst motion: IconMotion = {\n  dot: hop(1, \"8px 13.75px\"),\n  inner: nudge(0, -0.9, { delay: 80 }),\n  outer: nudge(0, -0.9, { delay: 210 }),\n}\n\nfunction WifiIcon(props: IconProps) {\n  return <Icon drawing={drawing} motion={motion} {...props} />\n}\n\nexport { WifiIcon }\n",
       "type": "registry:component",
       "target": "@components/icons/wifi.tsx"
     }

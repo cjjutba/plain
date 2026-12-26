@@ -1,4 +1,4 @@
-import { Icon, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "back", as: "body", d: "M12.25 12.5v.25c0 1.15-.6 1.75-1.75 1.75H4C2.35 14.5 1.5 13.65 1.5 12V7.25C1.5 6.1 2.1 5.5 3.25 5.5h.25V10c0 1.65.85 2.5 2.5 2.5Z", low: true, filled: true },
@@ -9,9 +9,9 @@ const drawing: IconDrawing = [
 
 /* The folder in front steps forward. */
 const motion: IconMotion = {
-  back: shift(-0.7, 0.7),
-  front: shift(0.5, -0.5),
-  stone: shift(0.5, -0.5, { delay: 50 }),
+  back: nudge(-0.7, 0.7),
+  front: nudge(0.5, -0.5),
+  stone: nudge(0.5, -0.5, { delay: 50 }),
 }
 
 function FoldersIcon(props: IconProps) {

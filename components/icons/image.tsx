@@ -11,7 +11,7 @@ const drawing: IconDrawing = [
 const motion: IconMotion = {
   sun: nudge(0, 1.7),
   hill: settle(-0.4, { delay: 60 }),
-  frame: settle(0.25, { delay: 160 }),
+  frame: settle(0.25, { delay: 210 }),
 }
 
 function ImageIcon(props: IconProps) {

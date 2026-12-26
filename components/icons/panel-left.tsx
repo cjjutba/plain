@@ -1,4 +1,4 @@
-import { Icon, nudge, shift, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
+import { Icon, nudge, type IconDrawing, type IconMotion, type IconProps } from "@/components/icons/icon"
 
 const drawing: IconDrawing = [
   { part: "frame", as: "body", d: "M4.25 2.5h7.5c1.71 0 2.75 1.05 2.75 2.75v5.5c0 1.71-1.04 2.75-2.75 2.75h-7.5c-1.7 0-2.75-1.04-2.75-2.75v-5.5c0-1.7 1.05-2.75 2.75-2.75Z", low: true },
@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 /* The panel slides shut and springs open. */
 const motion: IconMotion = {
   panel: nudge(-1.7, 0),
-  frame: shift(0.4, 0, { delay: 80 }),
+  frame: nudge(0.4, 0, { delay: 80 }),
 }
 
 function PanelLeftIcon(props: IconProps) {

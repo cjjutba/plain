@@ -16,8 +16,8 @@ const drawing: IconDrawing = [
 /* The days hop up in one go. */
 const motion: IconMotion = {
   rings: hop(0.9, "8px 4px"),
-  page: settle(0.5, { delay: 200 }),
-  line: settle(0.2, { delay: 200 }),
+  page: settle(0.5, { delay: 260 }),
+  line: settle(0.2, { delay: 260 }),
   mark: hop(0.9, "8px 12.5px", { delay: 60 }),
   rest: hop(0.5, "8px 12.5px"),
 }

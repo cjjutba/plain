@@ -9,7 +9,7 @@ const drawing: IconDrawing = [
 
 /* The tick is drawn on the page. */
 const motion: IconMotion = {
-  page: settle(0.4, { delay: 160 }),
+  page: settle(0.4, { delay: 210 }),
   mark: draw({ delay: 60 }),
 }
 
