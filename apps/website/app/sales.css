@@ -693,13 +693,14 @@ html[data-member]:has([data-sales]) [data-footer="site"] {
     display: none;
   }
 }
-/* The pictures are under the title where they don't fit beside it. */
+/* The pictures are under the title where they don't fit beside it. They climb, so they fade out before they get there. */
 @media (max-width: 1023px) {
   .sl-screens {
     height: 440px;
   }
   .sl-wall {
     top: 46%;
+    mask-image: linear-gradient(transparent, #000 48px);
   }
 }
 @media (max-width: 639px) {
@@ -785,12 +786,6 @@ html[data-member]:has([data-sales]) [data-footer="site"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     padding: 24px 24px 0;
-  }
-}
-/* The title takes a line more. */
-@media (max-width: 359px) {
-  .sl-wall {
-    top: 54%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

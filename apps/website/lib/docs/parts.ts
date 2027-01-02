@@ -99,7 +99,7 @@ const SCREENS: DocContent = {
       blocks: [
         {
           list: [
-            'Pass `appName` and `logo`. The name is "Plain UI" until you do.',
+            'Pass `appName` and `logo`. Most screens say "Plain UI" until you do.',
             "Some screens draw the Plain mark, from `components/blocks`. Put your own in its place.",
             "Most screens have a look of their own: a `look` list at the top of the file sets the tokens again. Change it there, because `--brand` in your stylesheet does not reach it.",
             "A font of its own is installed with the screen, as an npm package.",
