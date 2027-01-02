@@ -191,10 +191,10 @@ const pricesFrom = (link: Element): Notes["prices pressed"]["from"] =>
 
 /** A press on a card in a list of recommendations, which has `data-recommended` around its cards. The place starts at 1. */
 function recommended(link: HTMLAnchorElement): Notes["recommendation opened"] | undefined {
-  const card = link.closest("[data-item]");
-  const list = card?.closest("[data-recommended]");
+  /* By the links and not by `data-item`, which the card of a whole product doesn't have: it opens as a page. */
+  const list = link.matches("[data-item-link]") && link.closest("[data-recommended]");
   const item = pathOf(link.pathname).slice(1);
-  return card && list && link.matches("[data-item-link]") && item !== "other" ? { item, place: [...list.querySelectorAll("[data-item]")].indexOf(card) + 1 } : undefined;
+  return list && item !== "other" ? { item, place: [...list.querySelectorAll("[data-item-link]")].indexOf(link) + 1 } : undefined;
 }
 
 /** Listens for what no part of the site has to tell: copied installs, opened demos, links to the prices, recommendations and errors. */
@@ -227,14 +227,15 @@ export function listen() {
       );
       return done;
     };
-  document.addEventListener("click", opened, true);
-  document.addEventListener("auxclick", opened, true);
+  /* On the window, so before React: a card that opens in place has changed the address by the time `document` hears the press. */
+  window.addEventListener("click", opened, true);
+  window.addEventListener("auxclick", opened, true);
   window.addEventListener("error", broke);
   window.addEventListener("unhandledrejection", refused);
   return () => {
     if (clipboard) clipboard.writeText = copy;
-    document.removeEventListener("click", opened, true);
-    document.removeEventListener("auxclick", opened, true);
+    window.removeEventListener("click", opened, true);
+    window.removeEventListener("auxclick", opened, true);
     window.removeEventListener("error", broke);
     window.removeEventListener("unhandledrejection", refused);
   };

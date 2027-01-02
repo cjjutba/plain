@@ -142,19 +142,26 @@ it("says where a press on the prices came from, and which recommendation was ope
       <div data-recommended>
         <div data-item="a"><a data-item-link href="/screens/a">no</a></div>
         <div data-item="loft/b"><a data-item-link href="/products/loft/b">second</a></div>
+        <div><a data-item-link href="/products/booking-app">whole product</a></div>
       </div>
       <div data-item="c"><a data-item-link href="/screens/c">not recommended</a></div>
     </main>
     <div data-item-view><a href="/pricing">item</a></div>`;
   document.body.addEventListener("click", (e) => e.preventDefault());
+  /* As a card does that opens in place, before anything on the page itself hears the press. */
+  const inPlace = (e: Event) => void ((e.target as Element).textContent === "second" && history.pushState(null, "", "/products/loft/b"));
+  document.addEventListener("click", inPlace, true);
   const stop = listen();
   for (const link of document.querySelectorAll("a")) if (link.textContent !== "no") link.click();
   stop();
+  document.removeEventListener("click", inPlace, true);
+  expect(bodies().find(({ event }) => event === "recommendation opened")?.properties.$pathname).toBe("/screens/pill-auth-screen");
   expect(bodies().map(({ event, properties: { from, item, place } }) => [event, from ?? item, place])).toEqual([
     ["prices pressed", "menu", undefined],
     ["prices pressed", "offer", undefined],
     ["prices pressed", "page", undefined],
     ["recommendation opened", "products/loft/b", 2],
+    ["recommendation opened", "products/booking-app", 3],
     ["prices pressed", "item", undefined],
   ]);
   document.body.innerHTML = "";
