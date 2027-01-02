@@ -339,7 +339,8 @@ export function IconsApp({ listed, outlines, arrived, total, free }: {
               </button>
             }
           />
-          <div className={cn(GUTTER, "pt-4 pb-12")}>
+          {/* The long name of an icon at the edge, which shows only for the mouse and the keyboard, makes the page no wider. */}
+          <div className={cn(GUTTER, "overflow-x-clip pt-4 pb-12")}>
             <div ref={wall} className="[overflow-anchor:none]">
               {!icons ? (
                 <ListNote role="status">

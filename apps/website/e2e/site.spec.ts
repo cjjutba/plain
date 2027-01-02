@@ -1922,6 +1922,19 @@ test("on a phone a tap picks an icon, and everything of it fits the window", asy
   await expect(page).toHaveURL(/\/icons\?style=solid$/);
 });
 
+test("a long name of an icon at the edge makes the page of a phone no wider", async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await open(page, "/icons");
+  /* The longest names are on icons of Pro, which a visitor has only as a count, so a free one borrows one here. */
+  const right = await page.locator("[data-icons] [data-cell]").evaluateAll((cells) => {
+    const last = cells.slice(0, 12).reduce((a, b) => (b.getBoundingClientRect().right > a.getBoundingClientRect().right ? b : a));
+    last.querySelector("span:last-child")!.textContent = "A christmas stocking by the door";
+    return last.querySelector("span:last-child")!.getBoundingClientRect().right;
+  });
+  expect(right).toBeGreaterThan(SIZES.phone.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(SIZES.phone.width);
+});
+
 test("a tab has an outline for the keyboard, and none after a press", async ({ page }) => {
   await open(page, "/components/tabs");
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
