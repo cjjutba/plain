@@ -114,7 +114,7 @@
     "react-grab": "^0.2.0",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.5",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.17",
     "typescript": "^6",
     "typescript-7": "npm:typescript@^7.1.2",
     "vitest": "^5.1.2",
