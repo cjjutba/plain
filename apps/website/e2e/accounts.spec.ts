@@ -1635,3 +1635,45 @@ test("badges and prices come back when a plan has ended", async ({ page, context
   await expect(page.getByRole("main").getByRole("link", { name: "Unlock Pro" }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Included in your Pro.")).toBeHidden();
 });
+
+test("what someone opened and saved puts More like this in order, in their browser alone", async ({ page }) => {
+  const now = await server(page, { saved: ["products/payments-app/transfers", "screens/till-checkout-screen"] });
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(`${request.url()} ${request.postData() ?? ""}`));
+  const links = page.locator("main [data-recommended] a[data-item-link]");
+  const order = async () => {
+    await expect(async () => {
+      await page.evaluate(() => window.scrollBy({ top: 1200, behavior: "instant" }));
+      expect(await links.count()).toBeGreaterThanOrEqual(24);
+    }).toPass();
+    return links.evaluateAll((all) => all.slice(0, 24).map((link) => link.getAttribute("href")!));
+  };
+  const at = "/screens/mirror-booking-screen";
+  const fresh = () => page.evaluate(() => (sessionStorage.clear(), localStorage.removeItem("plain-recent")));
+  await open(page, at);
+  const plain = await order();
+
+  /* The first one was just seen now. */
+  await fresh();
+  await page.evaluate((href) => localStorage.setItem("plain-recent", JSON.stringify([href])), plain[0]);
+  await page.reload();
+  await ready(page);
+  const seen = await order();
+  expect(seen.slice(0, 6)).not.toContain(plain[0]);
+  /* Something else that is opened since changes nothing about a list that was there. */
+  await page.evaluate((href) => localStorage.setItem("plain-recent", JSON.stringify([href])), plain[1]);
+  await page.reload();
+  await ready(page);
+  expect(await order()).toEqual(seen);
+
+  now.email = "mara@example.com";
+  await page.context().addCookies([{ name: "plain_account", value: "free", url: page.url() }]);
+  await fresh();
+  await page.reload();
+  await ready(page);
+  const mine = await order();
+  expect(mine).not.toEqual(plain);
+  expect(mine[0]).toBe(plain[0]);
+  /* The list itself is one file, the same for everyone. */
+  expect(sent.filter((one) => one.includes("/api/more")).every((one) => /\/api\/more $/.test(one))).toBe(true);
+});

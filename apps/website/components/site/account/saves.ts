@@ -33,6 +33,7 @@ function subscribe(changed: () => void) {
 /** What is saved, the newest first, from what the account said and what was pressed since. */
 export const savedNow = (saved: string[], pressed: typeof chosen) => [...[...pressed.keys()].filter((name) => pressed.get(name) && !saved.includes(name)).reverse(), ...saved.filter((name) => pressed.get(name) !== false)];
 
+export const chosenNow = () => chosen;
 /** By the address of a page: true when it was saved here, false when it was taken away. */
 export const useChosen = () => useSyncExternalStore(subscribe, () => chosen, () => nothing);
 

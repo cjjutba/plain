@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { moreLike, type MoreCard, type MoreFile, type Open } from "@/lib/more";
+import { tasteFor, tasteReady } from "@/lib/taste";
 
 /* One file for every list, asked for once someone gets near one. All of this is outside the page, so going back finds the same cards in the same order. */
 let file: MoreFile | undefined;
@@ -23,10 +24,13 @@ function want() {
     failed = false;
     tell();
   }
+  const ready = tasteReady();
   asking = fetch("/api/more", { signal: AbortSignal.timeout(PATIENCE) })
     .then(async (answer) => {
       if (!answer.ok) throw new Error(`/api/more answered ${answer.status}`);
-      file = (await answer.json()) as MoreFile;
+      const more = (await answer.json()) as MoreFile;
+      await ready;
+      file = more;
     })
     .catch(() => {
       failed = true;
@@ -44,7 +48,7 @@ function orderFor({ cards }: MoreFile, { href, kind, about }: Omit<Open, "about"
   if (!known) return;
   let order = orders.get(href);
   /* The page of a product has all of its own parts already. */
-  if (!order) orders.set(href, (order = moreLike(kind === "product" ? cards.filter((card) => card.about.home !== known.home) : cards, { href, kind, about: known })));
+  if (!order) orders.set(href, (order = moreLike(kind === "product" ? cards.filter((card) => card.about.home !== known.home) : cards, { href, kind, about: known }, tasteFor(href))));
   return order;
 }
 

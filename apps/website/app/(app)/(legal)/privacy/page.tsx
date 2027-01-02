@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       title="Privacy"
       line="You can use the free kit without telling us who you are."
       parts={[
-        ["Without an account", "We ask for nothing. Your browser remembers light or dark, what you last opened and searched for, and what you folded in the sidebar. That stays in your browser." + (PARTS.length ? " The docs and the icons have addresses of their own, so cookies take light or dark along to them, and your picture and initials when you are signed in." : "")],
+        ["Without an account", "We ask for nothing. Your browser remembers light or dark, what you last opened and searched for, and what you folded in the sidebar. That stays in your browser. It also puts \"More like this\" in order there, by what you last opened and, with an account, what you saved." + (PARTS.length ? " The docs and the icons have addresses of their own, so cookies take light or dark along to them, and your picture and initials when you are signed in." : "")],
         [
           "If you leave your email",
           <>
