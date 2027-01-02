@@ -23,7 +23,7 @@ export const PRO_LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(PRO
 
 
 /** The version the MCP server reports. package.json and the newest release have to match it. 0.0.0 means there is no release yet. */
-export const KIT_VERSION = "1.2.0";
+export const KIT_VERSION = "1.2.1";
 
 /** Until the first release the site says nothing about releases: no number, no changelog and no tag to pin. */
 export const RELEASED = !/^0\.0\.0$/.test(KIT_VERSION);
