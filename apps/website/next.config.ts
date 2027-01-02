@@ -2,7 +2,7 @@ import { availableParallelism } from "node:os";
 
 import type { NextConfig } from "next";
 
-import { FORWARDED, forwardedPath } from "./lib/accounts";
+import { FORWARDED, NOTIFY, forwardedPath } from "./lib/accounts";
 import { addressOf } from "./lib/addresses";
 
 /*
@@ -138,6 +138,8 @@ const nextConfig: NextConfig = {
       { source: "/skills/kill-ai-slop", destination: "/skills/design-review", permanent: true },
       { source: "/skills/design-rules", destination: "/skills/design-system", permanent: true },
       { source: "/skills/build-a-screen", destination: "/skills/app-screens", permanent: true },
+      /* Older emails and posts lead to the list that was there before Pro was on sale. */
+      ...(NOTIFY ? [] : [{ source: "/notify", destination: "/pricing", permanent: false }]),
       /* The address people guess. */
       { source: "/changelog", destination: "/docs/changelog", permanent: false },
       /* Ten design system pages became five. */

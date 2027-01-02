@@ -39,7 +39,7 @@ export const CONTENT_ID = "content";
 
 /** The four rules the home page and the introduction both list. */
 export const FOUR_RULES = [
-  ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow."],
+  ["No gradients, no glow.", "Surfaces are white, grey or black. Depth comes from a 1px border and a soft shadow. A gradient is only for a background."],
   ["Colour means state.", "Green is done, amber needs attention, red is destructive. The rest is grey. Label dots are the only decoration."],
   ["One main action.", "A view has one ink button. Every other button is grey or outlined."],
   ["Mono only for data.", "IDs, dates, times, file names and keys. Everything else is Instrument Sans."],

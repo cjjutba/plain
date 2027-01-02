@@ -99,7 +99,7 @@ const SCREENS: DocContent = {
       blocks: [
         {
           list: [
-            'Pass `appName` and `logo`. The name is "Plain" until you do.',
+            'Pass `appName` and `logo`. Most screens say "Plain UI" until you do.',
             "Some screens draw the Plain mark, from `components/blocks`. Put your own in its place.",
             "Most screens have a look of their own: a `look` list at the top of the file sets the tokens again. Change it there, because `--brand` in your stylesheet does not reach it.",
             "A font of its own is installed with the screen, as an npm package.",
@@ -156,7 +156,7 @@ const ICON_PAGE: DocContent = {
       id: "sound",
       title: "Sound",
       blocks: [
-        "Every icon on Plain Icons has a sound. Press one on the [icons page](/icons) to hear it. In your app nothing plays until you add this to your layout and someone turns it on.",
+        "Every icon has a sound. Press one on the [icons page](/icons) to hear it. In your app nothing plays until you add this to your layout and someone turns it on.",
         { command: "add @plain-ui/sounds" },
         { name: "layout.tsx", code: `import { IconSounds } from "@/components/icons/icon-sounds"\n\n<IconSounds />` },
         { name: "settings.tsx", code: `const { on } = useIconSounds()\n\n<Switch checked={on} onCheckedChange={(on) => setIconSounds({ on })} />` },

@@ -22,7 +22,7 @@ export function PieceCard({ name, title, pictures, pro, part = false }: { /** It
           )}
         </span>
         <span className="mt-2.5 flex items-center gap-2 text-[13.5px] leading-5 text-ink-2">
-          <span className="truncate">{title}</span>
+          <span className="max-sm:line-clamp-2 sm:truncate">{title}</span>
           {pro && <ProBadge small />}
         </span>
       </Link>

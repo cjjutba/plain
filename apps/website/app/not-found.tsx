@@ -13,7 +13,8 @@ export const metadata: Metadata = { title: "Not found", description: "There is n
 export default function NotFound() {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <header className={`${GUTTER} flex h-16 items-center`}>
+      {/* Inside the app the bar has the logo. */}
+      <header className={`${GUTTER} flex h-16 items-center in-data-shell:hidden`}>
         <Logo />
       </header>
       <main>

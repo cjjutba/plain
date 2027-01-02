@@ -120,7 +120,7 @@ function Bar({ path, library: kinds, docs, menu, github }: NavProps & { path: st
               {!docs && (
                 <Button asChild variant="secondary" className="ld-pro max-xl:hidden member:hidden">
                   <Link href="/pricing">
-                    Get Pro <ArrowRightIcon />
+                    Unlock Pro <ArrowRightIcon />
                   </Link>
                 </Button>
               )}

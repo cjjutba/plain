@@ -16,9 +16,9 @@ export default function PrivacyPage() {
       parts={[
         ["Without an account", "We ask for nothing. Your browser remembers light or dark, what you last opened and searched for, and what you folded in the sidebar. That stays in your browser. It also puts \"More like this\" in order there, by what you last opened and, with an account, what you saved." + (PARTS.length ? " The docs and the icons have addresses of their own, so cookies take light or dark along to them, and your picture and initials when you are signed in." : "")],
         [
-          "If you leave your email",
+          "If you left your email",
           <>
-            On the page to hear about Pro we keep your email and when you left it, to write to you about Plain UI. Nothing else. To take it off, go to{" "}
+            Before Pro was on sale there was a page to hear about it. If you left your email there, we keep it and when you left it, to write to you about Plain UI. Nothing else. To take it off, go to{" "}
             <Link href="/notify/leave" className={LEGAL_LINK}>
               Leave the list
             </Link>

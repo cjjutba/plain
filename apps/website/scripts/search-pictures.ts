@@ -81,13 +81,19 @@ async function run() {
             await page.goto(gradients.has(name) ? `${URL}/gradients` : `${URL}/components?q=${name.replaceAll("-", "+")}`);
             /* The site is dark while lib/light-mode.ts is off. */
             await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), mode === "dark");
-            await page.addStyleTag({ content: "[data-react-grab], nextjs-portal, header { display: none !important }" });
+            await page.addStyleTag({ content: "[data-react-grab], nextjs-portal, header { display: none !important } [data-item-box] { border-radius: 0 !important } [data-item-box]::after { display: none !important }" });
             /* The part of the card above its name. */
             const stage = page.locator(`[data-item="${name.replace(/^gradient-/, "")}"] ${gradients.has(name) ? "" : "[data-item-box]"}`.trim());
             await stage.scrollIntoViewIfNeeded();
             await page.waitForFunction((box) => box!.querySelector("[data-item-thing] > :not([hidden])") !== null, await stage.elementHandle());
             await page.waitForTimeout(500);
-            await save(sharp(await stage.screenshot()).resize({ ...THUMB_SIZE, fit: "contain", background: PAGE[mode] }), file);
+            /* The card can end between two pixels, so its last ones are left out. */
+            const whole = sharp(await stage.screenshot());
+            const { width, height } = await whole.metadata();
+            const shot = await whole.extract({ left: 3, top: 3, width: width - 6, height: height - 6 }).toBuffer();
+            /* It is not as wide as the picture, so its own colour goes on at the sides. */
+            const [r, g, b] = await sharp(shot).extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+            await save(sharp(shot).resize({ ...THUMB_SIZE, fit: "contain", background: gradients.has(name) ? PAGE[mode] : { r, g, b } }), file);
           } catch (error) {
             failed.push(`${file}: ${(error as Error).message.split("\n")[0]}`);
           }

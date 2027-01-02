@@ -11,6 +11,7 @@ import { KeyIcon } from "@/components/icons/key";
 import { DownloadIcon } from "@/components/icons/download";
 import { CreditCardIcon } from "@/components/icons/credit-card";
 import { HomeLink } from "@/components/site/home-link";
+import { useKeepInRow } from "@/components/site/keep-in-row";
 import { ItemCards } from "@/components/site/item/item-cards";
 import { ProBadge } from "@/components/site/pro-badge";
 import { ProPicture } from "@/components/site/pro-picture";
@@ -79,6 +80,8 @@ export function Account({ products, latest, downloads }: { products: Product[]; 
   const chosen = useChosen();
   const [now, setNow] = useState<State>("loading");
   const [tab, setTab] = useState<Tab | null>(null);
+  /* On a phone the row is wider than the page. It is there once the account is. */
+  const row = useKeepInRow<HTMLDivElement>("[aria-selected=true]", `${typeof now} ${tab}`);
 
   const router = useRouter();
   const load = useCallback(async () => {
@@ -170,7 +173,7 @@ export function Account({ products, latest, downloads }: { products: Product[]; 
         <div className="min-w-0 lg:sticky lg:top-22 lg:w-52 lg:shrink-0 lg:self-start">
           <h1 className="text-[min(7vw,28px)] leading-[1.15] font-medium tracking-[-0.03em] wrap-anywhere">{person.name ?? "Your account"}</h1>
           <p className="mt-1.5 text-[14px] wrap-anywhere text-ink-2">{person.email}</p>
-          <TabsList variant="segmented" className="mt-5 w-full justify-start overflow-x-auto bg-transparent p-0 [scrollbar-width:none]" aria-label="Your account">
+          <TabsList ref={row} variant="segmented" className="mt-5 w-full justify-start overflow-x-auto bg-transparent p-0 [scrollbar-width:none]" aria-label="Your account">
             {tabs.map(({ id, label, Drawn }) => (
               <TabsTrigger key={id} value={id} className="h-9 shrink-0 justify-start gap-2.5 px-2.5 text-[14px]">
                 <Drawn play="none" className="size-4.5" />
@@ -382,7 +385,7 @@ function Settings({ person, onNews, onDeleted }: { person: Person; onNews: (on: 
           <Link href="/privacy">Read</Link>
         </Button>
       </Row>
-      <Row title="Sign out" text="On this computer.">
+      <Row title="Sign out" text="On this device.">
         <Button variant="secondary" onClick={leave}>
           Sign out
         </Button>
