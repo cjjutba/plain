@@ -153,7 +153,8 @@ if (touchedProduct("parley"))
       await page.goto(`${SITE}/bookings`);
       await ready(page);
       const slip = page.getByRole("complementary", { name: "The booking so far" });
-      await page.getByText("11:00 AM", { exact: true }).click();
+      /* The hours of today that have passed are not offered, so take the first one that is. */
+      await page.getByText(/^\d+:00 [AP]M$/).first().click();
       await expect(slip.getByText("2 to go")).toBeVisible();
       await page.getByRole("radio", { name: "Type" }).click();
       await page.getByRole("textbox", { name: /name/i }).fill("Ada Costa");
