@@ -5,8 +5,8 @@ import type { ProductLogo } from "@/lib/product-logos";
  * "More like this": what stands under something that is open, closest first. Everything is worked out in the browser from one
  * small file (/api/more, made by lib/more-data.ts), so no server runs for it and nobody hears what someone looks at.
  *
- * A card gets points for what it shares with the open one. The points are in WEIGHTS, and nothing else counts: not what it costs,
- * and not how often others open it, which nobody measures. Then `mix` keeps the order from being ten of one product in a row.
+ * A card gets points for what it shares with the open one. The points are in WEIGHTS. What someone saved and
+ * opened last adds a little (TASTE). Nothing else counts: not what it costs, and not how often others open it. Then `mix` keeps the order from being ten of one product in a row.
  */
 
 /** What is known about something, to compare it. */
@@ -44,29 +44,64 @@ function rarity(lists: string[][]) {
   return (one: string) => Math.log(1 + lists.length / (counts.get(one) ?? 1));
 }
 
-/** How much two lists have in common, from 0 to 1, where a rare one counts more. */
-function shared(a: string[], b: string[], weigh: (one: string) => number) {
-  const sum = (list: string[]) => list.reduce((all, one) => all + weigh(one) ** 2, 0);
-  const both = sum(a.filter((one) => b.includes(one)));
-  return both && both / Math.sqrt(sum(a) * sum(b));
+/** How much other lists have in common with this one, from 0 to 1, where a rare one counts more. */
+function sharedWith(list: string[], weigh: (one: string) => number) {
+  const sum = (some: string[]) => some.reduce((all, one) => all + weigh(one) ** 2, 0);
+  const has = new Set(list);
+  const own = sum(list);
+  return (other: string[]) => {
+    const both = sum(other.filter((one) => has.has(one)));
+    return both && both / Math.sqrt(own * sum(other));
+  };
 }
 
+/** What someone likes, the newest first, by address. It is only ever in their browser (lib/taste.ts). */
+export type Taste = { /** In their account. */ saved: string[]; /** Opened last. */ opened: string[] };
+/** The most that what someone saved and opened can add, and what one they have just seen loses. Together less than what the open one gives, so that always leads. */
+export const TASTE = { saved: 2.5, opened: 1.25, seen: 3 };
+/** How many of each count. */
+const MOST = { saved: 12, opened: 6 };
+/** How close a part of a product is to the whole product. */
+const PART = 0.5;
+
 /** Every card with its points, the closest first. Two with the same points stay in the order of the file, so the answer is always the same. */
-export function scored(cards: MoreCard[], open: Open) {
+export function scored(cards: MoreCard[], open: Open, taste: Taste = { saved: [], opened: [] }) {
   const does = rarity(cards.map(({ about }) => about.does));
   const words = rarity(cards.map(({ about }) => about.words));
   const { about } = open;
+  const sameDoes = sharedWith(about.does, does);
+  const sameWords = sharedWith(about.words, words);
+  const known = new Map(cards.map((card) => [card.href, card]));
+  /* How close a card is to the closest of these, from 0 to 1. One thing that fits says more than ten that fit a little. */
+  const closeTo = (hrefs: string[]) => {
+    const likes = hrefs.flatMap((href) => {
+      const card = known.get(href);
+      const [, kind, product, part] = href.split("/");
+      if (!card) return kind === "products" && !part ? [(one: MoreCard) => (one.about.home === product ? PART : 0)] : [];
+      const [likeDoes, likeWords] = [sharedWith(card.about.does, does), sharedWith(card.about.words, words)];
+      return [(one: MoreCard) => (one === card ? 0 : (likeDoes(one.about.does) + likeWords(one.about.words)) / 2)];
+    });
+    return (one: MoreCard) => likes.reduce((most, like) => Math.max(most, like(one)), 0);
+  };
+  const others = (hrefs: string[], most: number) => hrefs.filter((href) => href !== open.href).slice(0, most);
+  const opened = others(taste.opened, MOST.opened);
+  const seen = new Set(opened);
+  const nearSaved = closeTo(others(taste.saved, MOST.saved));
+  const nearOpened = closeTo(opened);
   return cards
     .filter(({ href }) => href !== open.href)
     .map((card) => {
       const own = card.about;
       const points =
-        WEIGHTS.does * shared(about.does, own.does, does) +
-        WEIGHTS.words * shared(about.words, own.words, words) +
+        WEIGHTS.does * sameDoes(own.does) +
+        WEIGHTS.words * sameWords(own.words) +
         (card.kind === open.kind ? WEIGHTS.kind : 0) +
         (own.home === about.home ? WEIGHTS.home : 0) +
         ((own.look ?? own.home) === (about.look ?? about.home) ? WEIGHTS.look : 0) +
-        (own.areas.some((one) => about.areas.includes(one)) ? WEIGHTS.areas : 0);
+        (own.areas.some((one) => about.areas.includes(one)) ? WEIGHTS.areas : 0) +
+        TASTE.saved * nearSaved(card) +
+        TASTE.opened * nearOpened(card) -
+        (seen.has(card.href) ? TASTE.seen : 0);
       return { card, points };
     })
     .sort((a, b) => b.points - a.points);
@@ -108,4 +143,4 @@ export function mix(ranked: { card: MoreCard; points: number }[]) {
 }
 
 /** What to show under the open one. */
-export const moreLike = (cards: MoreCard[], open: Open) => mix(scored(cards, open));
+export const moreLike = (cards: MoreCard[], open: Open, taste?: Taste) => mix(scored(cards, open, taste));

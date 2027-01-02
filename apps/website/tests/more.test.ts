@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 import { library } from "@/lib/library";
 import { itemOf } from "@/lib/list-item";
-import { WEIGHTS, moreLike, type Open } from "@/lib/more";
+import { TASTE, WEIGHTS, moreLike, type Open } from "@/lib/more";
 import { moreFile, openPiece, openProduct } from "@/lib/more-data";
 import { PRO_PRODUCTS, findProduct, piecesOf } from "@/lib/pro";
 
@@ -60,6 +60,32 @@ test("what something costs is not in the points, and nothing secret is in the fi
   expect(moreLike(turned, open).map(({ href }) => href)).toEqual(moreLike(FILE.cards, open).map(({ href }) => href));
   const known = new Set(["kind", "title", "href", "pro", "mode", "pictures", "thumb", "live", "film", "about"]);
   for (const card of FILE.cards) expect(Object.keys(card).filter((key) => !known.has(key)), card.href).toEqual([]);
+});
+
+test("what someone saved brings what is like it further up, and the open one still leads", () => {
+  const open = openAt("/screens/mirror-booking-screen");
+  const plain = moreLike(FILE.cards, open);
+  const mine = moreLike(FILE.cards, open, { saved: ["/products/payments-app/transfers", "/screens/till-checkout-screen"], opened: [] });
+  const pays = (list: typeof plain) => list.slice(0, 48).filter(({ about }) => about.does.some((one) => one === "payments" || one === "money")).length;
+  expect(pays(mine)).toBeGreaterThan(pays(plain));
+  expect(mine.slice(0, 4).every(({ about }) => about.does.includes("booking"))).toBe(true);
+  expect(new Set(mine)).toEqual(new Set(plain));
+  /* The most it can add is less than what the open one can. */
+  expect(TASTE.saved + TASTE.opened).toBeLessThan((WEIGHTS.does + WEIGHTS.words) / 2);
+});
+
+test("a saved product brings its parts further up", () => {
+  const open = openAt("/screens/pill-auth-screen");
+  const at = (list: ReturnType<typeof moreLike>) => list.findIndex(({ about }) => about.home === "clinic-notes-app");
+  expect(at(moreLike(FILE.cards, open, { saved: ["/products/clinic-notes-app"], opened: [] }))).toBeLessThan(at(moreLike(FILE.cards, open)));
+});
+
+test("what was just opened goes further down, and what is unknown changes nothing", () => {
+  const open = openAt("/screens/pill-auth-screen");
+  const plain = moreLike(FILE.cards, open).map(({ href }) => href);
+  const next = moreLike(FILE.cards, open, { saved: [], opened: [plain[0], open.href] }).map(({ href }) => href);
+  expect(next.indexOf(plain[0])).toBeGreaterThan(5);
+  expect(moreLike(FILE.cards, open, { saved: ["/icons/gone", "/components/button"], opened: ["/screens/gone-screen", open.href] }).map(({ href }) => href)).toEqual(plain);
 });
 
 test("each product and each of its parts has something to go by", () => {

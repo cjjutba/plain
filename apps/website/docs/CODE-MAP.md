@@ -219,7 +219,7 @@ file that someone would have to search for, add its line here, not in `AGENTS.md
   `offer-close.tsx` closes both at once and the browser remembers that.
 - `components/site/more-on-scroll.tsx`: the end of a list that grows while someone scrolls. Use it for every such list.
 - `components/site/more/`: "More like this", the list that the page of a product, a screen or a block goes on with. `more-list.tsx` is the list, and `more-later.tsx`
-  brings it when someone gets near. `lib/more.ts` gives the points and the order, in the browser, with the weights at its top. `lib/more-data.ts` says what each
+  brings it when someone gets near. `lib/more.ts` gives the points and the order, in the browser, with the weights at its top. `lib/taste.ts` adds what someone saved and opened last, and keeps what each list went by while the tab is open. `lib/more-data.ts` says what each
   thing is about, which is the file at `/api/more`. In a view over a list a card opens in that same view (`pass` in `item/item-cards.tsx`), and each is a step for Back.
 - `lib/steps-script.ts`: in `<head>`, so it hears the first press on Back. It loads a page again where the history has something from before a reload, which Next
   would show under the wrong address. `components/site/item/steps.ts` is what that something holds, and `components/site/keep-place.ts` uses it too.

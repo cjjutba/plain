@@ -3,15 +3,17 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { MoreOnScroll } from "@/components/site/more-on-scroll";
 
-/* The window sees everything that is watched. */
+/* The window sees everything that is watched. What the browser tells of it at once is in here. */
+let told = [{ isIntersecting: true }];
 beforeEach(() => {
+  told = [{ isIntersecting: true }];
   vi.useFakeTimers();
   vi.stubGlobal(
     "IntersectionObserver",
     class {
       constructor(private tell: (entries: { isIntersecting: boolean }[]) => void) {}
       observe() {
-        this.tell([{ isIntersecting: true }]);
+        this.tell(told);
       }
       disconnect() {}
     },
@@ -72,4 +74,11 @@ test("after 240 it waits for the button, and says when it is done", () => {
   change({ shown: 600 });
   expect(screen.getByRole("status").textContent).toBe("That is all 600.");
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("a busy browser that tells two things at once still gets the next ones", () => {
+  told = [{ isIntersecting: false }, { isIntersecting: true }];
+  const { onMore } = setup({ ahead: true });
+  wait(10);
+  expect(onMore).toHaveBeenCalledTimes(1);
 });

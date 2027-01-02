@@ -14,6 +14,9 @@ const PAUSE = 240;
 /** How many a list that grows by `step` shows once it has the one at this place. */
 export const upTo = (at: number, step: number) => Math.ceil((at + 1) / step) * step;
 
+/** A busy browser tells several things at once, such as out of sight and then in sight. The last one is how it is now, and it says it only once. */
+const inSight = (news: IntersectionObserverEntry[]) => news.at(-1)!.isIntersecting;
+
 /** Skeletons in the columns of the list, and only their first row, however many columns there are. */
 const ONE_ROW = "auto-rows-[0px] grid-rows-[auto] gap-y-0! overflow-hidden *:overflow-hidden";
 
@@ -103,9 +106,9 @@ export function MoreOnScroll({
     /* A view over a list scrolls by itself, and room around the window counts for nothing in there. */
     const root = end.current!.closest('[data-item-view="open"]');
     /* The next ones are asked for a little ahead, so the wait at the end is short. */
-    const near = new IntersectionObserver(([{ isIntersecting }]) => isIntersecting && !ready && onWant(), { root, rootMargin: `0px 0px ${ahead ? "2400px" : "1200px"}` });
+    const near = new IntersectionObserver((news) => inSight(news) && !ready && onWant(), { root, rootMargin: `0px 0px ${ahead ? "2400px" : "1200px"}` });
     /* Above the window counts too: someone can jump past it. */
-    const here = new IntersectionObserver(([{ isIntersecting }]) => isIntersecting && (timer ??= setTimeout(() => setReached(shown), ahead ? 0 : SHOWN_FOR)), { root, rootMargin: `1000000px 0px ${ahead ? "1600px" : "0px"}` });
+    const here = new IntersectionObserver((news) => inSight(news) && (timer ??= setTimeout(() => setReached(shown), ahead ? 0 : SHOWN_FOR)), { root, rootMargin: `1000000px 0px ${ahead ? "1600px" : "0px"}` });
     near.observe(row.current!);
     here.observe(end.current!);
     return () => {
