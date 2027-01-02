@@ -11,7 +11,7 @@ import { MEASURE_KEY, note } from "@/lib/note";
 import { call } from "./api";
 import { Box, BoxTitle, LINK, PAGE } from "./box";
 import { Connect, KeyRow } from "./key";
-import { askAgain, join, TO_ACCOUNT, whoNow } from "./who";
+import { askAgain, join, TO_ACCOUNT, useWho, whoNow } from "./who";
 
 type Bought = { state: "elsewhere" } | { state: "checking" } | { state: "failed" } | { state: "ready"; key: string; plan?: "once" | "yearly"; email: string };
 type State = Bought | { state: "slow" } | { state: "unreachable"; error: string };
@@ -44,9 +44,9 @@ const AccountLink = (props: Omit<React.ComponentProps<typeof Link>, "href">) => 
   />
 );
 
-const ToAccount = ({ variant }: { variant?: "secondary" }) => (
+const ToAccount = ({ variant, member }: { variant?: "secondary"; member: boolean }) => (
   <Button asChild size="lg" variant={variant}>
-    <AccountLink>Sign in</AccountLink>
+    <AccountLink>{member ? "Open your account" : "Sign in"}</AccountLink>
   </Button>
 );
 
@@ -54,6 +54,7 @@ const ToAccount = ({ variant }: { variant?: "secondary" }) => (
 export function Welcome({ product }: { product: { name: string; title: string } }) {
   const [now, setNow] = useState<State>({ state: "checking" });
   const [round, setRound] = useState(0);
+  const member = useWho() !== "visitor";
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -111,8 +112,8 @@ export function Welcome({ product }: { product: { name: string; title: string } 
     );
   if (now.state === "elsewhere")
     return (
-      <Message title="Your key is in your account" actions={<ToAccount />}>
-        This page shows a key only in the browser that paid. Sign in with the email you paid with to see it.
+      <Message title="Your key is in your account" actions={<ToAccount member={member} />}>
+        This page shows a key only in the browser that paid. {member ? "It is also in the account with the email you paid with." : "Sign in with the email you paid with to see it."}
       </Message>
     );
   if (now.state === "slow" || now.state === "unreachable")
@@ -124,11 +125,11 @@ export function Welcome({ product }: { product: { name: string; title: string } 
             <Button size="lg" onClick={again}>
               Check again
             </Button>
-            <ToAccount variant="secondary" />
+            <ToAccount variant="secondary" member={member} />
           </>
         }
       >
-        Don&apos;t pay again. If the payment worked, your key will be in your account. Sign in with the email you paid with.
+        Don&apos;t pay again. If the payment worked, your key will be in {member ? "the account with the email you paid with." : "your account. Sign in with the email you paid with."}
       </Message>
     );
 

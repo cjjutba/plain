@@ -693,6 +693,15 @@ html[data-member]:has([data-sales]) [data-footer="site"] {
     display: none;
   }
 }
+/* The pictures are under the title where they don't fit beside it. */
+@media (max-width: 1023px) {
+  .sl-screens {
+    height: 440px;
+  }
+  .sl-wall {
+    top: 46%;
+  }
+}
 @media (max-width: 639px) {
   .sl-desk {
     --pane: calc(100cqw - 24px);
@@ -703,11 +712,9 @@ html[data-member]:has([data-sales]) [data-footer="site"] {
     top: calc(var(--menu) + 12px);
   }
   .sl-screens {
-    height: 440px;
     padding: 24px;
   }
   .sl-wall {
-    top: 40%;
     right: -30%;
     width: 560px;
   }
@@ -778,6 +785,12 @@ html[data-member]:has([data-sales]) [data-footer="site"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     padding: 24px 24px 0;
+  }
+}
+/* The title takes a line more. */
+@media (max-width: 359px) {
+  .sl-wall {
+    top: 54%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

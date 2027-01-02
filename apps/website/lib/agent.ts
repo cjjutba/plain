@@ -564,7 +564,7 @@ export const RULES_SNIPPET = `## UI rules (Plain UI)
 
 - Use the components in components/ui before writing a new one. Look them up with the Plain MCP server (${MCP_URL}).
 - Use token classes (bg-surface, text-ink-2, border-line, rounded-full). Never a raw hex value.
-- No gradients, glow or emoji in the interface.
+- No gradients, glow or emoji on components. A background may use the Gradient component.
 - Icons are Plain's own (@plain-ui/icon-<name>, in components/icons). No other icon package.
 - Colour means state: ok is done, warn needs attention, danger is destructive. As text use text-ok-ink, text-warn-ink and text-danger-ink.
 - Text people read is text-ink or text-ink-2. text-ink-3 is for placeholders and decoration.
@@ -582,7 +582,7 @@ export function rulesMarkdown() {
       "Follow these when you build a screen with Plain or style anything by hand. They are what makes a screen look like the kit and not like a generated page.",
       "## Do not",
       list([
-        "No gradients, glows, blurred blobs or background textures.",
+        "No gradients, glows, blurred blobs or background textures on components. A background of a page may be the Gradient component, and nothing else.",
         "No emoji in the interface. Use a Plain icon or nothing.",
         "No second icon set. Plain has its own, `@plain-ui/icon-<name>`. Do not install lucide-react or another icon package beside it.",
         "No raw hex, rgb or oklch values. Every colour and size is a token class.",

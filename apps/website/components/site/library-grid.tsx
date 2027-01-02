@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 import type { Account } from "./account/api";
 import { savedNow, useChosen } from "./account/saves";
-import { accountOnce, useWho } from "./account/who";
+import { accountOnce, join, useWho } from "./account/who";
 import { FilmOf, PauseFilms, useFilmChoice } from "./film-of";
 import { FilterButton, type FilterGroup } from "./filter-button";
 import type { FilterMenu } from "./filter-menu";
@@ -97,6 +97,7 @@ export function LibraryGrid({ first, total, opens = 0, Menu, Cards, sample, home
   const mark = useRef<HTMLDivElement>(null);
   function pick(next: { tab?: Tab; price?: Price }) {
     const to = { tab, price, ...next };
+    if (to.tab === "saved" && !member) return join({ title: "Join to save", wish: { next: "/account#saved" } });
     if (to.tab === tab && to.price === price) return;
     show(to);
     /* The row stays in sight, and another list starts at its top. */

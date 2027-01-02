@@ -3,6 +3,7 @@ import { PRO_ICONS } from "@/lib/all-icons";
 import { COUNT } from "@/lib/catalog";
 import { COLOUR_GROUPS } from "@/lib/design-tokens";
 import { ACTIONS, LOGIN, OVERVIEW, SESSION } from "@/lib/first-page";
+import { FREE_PRODUCTS } from "@/lib/free-products";
 import { ICONS, ICON_STYLES } from "@/lib/icons";
 import {
   DIFFERENT_API,
@@ -23,6 +24,10 @@ import { SCREEN_COUNT } from "@/lib/screens";
 import { FOUR_RULES, RELEASED } from "@/lib/site";
 
 import type { DocContent } from "./types";
+
+/* Not from lib/pro.ts: these words go into the MCP server too, which knows only the names of what is in Pro. */
+const [FORMS] = FREE_PRODUCTS;
+const partsOf = (kind: "screen" | "block" | "component") => FORMS.groups.filter((group) => group.kind === kind).flatMap((group) => group.parts).length;
 
 const titleOf = (name: string) => name.split("-").map((word, at) => (at ? word : word[0].toUpperCase() + word.slice(1))).join(" ");
 
@@ -59,6 +64,7 @@ const INTRODUCTION: DocContent = {
             "**One token file.** Every colour, size and radius is a CSS variable in `styles/plain.css`, with a light and a dark value.",
             `**${COUNT} components.** They land in \`components/ui\`. They are all live on the [components page](/components), and [Using components](/docs/components) says how they work.`,
             `**${SCREEN_COUNT} screens.** They are whole pages and whole flows, such as signing in. See the [screens page](/screens) and [Using screens](/docs/screens).`,
+            `**A whole app.** The [forms and surveys app](/products/forms-and-surveys-app) is free too, with ${partsOf("screen")} screens, ${partsOf("block")} blocks and ${partsOf("component")} components of its own.`,
             `**${ICONS.length} icons.** Plain draws its own, in ${ICON_STYLES.length} styles, and they move when they are used. Pro has ${PRO_ICONS.length.toLocaleString("en")} more. See the [icons page](/icons) and [Using icons](/docs/icons).`,
             "**Plain Pro, if you want more.** Whole apps, their [blocks](/blocks) and more sets of screens, paid [once or yearly](/pricing). It has a Pro badge wherever you meet it. Everything else is free. See [Free and Pro](/docs/pro).",
             "**Two densities.** Comfortable is the default. One attribute on `html` switches to compact.",

@@ -64,7 +64,7 @@ export function News({ latest }: { latest: Latest[] }) {
             <Link href={href} prefetch={WHOLE_PAGES ? false : undefined} className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-hover focus-ring-inset">
               <LogoTile logo={logo} className="size-8 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-medium">{title}</span>
+                <span className="block text-[14.5px] font-medium sm:truncate">{title}</span>
                 <span className="block truncate text-[13.5px] text-ink-2">{line}</span>
               </span>
               <span className="shrink-0 text-[13px] text-ink-2 tabular-nums">{dateOf(added)}</span>

@@ -4,9 +4,9 @@ import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { Button } from "@/components/ui/button";
 
 const PLACES = [
-  { href: "/components", title: "Components" },
-  { href: "/blocks", title: "Blocks" },
+  { href: "/products", title: "Products" },
   { href: "/screens", title: "Screens" },
+  { href: "/components", title: "Components" },
   { href: "/docs", title: "Docs" },
 ];
 

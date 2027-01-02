@@ -118,8 +118,8 @@ function Card({ product: { href, title, logo, pictures, film, pro, line, screens
         <span className="mt-3 flex items-start gap-2.5">
           <LogoTile logo={logo} className="size-8 shrink-0 max-sm:size-6" />
           <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-[13.5px] leading-5 font-medium sm:text-[15px]">
-              <span data-title className="truncate">{title}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-[13.5px] max-sm:flex-col max-sm:items-start max-sm:gap-y-0.5 leading-5 font-medium sm:text-[15px]">
+              <span data-title className="max-sm:line-clamp-2 sm:truncate">{title}</span>
               {pro && <ProBadge small />}
               <span className="ms-auto text-[12.5px] font-normal text-ink-2 tabular-nums max-md:hidden">{screens} screens</span>
             </span>

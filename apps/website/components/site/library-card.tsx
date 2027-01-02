@@ -50,8 +50,8 @@ export function CardName({ href, title, logo, pro, meta, children }: { href: str
   return (
     <p className="mt-3 flex justify-between gap-3 text-[14px]">
       <Link data-item-link href={href} prefetch={false} className="flex min-w-0 items-center gap-2 outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:focus-outline">
-        {logo && <LogoTile logo={logo} className="size-5" />}
-        <span className="truncate">{title}</span>
+        {logo && <LogoTile logo={logo} className="size-5 max-[359px]:hidden" />}
+        <span className="wrap-anywhere max-sm:line-clamp-2 sm:truncate">{title}</span>
         {children}
         {pro && <ProBadge small />}
       </Link>

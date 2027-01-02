@@ -303,6 +303,48 @@ test("signing in from the page after paying is a window over it", async ({ page 
   await expect(page).toHaveURL(/\/welcome\?checkout=1$/);
 });
 
+test("someone who is signed in goes from the page after paying to their account", async ({ page, context, baseURL }) => {
+  const now = await server(page, { email: "mara@example.com" });
+  await context.addCookies([{ name: "plain_account", value: "free", url: baseURL! }]);
+  now.bought = [{ state: "elsewhere" }];
+  await open(page, "/welcome?checkout=1");
+  await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Open your account" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+});
+
+test("Saved in the library asks a visitor to join, and leads to what they saved", async ({ page }) => {
+  await server(page, { saved: ["components/button"] });
+  await open(page, "/library");
+  const saved = page.getByRole("button", { name: "Saved", exact: true });
+  await saved.click();
+  await expect(page.getByRole("heading", { name: "Join to save" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(signIn(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Latest", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await saved.click();
+  await page.getByLabel("Email", { exact: true }).fill("mara@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("textbox", { name: "6 digit code" })).toBeFocused();
+  await page.keyboard.type(CODE);
+  await page.waitForURL("**/account#saved");
+  await expect(page.getByRole("tab", { name: "Saved" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { name: "Button", exact: true })).toBeVisible();
+});
+
+test("on a phone the picked part of the account is in sight in its row", async ({ page, context, baseURL }) => {
+  await server(page, { email: "mara@example.com", purchase: YEARLY });
+  await context.addCookies([{ name: "plain_account", value: "pro", url: baseURL! }]);
+  await page.setViewportSize(SIZES.phone);
+  for (const [part, name] of [["settings", "Settings"], ["news", "What's new"], ["downloads", "Downloads"]]) {
+    await open(page, `/account#${part}`);
+    const tab = page.getByRole("tab", { name });
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    /* The row can stop between two pixels. */
+    await expect(tab).toBeInViewport({ ratio: 0.95 });
+  }
+});
+
 test("an old link says so and sends a new one", async ({ page }) => {
   const now = await server(page);
   await open(page, "/signin#email=mara%40example.com&code=000000");
