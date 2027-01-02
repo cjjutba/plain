@@ -31,42 +31,46 @@ export function LibrarySample() {
   const entries = library();
   const latest = latestCards(entries);
   return (
-    <LibraryWindow
-      start={START}
-      first={latest.slice(0, FIRST)}
-      total={latest.length}
-      saved={savedCards(entries, SAVED)}
-      gap={LIBRARY_GAP}
-      room={cn(LIBRARY_ROOM, LIBRARY_TOP)}
-      bar={
-        <div className={cn(GUTTER, "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]")}>
-          <span className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.015em]">
-            <PlainMark className="size-[22px]" /> Plain UI
-          </span>
-          <span className={cn(BAR, "hidden h-11 items-center gap-0.5 rounded-pill px-1 lg:flex")}>
-            <span className={LINK}>
-              Library <ChevronDownIcon play="none" className="size-3.5 text-ink-3" />
+    <>
+      {/* A phone shows this picture at once. The one in the window loads lazily, so no computer downloads it, and on a slow phone it came seconds after the rest. */}
+      <link rel="preload" as="image" href={START.src} media="(max-width: 639px)" fetchPriority="high" />
+      <LibraryWindow
+        start={START}
+        first={latest.slice(0, FIRST)}
+        total={latest.length}
+        saved={savedCards(entries, SAVED)}
+        gap={LIBRARY_GAP}
+        room={cn(LIBRARY_ROOM, LIBRARY_TOP)}
+        bar={
+          <div className={cn(GUTTER, "flex h-16 items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]")}>
+            <span className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.015em]">
+              <PlainMark className="size-[22px]" /> Plain UI
             </span>
-            {["Pro", "Pricing", "Docs"].map((label) => (
-              <span key={label} className={LINK}>
-                {label}
+            <span className={cn(BAR, "hidden h-11 items-center gap-0.5 rounded-pill px-1 lg:flex")}>
+              <span className={LINK}>
+                Library <ChevronDownIcon play="none" className="size-3.5 text-ink-3" />
               </span>
-            ))}
-          </span>
-          <span className="ml-auto flex items-center gap-2 [--control:36px]">
-            <Button variant="ghost" size="icon" aria-label="Search" className={BAR}>
-              <SearchIcon />
-            </Button>
-            <Button variant="secondary" size="icon" aria-label="Your account">
-              <UserIcon />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Menu" className={cn(BAR, "lg:hidden")}>
-              <MenuIcon />
-            </Button>
-          </span>
-        </div>
-      }
-      names={<LibraryNames badges={false} />}
-    />
+              {["Pro", "Pricing", "Docs"].map((label) => (
+                <span key={label} className={LINK}>
+                  {label}
+                </span>
+              ))}
+            </span>
+            <span className="ml-auto flex items-center gap-2 [--control:36px]">
+              <Button variant="ghost" size="icon" aria-label="Search" className={BAR}>
+                <SearchIcon />
+              </Button>
+              <Button variant="secondary" size="icon" aria-label="Your account">
+                <UserIcon />
+              </Button>
+              <Button variant="ghost" size="icon" aria-label="Menu" className={cn(BAR, "lg:hidden")}>
+                <MenuIcon />
+              </Button>
+            </span>
+          </div>
+        }
+        names={<LibraryNames badges={false} />}
+      />
+    </>
   );
 }
