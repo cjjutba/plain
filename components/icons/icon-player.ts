@@ -219,6 +219,12 @@ let quiet = 0
 /** Whether this browser can play sound at all. False on a server. */
 const canPlay = () => typeof AudioContext !== "undefined" && typeof OfflineAudioContext !== "undefined"
 
+/* Firefox can freeze the whole page for good when it is asked for outputLatency, mostly just after the sound has opened. This is about what it answers. */
+const FIREFOX = 0.04
+
+/** How long a sound takes from here to the ear, in seconds. */
+const earOf = (now: AudioContext) => ("mozInnerScreenX" in window ? FIREFOX : now.outputLatency || now.baseLatency || 0)
+
 /* The ear hears steps of a volume as even when it is squared. */
 const levelOf = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) ** 2 * FULL : 0)
 
@@ -425,7 +431,7 @@ async function play(name: string, { file, still = false }: { file?: string; stil
     /* A file of your own sounds the way it was made. */
     if (notes[0].cue) gain.connect(echo!)
     /* Waking up and the way to the ear take a moment. It starts that much further on, so it meets the motion. */
-    const late = (performance.now() - asked) / 1000 + (now.outputLatency || now.baseLatency || 0)
+    const late = (performance.now() - asked) / 1000 + earOf(now)
     /* With nothing to wait for, the first thing that is heard comes at once. */
     const soonest = Math.min(...notes.map((note) => place(note)).map(({ at, first, rate }) => at + first / rate))
     const sources = notes.map((note) => sound(now, note, still ? soonest : late, gain))
