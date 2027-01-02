@@ -40,6 +40,26 @@ async function open(page: Page) {
   }).toPass();
 }
 
+/* Asked for it, Firefox froze the page about one time in ten, so only the other browsers are asked. */
+test("Firefox is never asked how late its sound is", async ({ page, browserName }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { asked: number }).asked = 0;
+    const { get } = Object.getOwnPropertyDescriptor(AudioContext.prototype, "outputLatency") ?? {};
+    Object.defineProperty(AudioContext.prototype, "outputLatency", {
+      configurable: true,
+      get(this: AudioContext) {
+        (window as unknown as { asked: number }).asked++;
+        return "mozInnerScreenX" in window ? 0.04 : get?.call(this);
+      },
+    });
+  });
+  await listen(page);
+  await open(page);
+  const asked = await page.evaluate(() => (window as unknown as { asked: number }).asked);
+  if (browserName === "firefox") expect(asked).toBe(0);
+  else expect(asked).toBeGreaterThan(0);
+});
+
 /* A screen is a page that has no IconSounds in it, as an app that did not add it. */
 test("an app without the sounds is silent and loads nothing for them", async ({ page }) => {
   await listen(page);
@@ -135,8 +155,10 @@ test("every icon is heard on its movement", async ({ page }) => {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0, ...rest) {
       const elapsed = performance.now() - pressed;
-      const { currentTime, outputLatency, baseLatency } = this.context as AudioContext;
-      const latency = (outputLatency || baseLatency || 0) * 1000;
+      const { currentTime } = this.context;
+      const ear = this.context as AudioContext;
+      /* Firefox can freeze when it is asked, so the player has a number of its own for it. */
+      const latency = ("mozInnerScreenX" in window ? 0.04 : ear.outputLatency || ear.baseLatency || 0) * 1000;
       const rate = this.playbackRate.value;
       const data = this.buffer!.getChannelData(0);
       const loudest = data.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
