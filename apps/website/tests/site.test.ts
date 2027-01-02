@@ -39,7 +39,11 @@ test("a preview uses its own branch URL and keeps crawlers out", async () => {
 test("production keeps the public URL, even though Vercel sets a branch URL there too", async () => {
   const site = await load({ NEXT_PUBLIC_VERCEL_ENV: "production", NEXT_PUBLIC_VERCEL_BRANCH_URL: "plain-git-production-example.vercel.app" });
   expect(site.SITE_URL).toBe(PRODUCTION);
-  expect(site.robots).toEqual({ rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: `${PRODUCTION}/sitemap.xml` });
+  expect(site.robots).toMatchObject({ sitemap: `${PRODUCTION}/sitemap.xml` });
+  /* Search engines follow the first group. Nothing after it names one, so the site stays open to them. */
+  const [everyone, ...named] = [site.robots.rules].flat();
+  expect(everyone).toEqual({ userAgent: "*", allow: "/", disallow: "/api/" });
+  expect(named.flatMap(({ userAgent }) => userAgent)).toEqual(["SemrushBot", "SERankingBacklinksBot", "Reflectionbot"]);
 });
 
 test("outside Vercel the public URL is the default", async () => {
